@@ -1140,6 +1140,141 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape' && powerOverlay.classList.contains('open')) closeModal();
       });
     }
+
+    // --- REVIEWS & TESTIMONIALS SECTION ---
+    const reviewsGrid = document.getElementById('dynamic-reviews-grid');
+    if (reviewsGrid) {
+      // No default/seed reviews — only real client reviews from Firestore are shown
+
+      const getDivKey = (div) => {
+        if (!div) return 'all';
+        const d = String(div).toLowerCase();
+        if (d.includes('tech')) return 'tech';
+        if (d.includes('auto')) return 'auto';
+        if (d.includes('prop')) return 'properties';
+        if (d.includes('palace') || d.includes('global')) return 'palace';
+        return 'all';
+      };
+
+      let activeFilter = 'all';
+      let allReviewsList = [];
+
+      const renderReviews = (filter = 'all') => {
+        activeFilter = filter;
+        const filtered = allReviewsList.filter(item => {
+          if (filter === 'all') return true;
+          return item.divKey === filter;
+        });
+
+        if (filtered.length === 0) {
+          reviewsGrid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:48px 24px;background:rgba(255,255,255,0.02);border:1px dashed rgba(212,175,55,0.25);border-radius:16px;">
+              <div style="font-size:2rem;margin-bottom:12px;">⭐</div>
+              <p style="color:rgba(255,255,255,0.75);font-size:1rem;font-weight:600;margin-bottom:6px;">No Reviews Yet</p>
+              <p style="color:rgba(255,255,255,0.45);font-size:0.88rem;margin-bottom:18px;">Be the first to share your experience with REEL.</p>
+              <button type="button" class="btn-primary" onclick="openReviewModal()" style="padding:10px 24px;font-size:0.85rem;">Share Your Experience</button>
+            </div>
+          `;
+          return;
+        }
+
+        reviewsGrid.innerHTML = filtered.map(item => {
+          const stars = '★'.repeat(Math.min(5, Math.max(1, item.rating || 5)));
+          const initials = (item.name || 'Client')
+            .split(' ')
+            .filter(Boolean)
+            .map(n => n[0])
+            .slice(0, 2)
+            .join('')
+            .toUpperCase() || 'RE';
+
+          return `
+            <div class="review-card" data-division="${item.divKey}">
+              <div class="review-card-top">
+                <div class="review-card-stars">${stars}</div>
+                <span class="review-badge-verified">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Verified Client
+                </span>
+              </div>
+              <div class="review-card-division">${item.division || 'Royalty Executive Empire'}</div>
+              <div class="review-card-body">&ldquo;${item.review}&rdquo;</div>
+              <div class="review-card-footer">
+                <div class="review-author-avatar">${initials}</div>
+                <div class="review-author-info">
+                  <div class="review-author-name">${item.name}</div>
+                  <div class="review-author-role">${item.role || 'Executive Client'}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      const fetchFirestoreReviews = async () => {
+        try {
+          let firestoreReviews = [];
+          if (window.db) {
+            const snap = await window.db.collection('reviews').get();
+            snap.forEach(doc => {
+              const data = doc.data();
+              if (data.status === 'approved' || !data.status) {
+                firestoreReviews.push({
+                  id: doc.id,
+                  name: data.name || 'Executive Client',
+                  role: data.role || 'Verified Partner',
+                  division: data.division || 'Royalty Executive Empire',
+                  divKey: getDivKey(data.division),
+                  rating: Number(data.rating) || 5,
+                  review: data.review || '',
+                  verified: true,
+                  featured: !!data.featured
+                });
+              }
+            });
+          }
+
+          if (firestoreReviews.length > 0) {
+            firestoreReviews.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+            allReviewsList = [...firestoreReviews];
+          }
+
+          const totalCount = allReviewsList.length;
+          const countEl = document.getElementById('dynamic-aggregate-count');
+          if (countEl) {
+            countEl.textContent = totalCount > 0
+              ? `${totalCount} Verified Client ${totalCount === 1 ? 'Endorsement' : 'Endorsements'}`
+              : 'Verified Executive Endorsements';
+          }
+
+          const scoreEl = document.getElementById('dynamic-aggregate-score');
+          if (scoreEl && totalCount > 0) {
+            const avg = (allReviewsList.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / totalCount).toFixed(1);
+            scoreEl.textContent = avg;
+          }
+
+          renderReviews(activeFilter);
+        } catch (err) {
+          console.warn("Reviews fetch fallback to default:", err);
+          renderReviews(activeFilter);
+        }
+      };
+
+      const filterBtns = document.querySelectorAll('.review-filter-btn');
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const targetDiv = btn.getAttribute('data-div') || 'all';
+          renderReviews(targetDiv);
+        });
+      });
+
+      window.reloadReelReviews = fetchFirestoreReviews;
+
+      renderReviews('all');
+      fetchFirestoreReviews();
+    }
   };
 
   // Give Firebase a tiny moment to init if scripts loaded out of order

@@ -88,6 +88,20 @@
 
       "email": "Royaltyexecutiveempire@gmail.com"
 
+    },
+
+    "aggregateRating": {
+
+      "@type": "AggregateRating",
+
+      "ratingValue": "5.0",
+
+      "reviewCount": "0",
+
+      "bestRating": "5",
+
+      "worstRating": "1"
+
     }
 
   }
@@ -1410,6 +1424,564 @@
 
   <!-- ============================================================ -->
 
+  <!-- SECTION 11.2 · EXECUTIVE CLIENT REVIEWS & ENDORSEMENTS        -->
+
+  <!-- ============================================================ -->
+
+  <section id="reviews" class="section section--dark" aria-label="Client Reviews">
+
+    <style>
+
+      .reviews-action-bar {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        gap: 20px;
+
+        background: rgba(255, 255, 255, 0.02);
+
+        border: 1px solid rgba(212, 175, 55, 0.18);
+
+        border-radius: 16px;
+
+        padding: 20px 28px;
+
+        margin-bottom: 28px;
+
+      }
+
+      .reviews-aggregate-card {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 16px;
+
+      }
+
+      .aggregate-score-box {
+
+        background: rgba(212, 175, 55, 0.1);
+
+        border: 1px solid rgba(212, 175, 55, 0.3);
+
+        padding: 8px 14px;
+
+        border-radius: 12px;
+
+        display: flex;
+
+        align-items: baseline;
+
+        gap: 3px;
+
+      }
+
+      .aggregate-num {
+
+        font-size: 1.5rem;
+
+        font-weight: 800;
+
+        color: #FFD700;
+
+        line-height: 1;
+
+      }
+
+      .aggregate-scale {
+
+        font-size: 0.85rem;
+
+        color: rgba(255, 255, 255, 0.6);
+
+      }
+
+      .aggregate-stars {
+
+        color: #FFD700;
+
+        font-size: 1rem;
+
+        letter-spacing: 2px;
+
+        margin-bottom: 3px;
+
+      }
+
+      .aggregate-label {
+
+        font-size: 0.82rem;
+
+        color: rgba(255, 255, 255, 0.7);
+
+      }
+
+      .review-open-modal-btn {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        padding: 12px 24px;
+
+        border-radius: 30px;
+
+        font-weight: 600;
+
+        font-size: 0.88rem;
+
+        cursor: pointer;
+
+        background: linear-gradient(135deg, #FFD700 0%, #D4AF37 40%, #8B6914 100%);
+
+        color: #0B0B0B;
+
+        border: none;
+
+        transition: all 0.3s ease;
+
+      }
+
+      .review-open-modal-btn:hover {
+
+        box-shadow: 0 8px 24px rgba(212, 175, 55, 0.4);
+
+        transform: translateY(-2px);
+
+      }
+
+      .reviews-filter-wrap {
+
+        margin-bottom: 32px;
+
+        overflow-x: auto;
+
+        padding-bottom: 8px;
+
+        -webkit-overflow-scrolling: touch;
+
+      }
+
+      .reviews-filter-track {
+
+        display: flex;
+
+        gap: 10px;
+
+        justify-content: center;
+
+        flex-wrap: wrap;
+
+      }
+
+      .review-filter-btn {
+
+        background: rgba(255, 255, 255, 0.03);
+
+        border: 1px solid rgba(212, 175, 55, 0.2);
+
+        color: rgba(255, 255, 255, 0.75);
+
+        font-size: 0.82rem;
+
+        font-weight: 600;
+
+        padding: 9px 20px;
+
+        border-radius: 24px;
+
+        cursor: pointer;
+
+        transition: all 0.25s ease;
+
+        white-space: nowrap;
+
+      }
+
+      .review-filter-btn:hover,
+
+      .review-filter-btn.active {
+
+        background: rgba(212, 175, 55, 0.15);
+
+        border-color: #D4AF37;
+
+        color: #FFD700;
+
+        box-shadow: 0 4px 16px rgba(212, 175, 55, 0.2);
+
+      }
+
+      .reviews-grid {
+
+        display: grid;
+
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+
+        gap: 24px;
+
+        opacity: 1 !important;
+
+        visibility: visible !important;
+
+      }
+
+      .review-card {
+
+        background: rgba(20, 20, 24, 0.75);
+
+        backdrop-filter: blur(12px);
+
+        -webkit-backdrop-filter: blur(12px);
+
+        border: 1px solid rgba(212, 175, 55, 0.18);
+
+        border-radius: 16px;
+
+        padding: 28px 24px;
+
+        display: flex;
+
+        flex-direction: column;
+
+        transition: all 0.35s ease;
+
+        position: relative;
+
+        overflow: hidden;
+
+        opacity: 1 !important;
+
+        visibility: visible !important;
+
+        transform: none !important;
+
+      }
+
+      .review-card:hover {
+
+        border-color: rgba(212, 175, 55, 0.5);
+
+        transform: translateY(-5px);
+
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(212, 175, 55, 0.15);
+
+      }
+
+      .review-card-top {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        margin-bottom: 14px;
+
+      }
+
+      .review-card-stars {
+
+        color: #FFD700;
+
+        font-size: 0.95rem;
+
+        letter-spacing: 2px;
+
+      }
+
+      .review-badge-verified {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 4px;
+
+        background: rgba(46, 213, 115, 0.12);
+
+        border: 1px solid rgba(46, 213, 115, 0.3);
+
+        color: #2ed573;
+
+        font-size: 0.72rem;
+
+        font-weight: 600;
+
+        padding: 3px 8px;
+
+        border-radius: 12px;
+
+      }
+
+      .review-card-division {
+
+        display: inline-block;
+
+        background: rgba(212, 175, 55, 0.08);
+
+        border: 1px solid rgba(212, 175, 55, 0.2);
+
+        color: #D4AF37;
+
+        font-size: 0.72rem;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.06em;
+
+        padding: 3px 10px;
+
+        border-radius: 12px;
+
+        margin-bottom: 14px;
+
+        align-self: flex-start;
+
+      }
+
+      .review-card-body {
+
+        font-size: 0.92rem;
+
+        line-height: 1.68;
+
+        color: rgba(255, 255, 255, 0.85);
+
+        margin-bottom: 22px;
+
+        flex-grow: 1;
+
+        font-style: italic;
+
+        position: relative;
+
+      }
+
+      .review-card-footer {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 12px;
+
+        padding-top: 16px;
+
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+      }
+
+      .review-author-avatar {
+
+        width: 44px;
+
+        height: 44px;
+
+        border-radius: 50%;
+
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.05));
+
+        border: 1px solid rgba(212, 175, 55, 0.4);
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        font-weight: 700;
+
+        color: #FFD700;
+
+        font-size: 0.85rem;
+
+        flex-shrink: 0;
+
+      }
+
+      .review-author-info {
+
+        display: flex;
+
+        flex-direction: column;
+
+      }
+
+      .review-author-name {
+
+        font-size: 0.95rem;
+
+        font-weight: 700;
+
+        color: #ffffff;
+
+      }
+
+      .review-author-role {
+
+        font-size: 0.78rem;
+
+        color: rgba(212, 175, 55, 0.9);
+
+        margin-top: 2px;
+
+      }
+
+      @media (max-width: 768px) {
+
+        .reviews-action-bar {
+
+          flex-direction: column;
+
+          text-align: center;
+
+        }
+
+        .reviews-aggregate-card {
+
+          flex-direction: column;
+
+          text-align: center;
+
+        }
+
+        .review-open-modal-btn {
+
+          width: 100%;
+
+          justify-content: center;
+
+        }
+
+        .reviews-grid {
+
+          grid-template-columns: 1fr;
+
+        }
+
+        .reviews-filter-track {
+
+          justify-content: flex-start;
+
+          overflow-x: auto;
+
+          padding-bottom: 6px;
+
+        }
+
+      }
+
+    </style>
+
+
+
+    <div class="container" style="max-width: 1200px;">
+
+      <header class="section-header text-center reveal-up">
+
+        <div class="section-eyebrow">Client Endorsements</div>
+
+        <h2 class="section-heading">Executive <span class="gold-text">Reviews</span> &amp; Testimonials</h2>
+
+        <div class="gold-rule center-rule"></div>
+
+        <p class="section-desc">Uncompromising infrastructure, trusted by top corporate leaders, institutional partners, and private clients across Africa.</p>
+
+      </header>
+
+
+
+      <!-- Aggregate Rating Bar & CTA -->
+
+      <div class="reviews-action-bar reveal-up">
+
+        <div class="reviews-aggregate-card">
+
+          <div class="aggregate-score-box">
+
+            <span class="aggregate-num" id="dynamic-aggregate-score">5.0</span>
+
+            <span class="aggregate-scale">/ 5.0</span>
+
+          </div>
+
+          <div class="aggregate-details">
+
+            <div class="aggregate-stars">★★★★★</div>
+
+            <div class="aggregate-label" id="dynamic-aggregate-count">Verified Executive Endorsements</div>
+
+          </div>
+
+        </div>
+
+
+
+        <button type="button" class="btn-primary review-open-modal-btn" onclick="openReviewModal()">
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+
+          <span>Share Your Review</span>
+
+        </button>
+
+      </div>
+
+
+
+      <!-- Division Filter Buttons -->
+
+      <div class="reviews-filter-wrap reveal-up">
+
+        <div class="reviews-filter-track" id="reviews-filter-track">
+
+          <button type="button" class="review-filter-btn active" data-div="all">All Divisions</button>
+
+          <button type="button" class="review-filter-btn" data-div="tech">REEL Tech Hub</button>
+
+          <button type="button" class="review-filter-btn" data-div="auto">REEL Auto Centre</button>
+
+          <button type="button" class="review-filter-btn" data-div="properties">REEL Properties</button>
+
+          <button type="button" class="review-filter-btn" data-div="palace">REEL Global Palace</button>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- Reviews Grid -->
+
+      <div class="reviews-grid in-view" id="dynamic-reviews-grid">
+
+        <!-- Loaded dynamically by main.js -->
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+
+
+  <!-- ============================================================ -->
+
   <!-- SECTION 11.5 · RECENT INSIGHTS (STAY UPDATED)                 -->
 
   <!-- ============================================================ -->
@@ -2489,9 +3061,414 @@ function closeFounderModal() {
 
 document.addEventListener('keydown', function(e) {
 
-  if (e.key === 'Escape') closeFounderModal();
+  if (e.key === 'Escape') {
+    closeFounderModal();
+    closeReviewModal();
+  }
 
 });
+
+</script>
+
+
+
+<!-- ============================================================ -->
+
+<!-- SUBMIT REVIEW MODAL                                          -->
+
+<!-- ============================================================ -->
+
+<div id="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title" style="display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:16px;">
+
+  <div id="review-modal-backdrop" onclick="closeReviewModal()" style="position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);"></div>
+
+
+
+  <div class="review-modal-card" style="position:relative;z-index:1;background:linear-gradient(145deg, #161618 0%, #0c0c0e 100%);border:1px solid rgba(212,175,55,0.3);border-radius:20px;max-width:540px;width:100%;max-height:92vh;overflow-y:auto;padding:32px 28px;box-shadow:0 24px 60px rgba(0,0,0,0.8),0 0 40px rgba(212,175,55,0.15);animation:founderModalIn .35s cubic-bezier(.34,1.56,.64,1) both;">
+
+    
+
+    <!-- Close Button -->
+
+    <button type="button" onclick="closeReviewModal()" aria-label="Close" style="position:absolute;top:18px;right:18px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;transition:all .2s ease;">
+
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+
+    </button>
+
+
+
+    <!-- Header -->
+
+    <div style="text-align:left;margin-bottom:22px;padding-right:32px;">
+
+      <div style="font-size:0.75rem;letter-spacing:0.18em;text-transform:uppercase;color:#D4AF37;font-weight:600;margin-bottom:6px;">REEL Client Voice</div>
+
+      <h3 id="review-modal-title" style="margin:0 0 6px;font-size:1.45rem;font-weight:700;color:#fff;font-family:'Cormorant Garamond', serif;">Submit an Executive Review</h3>
+
+      <p style="margin:0;font-size:0.85rem;color:rgba(255,255,255,0.65);line-height:1.5;">Share your feedback and experience with Royalty Executive Empire or our specialized divisions.</p>
+
+    </div>
+
+
+
+    <!-- Form -->
+
+    <form id="reel-review-form" onsubmit="handleReviewSubmit(event)">
+
+      <div style="margin-bottom:16px;">
+
+        <label for="rev-name" style="display:block;font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:6px;">Full Name or Organization <span style="color:#D4AF37;">*</span></label>
+
+        <input type="text" id="rev-name" required placeholder="e.g. Dr. Adebayo S. / Apex Logistics Ltd" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.25);border-radius:10px;padding:12px 14px;color:#fff;font-size:0.9rem;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='#D4AF37'" onblur="this.style.borderColor='rgba(212,175,55,0.25)'" />
+
+      </div>
+
+
+
+      <div style="margin-bottom:16px;">
+
+        <label for="rev-role" style="display:block;font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:6px;">Executive Title / Company (Optional)</label>
+
+        <input type="text" id="rev-role" placeholder="e.g. Managing Director &amp; Private Collector" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.25);border-radius:10px;padding:12px 14px;color:#fff;font-size:0.9rem;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='#D4AF37'" onblur="this.style.borderColor='rgba(212,175,55,0.25)'" />
+
+      </div>
+
+
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+
+        <div>
+
+          <label for="rev-division" style="display:block;font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:6px;">Division Engaged <span style="color:#D4AF37;">*</span></label>
+
+          <select id="rev-division" required style="width:100%;background:#18181b;border:1px solid rgba(212,175,55,0.25);border-radius:10px;padding:12px 14px;color:#fff;font-size:0.9rem;outline:none;cursor:pointer;">
+
+            <option value="General Empire Holding">Royalty Executive Empire</option>
+
+            <option value="REEL Tech Hub">REEL Tech Hub</option>
+
+            <option value="REEL Auto Centre">REEL Auto Centre</option>
+
+            <option value="REEL Properties">REEL Properties</option>
+
+            <option value="REEL Global Palace">REEL Global Palace</option>
+
+          </select>
+
+        </div>
+
+
+
+        <div>
+
+          <label style="display:block;font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:6px;">Your Rating <span style="color:#D4AF37;">*</span></label>
+
+          <div class="rev-star-selector" id="rev-star-selector" style="display:flex;align-items:center;gap:4px;padding-top:4px;">
+
+            <button type="button" class="rev-star-btn" data-value="1" onclick="setRevRating(1)" style="font-size:1.45rem;color:#FFD700;line-height:1;cursor:pointer;padding:0;">★</button>
+
+            <button type="button" class="rev-star-btn" data-value="2" onclick="setRevRating(2)" style="font-size:1.45rem;color:#FFD700;line-height:1;cursor:pointer;padding:0;">★</button>
+
+            <button type="button" class="rev-star-btn" data-value="3" onclick="setRevRating(3)" style="font-size:1.45rem;color:#FFD700;line-height:1;cursor:pointer;padding:0;">★</button>
+
+            <button type="button" class="rev-star-btn" data-value="4" onclick="setRevRating(4)" style="font-size:1.45rem;color:#FFD700;line-height:1;cursor:pointer;padding:0;">★</button>
+
+            <button type="button" class="rev-star-btn" data-value="5" onclick="setRevRating(5)" style="font-size:1.45rem;color:#FFD700;line-height:1;cursor:pointer;padding:0;">★</button>
+
+          </div>
+
+          <div id="rev-rating-label" style="font-size:0.75rem;color:#D4AF37;font-weight:600;margin-top:4px;">5.0 (Exceptional)</div>
+
+          <input type="hidden" id="rev-rating" value="5" />
+
+        </div>
+
+      </div>
+
+
+
+      <div style="margin-bottom:20px;">
+
+        <label for="rev-text" style="display:block;font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:6px;">Your Review / Experience <span style="color:#D4AF37;">*</span></label>
+
+        <textarea id="rev-text" required rows="4" placeholder="Detail your experience with REEL's standards, turnaround, and service quality..." style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.25);border-radius:10px;padding:12px 14px;color:#fff;font-size:0.9rem;outline:none;resize:vertical;transition:border-color .2s;" onfocus="this.style.borderColor='#D4AF37'" onblur="this.style.borderColor='rgba(212,175,55,0.25)'"></textarea>
+
+      </div>
+
+
+
+      <div id="rev-submit-status" style="display:none;margin-bottom:14px;font-size:0.85rem;padding:10px 14px;border-radius:8px;"></div>
+
+
+
+      <button type="submit" id="rev-submit-btn" style="width:100%;background:linear-gradient(135deg, #FFD700 0%, #D4AF37 40%, #8B6914 100%);color:#0B0B0B;font-weight:700;font-size:0.92rem;padding:14px;border-radius:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(212,175,55,0.35);border:none;transition:all .25s ease;">
+
+        <span>Publish Executive Review</span>
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+
+      </button>
+
+    </form>
+
+
+
+    <!-- Success View -->
+
+    <div id="rev-success-view" style="display:none;text-align:center;padding:20px 10px;">
+
+      <div style="width:60px;height:60px;margin:0 auto 16px;border-radius:50%;background:rgba(212,175,55,0.15);border:2px solid #D4AF37;display:flex;align-items:center;justify-content:center;color:#D4AF37;font-size:1.8rem;">
+
+        ✓
+
+      </div>
+
+      <h3 style="font-size:1.4rem;color:#fff;margin-bottom:8px;font-family:'Cormorant Garamond', serif;">Endorsement Received</h3>
+
+      <p style="color:rgba(255,255,255,0.7);font-size:0.88rem;line-height:1.6;margin-bottom:20px;">Thank you for sharing your experience. Your endorsement has been securely recorded to REEL's client registry.</p>
+
+      <button type="button" onclick="closeReviewModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);color:#fff;font-weight:600;font-size:0.85rem;padding:10px 24px;border-radius:24px;cursor:pointer;">Close</button>
+
+    </div>
+
+
+
+  </div>
+
+</div>
+
+
+
+<script>
+
+function openReviewModal() {
+
+  var modal = document.getElementById('review-modal');
+
+  if (!modal) return;
+
+  modal.style.display = 'flex';
+
+  document.body.style.overflow = 'hidden';
+
+  // Reset form views
+
+  var form = document.getElementById('reel-review-form');
+
+  var successView = document.getElementById('rev-success-view');
+
+  var status = document.getElementById('rev-submit-status');
+
+  if (form) { form.reset(); form.style.display = 'block'; }
+
+  if (successView) successView.style.display = 'none';
+
+  if (status) { status.style.display = 'none'; status.innerHTML = ''; }
+
+  setRevRating(5);
+
+}
+
+
+
+function closeReviewModal() {
+
+  var modal = document.getElementById('review-modal');
+
+  if (!modal) return;
+
+  modal.style.display = 'none';
+
+  document.body.style.overflow = '';
+
+}
+
+
+
+function setRevRating(rating) {
+
+  var ratingInput = document.getElementById('rev-rating');
+
+  var ratingLabel = document.getElementById('rev-rating-label');
+
+  var starBtns = document.querySelectorAll('.rev-star-btn');
+
+  if (ratingInput) ratingInput.value = rating;
+
+  
+
+  var labels = {
+
+    1: '1.0 (Substandard)',
+
+    2: '2.0 (Needs Improvement)',
+
+    3: '3.0 (Acceptable Standard)',
+
+    4: '4.0 (High Standard)',
+
+    5: '5.0 (Exceptional Standard)'
+
+  };
+
+  if (ratingLabel) ratingLabel.textContent = labels[rating] || (rating + '.0');
+
+
+
+  starBtns.forEach(function(btn, idx) {
+
+    if (idx < rating) {
+
+      btn.style.color = '#FFD700';
+
+      btn.style.opacity = '1';
+
+    } else {
+
+      btn.style.color = 'rgba(255,255,255,0.2)';
+
+      btn.style.opacity = '0.5';
+
+    }
+
+  });
+
+}
+
+
+
+async function handleReviewSubmit(e) {
+
+  e.preventDefault();
+
+  var name = document.getElementById('rev-name').value.trim();
+
+  var role = document.getElementById('rev-role').value.trim();
+
+  var division = document.getElementById('rev-division').value;
+
+  var rating = parseInt(document.getElementById('rev-rating').value) || 5;
+
+  var review = document.getElementById('rev-text').value.trim();
+
+  var btn = document.getElementById('rev-submit-btn');
+
+  var status = document.getElementById('rev-submit-status');
+
+  var form = document.getElementById('reel-review-form');
+
+  var successView = document.getElementById('rev-success-view');
+
+
+
+  if (!name || !review) {
+
+    alert('Please fill out all required fields.');
+
+    return;
+
+  }
+
+
+
+  if (btn) {
+
+    btn.disabled = true;
+
+    btn.innerHTML = '<span>Recording Endorsement...</span>';
+
+  }
+
+
+
+  var reviewData = {
+
+    name: name,
+
+    role: role || 'Verified Client',
+
+    division: division,
+
+    rating: rating,
+
+    review: review,
+
+    status: 'approved', // Live directly, can be edited/moderated in admin
+
+    featured: false,
+
+    timestamp: window.firebase ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString(),
+
+    createdAt: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+
+  };
+
+
+
+  try {
+
+    if (window.db) {
+
+      await window.db.collection('reviews').add(reviewData);
+
+    } else {
+
+      // Fallback local storage
+
+      var local = JSON.parse(localStorage.getItem('reel_reviews') || '[]');
+
+      local.unshift(reviewData);
+
+      localStorage.setItem('reel_reviews', JSON.stringify(local));
+
+    }
+
+
+
+    // Re-render reviews on page if function is available
+
+    if (typeof window.reloadReelReviews === 'function') {
+
+      window.reloadReelReviews();
+
+    }
+
+
+
+    if (form) form.style.display = 'none';
+
+    if (successView) successView.style.display = 'block';
+
+  } catch (err) {
+
+    console.error('Review submit error:', err);
+
+    if (status) {
+
+      status.style.display = 'block';
+
+      status.style.background = 'rgba(255,71,87,0.15)';
+
+      status.style.border = '1px solid rgba(255,71,87,0.4)';
+
+      status.style.color = '#ff4757';
+
+      status.innerHTML = 'An error occurred while saving your review. Please try again.';
+
+    }
+
+    if (btn) {
+
+      btn.disabled = false;
+
+      btn.innerHTML = '<span>Publish Executive Review</span>';
+
+    }
+
+  }
+
+}
 
 </script>
 

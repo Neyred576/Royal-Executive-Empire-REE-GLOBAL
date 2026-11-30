@@ -2071,6 +2071,14 @@
           <span class="nav-label">Messages <span id="msgs-badge" style="background:rgba(212,175,55,0.2);color:var(--gold);padding:1px 7px;border-radius:999px;font-size:0.7rem;margin-left:4px;">0</span></span>
         </a>
       </li>
+      <li>
+        <a href="#" class="admin-nav-link" data-target="sec-reviews">
+          <div class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <span class="nav-label">Customer Reviews <span id="reviews-badge" style="background:rgba(212,175,55,0.2);color:var(--gold);padding:1px 7px;border-radius:999px;font-size:0.7rem;margin-left:4px;">0</span></span>
+        </a>
+      </li>
     </ul>
 
     
@@ -2960,6 +2968,46 @@
       </div>
     </section>
 
+    <!-- ── CUSTOMER REVIEWS ── -->
+    <section id="sec-reviews" class="admin-section">
+      <div class="section-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <h1>Customer Reviews &amp; Endorsements</h1>
+            <p>Manage, verify, feature, or add client reviews displayed on REEL's website.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="openAdminAddReviewModal()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:24px;background:var(--gold-300);color:#0B0B0B;font-weight:700;font-size:0.85rem;cursor:pointer;border:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Review Manually
+        </button>
+      </div>
+
+      <div class="admin-card" style="margin-top:24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div class="card-title" style="margin:0;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Review Registry
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="admin-reviews-filter-buttons">
+            <button type="button" class="admin-review-filter-btn active" onclick="filterAdminReviews('all', this)" style="padding:6px 14px;border-radius:16px;font-size:0.78rem;font-weight:600;border:1px solid rgba(212,175,55,0.4);background:rgba(212,175,55,0.18);color:#FFD700;cursor:pointer;">All</button>
+            <button type="button" class="admin-review-filter-btn" onclick="filterAdminReviews('approved', this)" style="padding:6px 14px;border-radius:16px;font-size:0.78rem;font-weight:600;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.7);cursor:pointer;">Approved</button>
+            <button type="button" class="admin-review-filter-btn" onclick="filterAdminReviews('pending', this)" style="padding:6px 14px;border-radius:16px;font-size:0.78rem;font-weight:600;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.7);cursor:pointer;">Pending Approval</button>
+          </div>
+        </div>
+
+        <div id="admin-reviews-list" class="admin-list">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <p>Loading customer reviews...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   
     <!-- ── PUSH NOTIFICATIONS ── -->
     
@@ -3660,6 +3708,60 @@
     </div>
   </div>
 
+  <!-- ADMIN ADD REVIEW MODAL -->
+  <div class="schedule-modal-overlay" id="admin-add-review-modal" style="display:none;align-items:center;justify-content:center;">
+    <div class="schedule-modal" style="max-width:520px;width:92%;background:#18181b;border:1px solid rgba(212,175,55,0.3);border-radius:16px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.8);">
+      <h2 style="font-size:1.3rem;margin-bottom:6px;color:#FFD700;display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Add Client Review Manually
+      </h2>
+      <p style="font-size:0.85rem;color:rgba(255,255,255,0.6);margin-bottom:18px;">Publish an endorsement received via WhatsApp, email, or client letter directly to the website.</p>
+      
+      <form id="admin-review-manual-form" onsubmit="handleAdminReviewManualSubmit(event)">
+        <div style="margin-bottom:12px;">
+          <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Client Name *</label>
+          <input type="text" id="adm-rev-name" required placeholder="e.g. Chief Babatunde Alabi" style="width:100%;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.9rem;" />
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Title / Organization (Optional)</label>
+          <input type="text" id="adm-rev-role" placeholder="e.g. Managing Director, Apex Logistics" style="width:100%;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.9rem;" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Division</label>
+            <select id="adm-rev-division" style="width:100%;padding:10px 12px;border-radius:8px;background:#242426;border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.85rem;">
+              <option value="General Empire Holding">General Holding</option>
+              <option value="REEL Tech Hub">REEL Tech Hub</option>
+              <option value="REEL Auto Centre">REEL Auto Centre</option>
+              <option value="REEL Properties">REEL Properties</option>
+              <option value="REEL Global Palace">REEL Global Palace</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Rating</label>
+            <select id="adm-rev-rating" style="width:100%;padding:10px 12px;border-radius:8px;background:#242426;border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.85rem;">
+              <option value="5">★★★★★ (5 Stars)</option>
+              <option value="4">★★★★☆ (4 Stars)</option>
+              <option value="3">★★★☆☆ (3 Stars)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Review Text *</label>
+          <textarea id="adm-rev-text" required rows="3" placeholder="Paste or type the client's endorsement..." style="width:100%;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.9rem;resize:vertical;"></textarea>
+        </div>
+
+        <div class="schedule-modal-actions" style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button type="button" class="btn-cancel" onclick="closeAdminAddReviewModal()" style="padding:10px 18px;border-radius:8px;background:rgba(255,255,255,0.08);color:#fff;border:none;cursor:pointer;">Cancel</button>
+          <button type="submit" class="btn-confirm" id="adm-rev-submit-btn" style="padding:10px 20px;border-radius:8px;background:var(--gold-300);color:#0B0B0B;font-weight:700;border:none;cursor:pointer;">✓ Publish Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Firebase Integration -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -3792,7 +3894,7 @@
       if (!window.db) { waitForDbThenLoad(10); return; }
       
       try {
-        const [blogSnap, propSnap, powerSnap, shopSnap, msgSnap, orderSnap, brandSnap, techSnap, palaceSnap, autoSnap] = await Promise.all([
+        const [blogSnap, propSnap, powerSnap, shopSnap, msgSnap, orderSnap, brandSnap, techSnap, palaceSnap, autoSnap, reviewSnap] = await Promise.all([
           window.db.collection('blogs').orderBy('timestamp', 'desc').get(),
           window.db.collection('properties').orderBy('timestamp', 'desc').get(),
           window.db.collection('power_products').orderBy('timestamp', 'desc').get(),
@@ -3802,7 +3904,8 @@
           window.db.collection('brands').orderBy('timestamp', 'desc').get(),
           window.db.collection('tech_products').orderBy('timestamp', 'desc').get(),
           window.db.collection('palace_services').orderBy('timestamp', 'desc').get(),
-          window.db.collection('auto_cars').orderBy('timestamp', 'desc').get()
+          window.db.collection('auto_cars').orderBy('timestamp', 'desc').get(),
+          window.db.collection('reviews').get().catch(() => ({ docs: [] }))
         ]);
         
         blogs.length = 0; blogs.push(...blogSnap.docs.map(d => ({ id: d.id, ...d.data() })));
@@ -3840,10 +3943,13 @@
             msgList.innerHTML = `<div class="empty-state"><p>No messages yet.</p></div>`;
           } else {
             msgList.innerHTML = messages.map(m => `
-              <div class="admin-list-item" style="flex-direction:column; align-items:flex-start;">
-                <div style="display:flex; justify-content:space-between; width:100%; margin-bottom:8px;">
+              <div class="admin-list-item" style="flex-direction:column; align-items:flex-start;" id="msg-item-${m.id}">
+                <div style="display:flex; justify-content:space-between; width:100%; margin-bottom:8px; align-items:center;">
                   <strong style="color:var(--gold-300);">${m.name}</strong>
-                  <span style="font-size:0.75rem; color:var(--w50);">${m.date || ''}</span>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:0.75rem; color:var(--w50);">${m.date || ''}</span>
+                    <button type="button" onclick="deleteMessage('${m.id}')" style="padding:4px 12px;border-radius:6px;background:rgba(255,71,87,0.12);color:#ff4757;border:1px solid rgba(255,71,87,0.3);font-size:0.76rem;font-weight:600;cursor:pointer;">🗑 Delete</button>
+                  </div>
                 </div>
                 <div style="font-size:0.85rem; color:var(--w70); margin-bottom:4px;"><strong>Email:</strong> ${m.email} | <strong>Phone:</strong> ${m.phone || 'N/A'}</div>
                 <div style="font-size:0.85rem; color:var(--w70); margin-bottom:8px;"><strong>Subject:</strong> ${m.subject || 'General'}</div>
@@ -3883,6 +3989,29 @@
           if (ob) ob.textContent = orders.length;
         }
 
+        // Render Customer Reviews
+        const adminReviewsData = reviewSnap.docs ? reviewSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+        adminReviewsData.sort((a, b) => {
+          const tA = a.timestamp?.seconds || (a.createdAt ? new Date(a.createdAt).getTime() : 0);
+          const tB = b.timestamp?.seconds || (b.createdAt ? new Date(b.createdAt).getTime() : 0);
+          return tB - tA;
+        });
+        window.adminReviewsList = adminReviewsData;
+        window.renderAdminReviews(adminReviewsData);
+        const rb = document.getElementById('reviews-badge');
+        if (rb) {
+          const pendingCount = adminReviewsData.filter(r => r.status === 'pending').length;
+          rb.textContent = adminReviewsData.length;
+          if (pendingCount > 0) {
+            rb.textContent = `${adminReviewsData.length} (${pendingCount} pending)`;
+            rb.style.background = 'rgba(255, 171, 0, 0.25)';
+            rb.style.color = '#ffab00';
+          } else {
+            rb.style.background = 'rgba(212,175,55,0.2)';
+            rb.style.color = 'var(--gold)';
+          }
+        }
+
         updateStats();
       } catch(e) {
         console.error("Error loading data:", e);
@@ -3903,6 +4032,218 @@
         const el2 = document.getElementById(sbId);
         if (el2) el2.textContent = arr.length;
       });
+    };
+
+    // ── Review Registry Functions ──
+    window.adminReviewsFilter = 'all';
+    window.renderAdminReviews = (reviews = window.adminReviewsList || []) => {
+      const reviewList = document.getElementById('admin-reviews-list');
+      if (!reviewList) return;
+
+      const filtered = reviews.filter(r => {
+        if (window.adminReviewsFilter === 'all') return true;
+        if (window.adminReviewsFilter === 'approved') return r.status === 'approved' || !r.status;
+        if (window.adminReviewsFilter === 'pending') return r.status === 'pending';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        reviewList.innerHTML = `<div class="empty-state"><p>No reviews found matching the filter.</p></div>`;
+        return;
+      }
+
+      reviewList.innerHTML = filtered.map(r => {
+        const stars = '★'.repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
+        const isApproved = r.status === 'approved' || !r.status;
+        const statusBadge = isApproved
+          ? `<span style="background:rgba(46,213,115,0.15);color:#2ed573;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:600;border:1px solid rgba(46,213,115,0.3);">Approved (Live)</span>`
+          : `<span style="background:rgba(255,171,0,0.15);color:#ffab00;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:600;border:1px solid rgba(255,171,0,0.3);">Pending Approval</span>`;
+        const featuredBadge = r.featured
+          ? `<span style="background:rgba(212,175,55,0.2);color:#FFD700;padding:2px 8px;border-radius:12px;font-size:0.75rem;font-weight:600;border:1px solid rgba(212,175,55,0.4);">★ Featured</span>`
+          : '';
+
+        return `
+          <div class="admin-list-item" style="flex-direction:column;align-items:flex-start;padding:18px;margin-bottom:14px;border:1px solid rgba(255,255,255,0.08);border-radius:12px;background:rgba(255,255,255,0.02);">
+            <div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong style="color:var(--gold-300);font-size:1.05rem;">${r.name || 'Anonymous Client'}</strong>
+                <span style="font-size:0.8rem;color:var(--w50);margin-left:8px;">${r.role || ''}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${featuredBadge}
+                ${statusBadge}
+                <span style="font-size:0.75rem;color:var(--w40);">${r.createdAt || ''}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+              <span style="color:#FFD700;font-size:1.1rem;letter-spacing:1px;">${stars}</span>
+              <span style="background:rgba(212,175,55,0.08);color:var(--gold-300);padding:2px 8px;border-radius:6px;font-size:0.75rem;border:1px solid rgba(212,175,55,0.2);">${r.division || 'General Empire Holding'}</span>
+            </div>
+
+            <div style="background:rgba(0,0,0,0.25);padding:14px;border-radius:8px;font-size:0.88rem;width:100%;color:var(--w90);border-left:3px solid var(--gold-300);line-height:1.6;margin-bottom:14px;">
+              &ldquo;${r.review || ''}&rdquo;
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-self:flex-end;">
+              ${!isApproved
+                ? `<button type="button" onclick="updateReviewStatus('${r.id}', 'approved')" style="padding:6px 14px;border-radius:6px;background:rgba(46,213,115,0.15);color:#2ed573;border:1px solid rgba(46,213,115,0.3);font-size:0.78rem;font-weight:600;cursor:pointer;">✓ Approve &amp; Show Live</button>`
+                : `<button type="button" onclick="updateReviewStatus('${r.id}', 'pending')" style="padding:6px 14px;border-radius:6px;background:rgba(255,171,0,0.15);color:#ffab00;border:1px solid rgba(255,171,0,0.3);font-size:0.78rem;font-weight:600;cursor:pointer;">Hide from Public</button>`
+              }
+              <button type="button" onclick="toggleReviewFeatured('${r.id}', ${!!r.featured})" style="padding:6px 14px;border-radius:6px;background:rgba(212,175,55,0.12);color:var(--gold-300);border:1px solid rgba(212,175,55,0.3);font-size:0.78rem;font-weight:600;cursor:pointer;">
+                ${r.featured ? 'Unfeature' : '★ Feature on Top'}
+              </button>
+              <button type="button" onclick="deleteReview('${r.id}')" style="padding:6px 14px;border-radius:6px;background:rgba(255,71,87,0.12);color:#ff4757;border:1px solid rgba(255,71,87,0.3);font-size:0.78rem;font-weight:600;cursor:pointer;">
+                🗑 Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.filterAdminReviews = (status, btn) => {
+      window.adminReviewsFilter = status;
+      const btns = document.querySelectorAll('.admin-review-filter-btn');
+      btns.forEach(b => {
+        b.style.background = 'rgba(255,255,255,0.04)';
+        b.style.borderColor = 'rgba(255,255,255,0.1)';
+        b.style.color = 'rgba(255,255,255,0.7)';
+      });
+      if (btn) {
+        btn.style.background = 'rgba(212,175,55,0.18)';
+        btn.style.borderColor = 'rgba(212,175,55,0.4)';
+        btn.style.color = '#FFD700';
+      }
+      window.renderAdminReviews();
+    };
+
+    window.updateReviewStatus = async (id, status) => {
+      try {
+        if (!window.db) return;
+        await window.db.collection('reviews').doc(id).update({ status: status });
+        showToast('Success', `Review marked as ${status}.`, 'check');
+        const item = (window.adminReviewsList || []).find(r => r.id === id);
+        if (item) item.status = status;
+        window.renderAdminReviews();
+      } catch (err) {
+        console.error('Error updating review status:', err);
+        showToast('Error', 'Failed to update review status.', 'delete');
+      }
+    };
+
+    window.toggleReviewFeatured = async (id, currentFeatured) => {
+      try {
+        if (!window.db) return;
+        await window.db.collection('reviews').doc(id).update({ featured: !currentFeatured });
+        showToast('Success', currentFeatured ? 'Review unfeatured.' : 'Review marked as featured on top.', 'check');
+        const item = (window.adminReviewsList || []).find(r => r.id === id);
+        if (item) item.featured = !currentFeatured;
+        window.renderAdminReviews();
+      } catch (err) {
+        console.error('Error toggling featured review:', err);
+        showToast('Error', 'Failed to update featured state.', 'delete');
+      }
+    };
+
+    window.deleteReview = async (id) => {
+      if (!confirm('Are you sure you want to delete this review permanently?')) return;
+      try {
+        if (!window.db) return;
+        await window.db.collection('reviews').doc(id).delete();
+        showToast('Deleted', 'Review has been removed.', 'delete');
+        window.adminReviewsList = (window.adminReviewsList || []).filter(r => r.id !== id);
+        window.renderAdminReviews();
+      } catch (err) {
+        console.error('Error deleting review:', err);
+        showToast('Error', 'Failed to delete review.', 'delete');
+      }
+    };
+
+    window.deleteMessage = async (id) => {
+      if (!confirm('Delete this message permanently? This cannot be undone.')) return;
+      try {
+        if (!window.db) return;
+        await window.db.collection('messages').doc(id).delete();
+        showToast('Deleted', 'Message has been removed.', 'delete');
+        // Remove card from DOM immediately
+        const item = document.getElementById(`msg-item-${id}`);
+        if (item) item.remove();
+        // Update badge
+        const mb = document.getElementById('msgs-badge');
+        if (mb) mb.textContent = Math.max(0, (parseInt(mb.textContent) || 1) - 1);
+        // Show empty state if inbox is now empty
+        const msgList = document.getElementById('messages-list');
+        if (msgList && msgList.querySelectorAll('.admin-list-item').length === 0) {
+          msgList.innerHTML = `<div class="empty-state"><p>No messages yet.</p></div>`;
+        }
+      } catch (err) {
+        console.error('Error deleting message:', err);
+        showToast('Error', 'Failed to delete message.', 'delete');
+      }
+    };
+
+    window.openAdminAddReviewModal = () => {
+      const modal = document.getElementById('admin-add-review-modal');
+      if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeAdminAddReviewModal = () => {
+      const modal = document.getElementById('admin-add-review-modal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.handleAdminReviewManualSubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('adm-rev-name').value.trim();
+      const role = document.getElementById('adm-rev-role').value.trim();
+      const division = document.getElementById('adm-rev-division').value;
+      const rating = parseInt(document.getElementById('adm-rev-rating').value) || 5;
+      const review = document.getElementById('adm-rev-text').value.trim();
+      const btn = document.getElementById('adm-rev-submit-btn');
+
+      if (!name || !review) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+      }
+
+      const newReview = {
+        name,
+        role: role || 'Verified Client',
+        division,
+        rating,
+        review,
+        status: 'approved',
+        featured: false,
+        timestamp: window.firebase ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString(),
+        createdAt: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+      };
+
+      try {
+        if (window.db) {
+          const docRef = await window.db.collection('reviews').add(newReview);
+          newReview.id = docRef.id;
+        } else {
+          newReview.id = 'manual-' + Date.now();
+        }
+
+        if (!window.adminReviewsList) window.adminReviewsList = [];
+        window.adminReviewsList.unshift(newReview);
+        window.renderAdminReviews();
+        window.closeAdminAddReviewModal();
+        document.getElementById('admin-review-manual-form').reset();
+        showToast('Published', 'Review added and visible on website.', 'check');
+      } catch (err) {
+        console.error('Error adding manual review:', err);
+        showToast('Error', 'Failed to save review.', 'delete');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✓ Publish Review';
+        }
+      }
     };
 
     window.formatAdminImg = (src) => {

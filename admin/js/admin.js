@@ -823,6 +823,35 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    window.db.collection('reviews').onSnapshot(snap => {
+      // Live-sync the admin reviews list whenever Firestore changes
+      const freshReviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      freshReviews.sort((a, b) => {
+        const tA = a.timestamp?.seconds || (a.createdAt ? new Date(a.createdAt).getTime() / 1000 : 0);
+        const tB = b.timestamp?.seconds || (b.createdAt ? new Date(b.createdAt).getTime() / 1000 : 0);
+        return tB - tA;
+      });
+      window.adminReviewsList = freshReviews;
+      if (typeof window.renderAdminReviews === 'function') {
+        window.renderAdminReviews(freshReviews);
+      }
+      // Update sidebar badge with count + pending indicator
+      const rb = document.getElementById('reviews-badge');
+      if (rb) {
+        const pendingCount = freshReviews.filter(r => r.status === 'pending').length;
+        rb.style.display = freshReviews.length > 0 ? 'inline-block' : 'none';
+        if (pendingCount > 0) {
+          rb.textContent = `${freshReviews.length} (${pendingCount} pending)`;
+          rb.style.background = 'rgba(255,171,0,0.25)';
+          rb.style.color = '#ffab00';
+        } else {
+          rb.textContent = freshReviews.length;
+          rb.style.background = 'rgba(212,175,55,0.2)';
+          rb.style.color = 'var(--gold)';
+        }
+      }
+    });
+
   } // end initAdminPanel
 
 });
