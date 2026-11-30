@@ -2079,6 +2079,14 @@
           <span class="nav-label">Customer Reviews <span id="reviews-badge" style="background:rgba(212,175,55,0.2);color:var(--gold);padding:1px 7px;border-radius:999px;font-size:0.7rem;margin-left:4px;">0</span></span>
         </a>
       </li>
+      <li>
+        <a href="#" class="admin-nav-link" data-target="sec-chats">
+          <div class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z"/></svg>
+          </div>
+          <span class="nav-label">REEL AI <span id="chats-badge" style="background:rgba(212,175,55,0.2);color:var(--gold);padding:1px 7px;border-radius:999px;font-size:0.7rem;margin-left:4px;">0</span></span>
+        </a>
+      </li>
     </ul>
 
     
@@ -3008,8 +3016,122 @@
       </div>
     </section>
 
-  
-    <!-- ── PUSH NOTIFICATIONS ── -->
+    <!-- ── AI EXECUTIVE CONSULTATIONS & CHATS ── -->
+    <section id="sec-chats" class="admin-section">
+      <div class="section-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z"/></svg>
+          </div>
+          <div>
+            <h1>REEL AI Consultations</h1>
+            <p>Real-time records of client inquiries and automated VIP consultations handled by REEL AI.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px;">
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;">
+          <div style="font-size:0.75rem;color:var(--w50);text-transform:uppercase;letter-spacing:0.06em;">Total Consultations</div>
+          <div id="stat-chats-total" style="font-size:1.8rem;font-weight:700;color:#fff;margin-top:4px;">0</div>
+        </div>
+        <div style="background:rgba(255,171,0,0.08);border:1px solid rgba(255,171,0,0.3);border-radius:12px;padding:16px;">
+          <div style="font-size:0.75rem;color:#ffab00;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">🚨 Needs Attention (Escalated)</div>
+          <div id="stat-chats-escalated" style="font-size:1.8rem;font-weight:700;color:#ffab00;margin-top:4px;">0</div>
+        </div>
+        <div style="background:rgba(46,213,115,0.08);border:1px solid rgba(46,213,115,0.25);border-radius:12px;padding:16px;">
+          <div style="font-size:0.75rem;color:#2ed573;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Active Sessions</div>
+          <div id="stat-chats-active" style="font-size:1.8rem;font-weight:700;color:#2ed573;margin-top:4px;">0</div>
+        </div>
+      </div>
+
+      <!-- Main Layout -->
+      <div class="admin-card" style="margin-top:20px;padding:20px;">
+        <!-- Filters -->
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div class="card-title" style="margin:0;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Consultation Sessions
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="admin-chats-filter-buttons">
+            <button type="button" class="admin-chat-filter-btn active" onclick="filterAdminChats('all', this)" style="padding:6px 14px;border-radius:16px;font-size:0.78rem;font-weight:600;border:1px solid rgba(212,175,55,0.4);background:rgba(212,175,55,0.18);color:#FFD700;cursor:pointer;">All</button>
+            <button type="button" class="admin-chat-filter-btn" onclick="filterAdminChats('escalated', this)" style="padding:6px 14px;border-radius:16px;font-size:0.78rem;font-weight:600;border:1px solid rgba(255,171,0,0.3);background:rgba(255,171,0,0.06);color:#ffab00;cursor:pointer;">🚨 Escalated</button>
+            <button type="button" class="admin-chat-filter-btn" onclick="filterAdminChats('active', this)" style="padding:6px 14px;border-radius:16px;font-size:0.78rem;font-weight:600;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.7);cursor:pointer;">Active</button>
+            <button type="button" class="admin-chat-filter-btn" onclick="filterAdminChats('resolved', this)" style="padding:6px 14px;border-radius:16px;font-size:0.78rem;font-weight:600;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.7);cursor:pointer;">Resolved</button>
+          </div>
+        </div>
+
+        <!-- Two Column Workspace -->
+        <div style="display:grid;grid-template-columns:320px 1fr;gap:20px;min-height:520px;" id="admin-chats-grid-container">
+          <!-- Left: Sessions List -->
+          <div id="admin-chats-list" style="overflow-y:auto;max-height:600px;display:flex;flex-direction:column;gap:10px;padding-right:6px;">
+            <div class="empty-state"><p>Loading consultations...</p></div>
+          </div>
+
+          <!-- Right: Interactive Transcript Viewer -->
+          <div id="admin-chat-viewer" style="background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.08);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;position:relative;">
+            <div style="padding:48px 20px;text-align:center;color:var(--w50);margin:auto;">
+              <div style="font-size:2.5rem;margin-bottom:8px;">💬</div>
+              <p style="font-size:0.95rem;">Select a consultation from the left to view the transcript.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal: Add Review Manually (Admin) -->
+    <div id="admin-add-review-modal" style="display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:16px;">
+      <div onclick="closeAdminAddReviewModal()" style="position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);"></div>
+      <div style="position:relative;z-index:1;background:linear-gradient(145deg, #161618 0%, #0c0c0e 100%);border:1px solid rgba(212,175,55,0.3);border-radius:20px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.8);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+          <h3 style="margin:0;font-size:1.3rem;color:#fff;font-family:'Cormorant Garamond',serif;">Add Executive Review Manually</h3>
+          <button type="button" onclick="closeAdminAddReviewModal()" style="background:transparent;border:none;color:var(--w60);font-size:1.4rem;cursor:pointer;">&times;</button>
+        </div>
+        <form onsubmit="handleAdminReviewManualSubmit(event)" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label style="display:block;font-size:0.75rem;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;">Client Name *</label>
+            <input type="text" id="adm-rev-name" required placeholder="e.g. Chief Oladapo Adeleke" style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;font-size:0.85rem;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;">Title / Role</label>
+            <input type="text" id="adm-rev-role" placeholder="e.g. Managing Director, Apex Maritime" style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;font-size:0.85rem;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;">Division</label>
+            <select id="adm-rev-division" style="width:100%;padding:10px 14px;background:#161618;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;font-size:0.85rem;">
+              <option value="General Empire Holding">General Empire Holding</option>
+              <option value="REEL Tech Hub">REEL Tech Hub</option>
+              <option value="REEL Properties">REEL Properties</option>
+              <option value="REEL Auto Centre">REEL Auto Centre</option>
+              <option value="REEL Global Palace">REEL Global Palace</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;">Rating (1 to 5 Stars)</label>
+            <select id="adm-rev-rating" style="width:100%;padding:10px 14px;background:#161618;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;font-size:0.85rem;">
+              <option value="5">★★★★★ (5 Stars - Exceptional)</option>
+              <option value="4">★★★★☆ (4 Stars - Highly Commended)</option>
+              <option value="3">★★★☆☆ (3 Stars - Satisfactory)</option>
+              <option value="2">★★☆☆☆ (2 Stars)</option>
+              <option value="1">★☆☆☆☆ (1 Star)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.75rem;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;">Endorsement Text *</label>
+            <textarea id="adm-rev-review" required rows="4" placeholder="Enter review text..." style="width:100%;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;font-size:0.85rem;resize:vertical;"></textarea>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" id="adm-rev-featured" style="width:16px;height:16px;accent-color:var(--gold);" />
+            <label for="adm-rev-featured" style="font-size:0.82rem;color:var(--w80);cursor:pointer;">Feature on top of public reviews</label>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:10px;">
+            <button type="button" onclick="closeAdminAddReviewModal()" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:0.85rem;cursor:pointer;">Cancel</button>
+            <button type="submit" id="adm-rev-submit-btn" style="flex:1;padding:10px;border-radius:8px;background:var(--gold-300);border:none;color:#0B0B0B;font-weight:700;font-size:0.85rem;cursor:pointer;">Publish Review</button>
+          </div>
+        </form>
+      </div>
+    </div>
     
     <!-- ── PUSH NOTIFICATIONS ── -->
     <section id="sec-notifications" class="admin-section">
@@ -3708,60 +3830,6 @@
     </div>
   </div>
 
-  <!-- ADMIN ADD REVIEW MODAL -->
-  <div class="schedule-modal-overlay" id="admin-add-review-modal" style="display:none;align-items:center;justify-content:center;">
-    <div class="schedule-modal" style="max-width:520px;width:92%;background:#18181b;border:1px solid rgba(212,175,55,0.3);border-radius:16px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.8);">
-      <h2 style="font-size:1.3rem;margin-bottom:6px;color:#FFD700;display:flex;align-items:center;gap:8px;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        Add Client Review Manually
-      </h2>
-      <p style="font-size:0.85rem;color:rgba(255,255,255,0.6);margin-bottom:18px;">Publish an endorsement received via WhatsApp, email, or client letter directly to the website.</p>
-      
-      <form id="admin-review-manual-form" onsubmit="handleAdminReviewManualSubmit(event)">
-        <div style="margin-bottom:12px;">
-          <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Client Name *</label>
-          <input type="text" id="adm-rev-name" required placeholder="e.g. Chief Babatunde Alabi" style="width:100%;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.9rem;" />
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Title / Organization (Optional)</label>
-          <input type="text" id="adm-rev-role" placeholder="e.g. Managing Director, Apex Logistics" style="width:100%;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.9rem;" />
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-          <div>
-            <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Division</label>
-            <select id="adm-rev-division" style="width:100%;padding:10px 12px;border-radius:8px;background:#242426;border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.85rem;">
-              <option value="General Empire Holding">General Holding</option>
-              <option value="REEL Tech Hub">REEL Tech Hub</option>
-              <option value="REEL Auto Centre">REEL Auto Centre</option>
-              <option value="REEL Properties">REEL Properties</option>
-              <option value="REEL Global Palace">REEL Global Palace</option>
-            </select>
-          </div>
-          <div>
-            <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Rating</label>
-            <select id="adm-rev-rating" style="width:100%;padding:10px 12px;border-radius:8px;background:#242426;border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.85rem;">
-              <option value="5">★★★★★ (5 Stars)</option>
-              <option value="4">★★★★☆ (4 Stars)</option>
-              <option value="3">★★★☆☆ (3 Stars)</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="margin-bottom:16px;">
-          <label style="display:block;font-size:0.8rem;color:rgba(255,255,255,0.8);margin-bottom:4px;">Review Text *</label>
-          <textarea id="adm-rev-text" required rows="3" placeholder="Paste or type the client's endorsement..." style="width:100%;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.9rem;resize:vertical;"></textarea>
-        </div>
-
-        <div class="schedule-modal-actions" style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
-          <button type="button" class="btn-cancel" onclick="closeAdminAddReviewModal()" style="padding:10px 18px;border-radius:8px;background:rgba(255,255,255,0.08);color:#fff;border:none;cursor:pointer;">Cancel</button>
-          <button type="submit" class="btn-confirm" id="adm-rev-submit-btn" style="padding:10px 20px;border-radius:8px;background:var(--gold-300);color:#0B0B0B;font-weight:700;border:none;cursor:pointer;">✓ Publish Review</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Firebase Integration -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -3894,7 +3962,7 @@
       if (!window.db) { waitForDbThenLoad(10); return; }
       
       try {
-        const [blogSnap, propSnap, powerSnap, shopSnap, msgSnap, orderSnap, brandSnap, techSnap, palaceSnap, autoSnap, reviewSnap] = await Promise.all([
+        const [blogSnap, propSnap, powerSnap, shopSnap, msgSnap, orderSnap, brandSnap, techSnap, palaceSnap, autoSnap, reviewSnap, chatSnap] = await Promise.all([
           window.db.collection('blogs').orderBy('timestamp', 'desc').get(),
           window.db.collection('properties').orderBy('timestamp', 'desc').get(),
           window.db.collection('power_products').orderBy('timestamp', 'desc').get(),
@@ -3905,7 +3973,8 @@
           window.db.collection('tech_products').orderBy('timestamp', 'desc').get(),
           window.db.collection('palace_services').orderBy('timestamp', 'desc').get(),
           window.db.collection('auto_cars').orderBy('timestamp', 'desc').get(),
-          window.db.collection('reviews').get().catch(() => ({ docs: [] }))
+          window.db.collection('reviews').get().catch(() => ({ docs: [] })),
+          window.db.collection('chats').get().catch(() => ({ docs: [] }))
         ]);
         
         blogs.length = 0; blogs.push(...blogSnap.docs.map(d => ({ id: d.id, ...d.data() })));
@@ -3936,7 +4005,7 @@
         const autoCountEl = document.getElementById('auto-cars-count');
         if (autoCountEl) autoCountEl.textContent = autoCars.length;
         
-        // Render Messages
+        // Render Messages with Delete button
         const msgList = document.getElementById('messages-list');
         if (msgList) {
           if (messages.length === 0) {
@@ -3992,12 +4061,14 @@
         // Render Customer Reviews
         const adminReviewsData = reviewSnap.docs ? reviewSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
         adminReviewsData.sort((a, b) => {
-          const tA = a.timestamp?.seconds || (a.createdAt ? new Date(a.createdAt).getTime() : 0);
-          const tB = b.timestamp?.seconds || (b.createdAt ? new Date(b.createdAt).getTime() : 0);
+          const tA = a.timestamp?.seconds || (a.createdAt ? new Date(a.createdAt).getTime() / 1000 : 0);
+          const tB = b.timestamp?.seconds || (b.createdAt ? new Date(b.createdAt).getTime() / 1000 : 0);
           return tB - tA;
         });
         window.adminReviewsList = adminReviewsData;
-        window.renderAdminReviews(adminReviewsData);
+        if (typeof window.renderAdminReviews === 'function') {
+          window.renderAdminReviews(adminReviewsData);
+        }
         const rb = document.getElementById('reviews-badge');
         if (rb) {
           const pendingCount = adminReviewsData.filter(r => r.status === 'pending').length;
@@ -4009,6 +4080,27 @@
           } else {
             rb.style.background = 'rgba(212,175,55,0.2)';
             rb.style.color = 'var(--gold)';
+          }
+        }
+
+        // Render AI Consultations
+        const adminChatsData = chatSnap.docs ? chatSnap.docs.map(d => ({ id: d.id, ...d.data() })) : [];
+        adminChatsData.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        window.adminChatsList = adminChatsData;
+        if (typeof window.renderAdminChats === 'function') {
+          window.renderAdminChats(adminChatsData);
+        }
+        const cb = document.getElementById('chats-badge');
+        if (cb) {
+          const escCount = adminChatsData.filter(c => c.escalated || c.status === 'escalated').length;
+          cb.textContent = adminChatsData.length;
+          if (escCount > 0) {
+            cb.textContent = `${adminChatsData.length} (${escCount} 🚨)`;
+            cb.style.background = 'rgba(255, 71, 87, 0.25)';
+            cb.style.color = '#ff4757';
+          } else {
+            cb.style.background = 'rgba(212,175,55,0.2)';
+            cb.style.color = 'var(--gold)';
           }
         }
 
@@ -4034,8 +4126,31 @@
       });
     };
 
-    // ── Review Registry Functions ──
+    // ── Contact Messages Management ──
+    window.deleteMessage = async (id) => {
+      if (!confirm('Delete this message permanently? This cannot be undone.')) return;
+      try {
+        if (!window.db) return;
+        await window.db.collection('messages').doc(id).delete();
+        showToast('Deleted', 'Message has been removed.', 'delete');
+        const item = document.getElementById(`msg-item-${id}`);
+        if (item) item.remove();
+        const mb = document.getElementById('msgs-badge');
+        if (mb) mb.textContent = Math.max(0, (parseInt(mb.textContent) || 1) - 1);
+        const msgList = document.getElementById('messages-list');
+        if (msgList && msgList.querySelectorAll('.admin-list-item').length === 0) {
+          msgList.innerHTML = `<div class="empty-state"><p>No messages yet.</p></div>`;
+        }
+      } catch (err) {
+        console.error('Error deleting message:', err);
+        showToast('Error', 'Failed to delete message.', 'delete');
+      }
+    };
+
+    // ── Customer Reviews Management ──
+    window.adminReviewsList = [];
     window.adminReviewsFilter = 'all';
+
     window.renderAdminReviews = (reviews = window.adminReviewsList || []) => {
       const reviewList = document.getElementById('admin-reviews-list');
       if (!reviewList) return;
@@ -4160,29 +4275,6 @@
       }
     };
 
-    window.deleteMessage = async (id) => {
-      if (!confirm('Delete this message permanently? This cannot be undone.')) return;
-      try {
-        if (!window.db) return;
-        await window.db.collection('messages').doc(id).delete();
-        showToast('Deleted', 'Message has been removed.', 'delete');
-        // Remove card from DOM immediately
-        const item = document.getElementById(`msg-item-${id}`);
-        if (item) item.remove();
-        // Update badge
-        const mb = document.getElementById('msgs-badge');
-        if (mb) mb.textContent = Math.max(0, (parseInt(mb.textContent) || 1) - 1);
-        // Show empty state if inbox is now empty
-        const msgList = document.getElementById('messages-list');
-        if (msgList && msgList.querySelectorAll('.admin-list-item').length === 0) {
-          msgList.innerHTML = `<div class="empty-state"><p>No messages yet.</p></div>`;
-        }
-      } catch (err) {
-        console.error('Error deleting message:', err);
-        showToast('Error', 'Failed to delete message.', 'delete');
-      }
-    };
-
     window.openAdminAddReviewModal = () => {
       const modal = document.getElementById('admin-add-review-modal');
       if (modal) modal.style.display = 'flex';
@@ -4198,51 +4290,314 @@
       const name = document.getElementById('adm-rev-name').value.trim();
       const role = document.getElementById('adm-rev-role').value.trim();
       const division = document.getElementById('adm-rev-division').value;
-      const rating = parseInt(document.getElementById('adm-rev-rating').value) || 5;
-      const review = document.getElementById('adm-rev-text').value.trim();
-      const btn = document.getElementById('adm-rev-submit-btn');
+      const rating = Number(document.getElementById('adm-rev-rating').value) || 5;
+      const review = document.getElementById('adm-rev-review').value.trim();
+      const featured = document.getElementById('adm-rev-featured').checked;
 
       if (!name || !review) return;
 
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Saving...';
-      }
-
-      const newReview = {
-        name,
-        role: role || 'Verified Client',
-        division,
-        rating,
-        review,
-        status: 'approved',
-        featured: false,
-        timestamp: window.firebase ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString(),
-        createdAt: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-      };
+      const btn = document.getElementById('adm-rev-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Publishing...';
 
       try {
-        if (window.db) {
-          const docRef = await window.db.collection('reviews').add(newReview);
-          newReview.id = docRef.id;
-        } else {
-          newReview.id = 'manual-' + Date.now();
+        const docRef = await window.db.collection('reviews').add({
+          name: name,
+          role: role,
+          division: division,
+          rating: rating,
+          review: review,
+          featured: featured,
+          status: 'approved',
+          createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        showToast('Success', 'Review added and published live.', 'check');
+        closeAdminAddReviewModal();
+        e.target.reset();
+
+        const newRev = {
+          id: docRef.id,
+          name, role, division, rating, review, featured,
+          status: 'approved',
+          createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        };
+        window.adminReviewsList.unshift(newRev);
+        window.renderAdminReviews();
+      } catch (err) {
+        console.error('Error saving manual review:', err);
+        showToast('Error', 'Could not save review.', 'delete');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish Review';
+      }
+    };
+
+    // ── AI Consultations Management ──
+    window.adminChatsList = [];
+    window.adminChatsFilter = 'all';
+    window.activeSelectedChatId = null;
+
+    window.renderAdminChats = (chats = window.adminChatsList || []) => {
+      const listContainer = document.getElementById('admin-chats-list');
+      if (!listContainer) return;
+
+      // Update counters
+      const totalEl = document.getElementById('stat-chats-total');
+      const escEl = document.getElementById('stat-chats-escalated');
+      const actEl = document.getElementById('stat-chats-active');
+      const totalCount = chats.length;
+      const escCount = chats.filter(c => c.escalated || c.status === 'escalated').length;
+      const actCount = chats.filter(c => c.status !== 'resolved').length;
+      if (totalEl) totalEl.textContent = totalCount;
+      if (escEl) escEl.textContent = escCount;
+      if (actEl) actEl.textContent = actCount;
+
+      const filtered = chats.filter(c => {
+        if (window.adminChatsFilter === 'all') return true;
+        if (window.adminChatsFilter === 'escalated') return c.escalated || c.status === 'escalated';
+        if (window.adminChatsFilter === 'active') return c.status !== 'resolved';
+        if (window.adminChatsFilter === 'resolved') return c.status === 'resolved';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `<div class="empty-state"><p>No consultations found matching filter.</p></div>`;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(c => {
+        const isSelected = c.id === window.activeSelectedChatId;
+        const isEscalated = c.escalated || c.status === 'escalated';
+        const isResolved = c.status === 'resolved';
+
+        let badge = `<span style="background:rgba(46,213,115,0.15);color:#2ed573;padding:2px 7px;border-radius:10px;font-size:0.7rem;font-weight:600;">Active</span>`;
+        if (isEscalated && !isResolved) {
+          badge = `<span style="background:rgba(255,71,87,0.2);color:#ff4757;border:1px solid rgba(255,71,87,0.4);padding:2px 7px;border-radius:10px;font-size:0.7rem;font-weight:700;animation:wa-pulse 2s infinite;">🚨 Escalated</span>`;
+        } else if (isResolved) {
+          badge = `<span style="background:rgba(255,255,255,0.06);color:var(--w50);padding:2px 7px;border-radius:10px;font-size:0.7rem;">Resolved</span>`;
         }
 
-        if (!window.adminReviewsList) window.adminReviewsList = [];
-        window.adminReviewsList.unshift(newReview);
-        window.renderAdminReviews();
-        window.closeAdminAddReviewModal();
-        document.getElementById('admin-review-manual-form').reset();
-        showToast('Published', 'Review added and visible on website.', 'check');
-      } catch (err) {
-        console.error('Error adding manual review:', err);
-        showToast('Error', 'Failed to save review.', 'delete');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '✓ Publish Review';
+        const dateStr = c.updatedAt ? new Date(c.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const preview = c.lastMessage ? c.lastMessage.substring(0, 55) + '...' : 'New session started';
+
+        return `
+          <div onclick="selectAdminChat('${c.id}')" style="padding:14px;border-radius:10px;border:1px solid ${isSelected ? 'var(--gold)' : 'rgba(255,255,255,0.08)'};background:${isSelected ? 'rgba(212,175,55,0.08)' : 'rgba(255,255,255,0.02)'};cursor:pointer;transition:all 0.2s;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:${isSelected ? '#FFD700' : '#fff'};font-size:0.9rem;">${c.clientName || 'Anonymous Client'}</strong>
+              <span style="font-size:0.72rem;color:var(--w40);">${dateStr}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:0.75rem;color:var(--gold-300);">${c.division || 'General Empire'}</span>
+              ${badge}
+            </div>
+            <div style="font-size:0.78rem;color:var(--w60);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${preview}</div>
+          </div>
+        `;
+      }).join('');
+
+      // If nothing selected yet, select first item
+      if (!window.activeSelectedChatId && filtered.length > 0) {
+        window.selectAdminChat(filtered[0].id);
+      }
+    };
+
+    window.filterAdminChats = (filter, btn) => {
+      window.adminChatsFilter = filter;
+      const btns = document.querySelectorAll('.admin-chat-filter-btn');
+      btns.forEach(b => {
+        b.style.background = 'rgba(255,255,255,0.04)';
+        b.style.borderColor = 'rgba(255,255,255,0.1)';
+        b.style.color = 'rgba(255,255,255,0.7)';
+      });
+      if (btn) {
+        btn.style.background = 'rgba(212,175,55,0.18)';
+        btn.style.borderColor = 'rgba(212,175,55,0.4)';
+        btn.style.color = '#FFD700';
+      }
+      window.renderAdminChats();
+    };
+
+    window.selectAdminChat = (chatId) => {
+      window.activeSelectedChatId = chatId;
+      const chat = (window.adminChatsList || []).find(c => c.id === chatId);
+      const viewer = document.getElementById('admin-chat-viewer');
+      if (!viewer || !chat) return;
+
+      // Re-render list to reflect selected active border
+      const chatItems = document.querySelectorAll('#admin-chats-list > div');
+      chatItems.forEach(el => {
+        el.style.borderColor = 'rgba(255,255,255,0.08)';
+        el.style.background = 'rgba(255,255,255,0.02)';
+      });
+
+      const isEscalated = chat.escalated || chat.status === 'escalated';
+      const isResolved = chat.status === 'resolved';
+
+      const messages = chat.messages || [];
+      const messagesHtml = messages.map(m => {
+        const time = m.timestamp ? new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        if (m.sender === 'user') {
+          return `
+            <div style="align-self:flex-end;max-width:80%;background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.3);padding:10px 14px;border-radius:12px;border-top-right-radius:2px;margin-bottom:10px;">
+              <div style="font-size:0.75rem;color:var(--gold);margin-bottom:3px;font-weight:600;">${chat.clientName || 'Client'} • <span style="color:var(--w40);font-weight:normal;">${time}</span></div>
+              <div style="font-size:0.86rem;color:#fff;line-height:1.5;">${m.text}</div>
+            </div>
+          `;
+        } else if (m.sender === 'admin') {
+          return `
+            <div style="align-self:flex-start;max-width:80%;background:rgba(46,213,115,0.1);border:1px solid rgba(46,213,115,0.35);padding:10px 14px;border-radius:12px;border-top-left-radius:2px;margin-bottom:10px;">
+              <div style="font-size:0.75rem;color:#2ed573;margin-bottom:3px;font-weight:700;">🛡️ Executive Leadership (You) • <span style="color:var(--w40);font-weight:normal;">${time}</span></div>
+              <div style="font-size:0.86rem;color:#fff;line-height:1.5;">${m.text}</div>
+            </div>
+          `;
+        } else {
+          return `
+            <div style="align-self:flex-start;max-width:80%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);padding:10px 14px;border-radius:12px;border-top-left-radius:2px;margin-bottom:10px;">
+              <div style="font-size:0.75rem;color:var(--w50);margin-bottom:3px;font-weight:600;">👑 REEL AI • <span style="color:var(--w40);font-weight:normal;">${time}</span></div>
+              <div style="font-size:0.86rem;color:var(--w90);line-height:1.5;">${m.text.replace(/\n/g, '<br/>')}</div>
+            </div>
+          `;
         }
+      }).join('');
+
+      viewer.innerHTML = `
+        <!-- Viewer Header -->
+        <div style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong style="font-size:1.1rem;color:#fff;">${chat.clientName || 'Anonymous'}</strong>
+              <span style="font-size:0.78rem;background:rgba(212,175,55,0.15);color:var(--gold);padding:2px 8px;border-radius:6px;border:1px solid rgba(212,175,55,0.3);">${chat.division || 'General'}</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--w60);margin-top:2px;">
+              <strong>Email:</strong> <a href="mailto:${chat.clientEmail}" style="color:var(--gold);">${chat.clientEmail}</a>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${!isResolved
+              ? `<button type="button" onclick="updateChatStatus('${chat.id}', 'resolved')" style="padding:6px 12px;border-radius:6px;background:rgba(46,213,115,0.15);color:#2ed573;border:1px solid rgba(46,213,115,0.3);font-size:0.76rem;font-weight:600;cursor:pointer;">✓ Mark Resolved</button>`
+              : `<button type="button" onclick="updateChatStatus('${chat.id}', 'active')" style="padding:6px 12px;border-radius:6px;background:rgba(255,255,255,0.06);color:var(--w70);border:1px solid rgba(255,255,255,0.15);font-size:0.76rem;cursor:pointer;">Reopen Chat</button>`
+            }
+            <button type="button" onclick="deleteChatSession('${chat.id}')" style="padding:6px 12px;border-radius:6px;background:rgba(255,71,87,0.12);color:#ff4757;border:1px solid rgba(255,71,87,0.3);font-size:0.76rem;font-weight:600;cursor:pointer;">🗑 Delete</button>
+          </div>
+        </div>
+
+        ${isEscalated && !isResolved ? `
+          <div style="padding:10px 18px;background:rgba(255,71,87,0.12);border-bottom:1px solid rgba(255,71,87,0.3);color:#ff6b81;font-size:0.8rem;display:flex;align-items:center;gap:8px;">
+            <span>🚨 <strong>Attention Required:</strong> ${chat.escalationReason || 'Client requested executive follow-up.'}</span>
+          </div>
+        ` : ''}
+
+        <!-- Transcript Body -->
+        <div id="admin-chat-transcript-body" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;max-height:420px;">
+          ${messagesHtml}
+        </div>
+
+        <!-- Human Executive Reply Bar -->
+        <form onsubmit="sendAdminChatReply(event, '${chat.id}')" style="padding:14px 18px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.25);display:flex;gap:10px;align-items:center;">
+          <input type="text" id="admin-chat-reply-input" placeholder="Type a direct executive response to ${chat.clientName}..." required style="flex:1;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;font-size:0.85rem;" />
+          <button type="submit" id="admin-chat-send-btn" style="padding:10px 18px;border-radius:8px;background:var(--gold-300);color:#0B0B0B;font-weight:700;font-size:0.82rem;border:none;cursor:pointer;">Send Reply</button>
+        </form>
+      `;
+
+      // Scroll transcript to bottom
+      const transcriptBody = document.getElementById('admin-chat-transcript-body');
+      if (transcriptBody) transcriptBody.scrollTop = transcriptBody.scrollHeight;
+    };
+
+    window.sendAdminChatReply = async (e, chatId) => {
+      e.preventDefault();
+      const input = document.getElementById('admin-chat-reply-input');
+      const text = input ? input.value.trim() : '';
+      if (!text || !window.db) return;
+
+      const btn = document.getElementById('admin-chat-send-btn');
+      btn.disabled = true;
+
+      try {
+        const chatDocRef = window.db.collection('chats').doc(chatId);
+        const doc = await chatDocRef.get();
+        if (doc.exists) {
+          const data = doc.data();
+          const messages = data.messages || [];
+          messages.push({
+            sender: 'admin',
+            text: text,
+            timestamp: Date.now()
+          });
+
+          await chatDocRef.update({
+            messages: messages,
+            lastMessage: `Executive Reply: ${text}`,
+            updatedAt: Date.now(),
+            status: 'active'
+          });
+
+          input.value = '';
+          showToast('Reply Sent', 'Your message is now visible to the client.', 'check');
+
+          // Update local state and re-render viewer
+          const localItem = (window.adminChatsList || []).find(c => c.id === chatId);
+          if (localItem) {
+            localItem.messages = messages;
+            localItem.lastMessage = `Executive Reply: ${text}`;
+            localItem.updatedAt = Date.now();
+          }
+          window.selectAdminChat(chatId);
+        }
+      } catch (err) {
+        console.error('Error sending admin reply:', err);
+        showToast('Error', 'Failed to deliver reply.', 'delete');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.updateChatStatus = async (chatId, status) => {
+      try {
+        if (!window.db) return;
+        await window.db.collection('chats').doc(chatId).update({
+          status: status,
+          escalated: status === 'resolved' ? false : true,
+          updatedAt: Date.now()
+        });
+        showToast('Updated', `Chat status updated to ${status}.`, 'check');
+        const item = (window.adminChatsList || []).find(c => c.id === chatId);
+        if (item) {
+          item.status = status;
+          if (status === 'resolved') item.escalated = false;
+        }
+        window.renderAdminChats();
+        window.selectAdminChat(chatId);
+      } catch (err) {
+        console.error('Error updating chat status:', err);
+        showToast('Error', 'Failed to update status.', 'delete');
+      }
+    };
+
+    window.deleteChatSession = async (chatId) => {
+      if (!confirm('Permanently delete this entire consultation transcript?')) return;
+      try {
+        if (!window.db) return;
+        await window.db.collection('chats').doc(chatId).delete();
+        showToast('Deleted', 'Consultation transcript removed.', 'delete');
+        window.adminChatsList = (window.adminChatsList || []).filter(c => c.id !== chatId);
+        window.activeSelectedChatId = null;
+        window.renderAdminChats();
+        const viewer = document.getElementById('admin-chat-viewer');
+        if (viewer) {
+          viewer.innerHTML = `
+            <div style="padding:48px 20px;text-align:center;color:var(--w50);margin:auto;">
+              <div style="font-size:2.5rem;margin-bottom:8px;">💬</div>
+              <p style="font-size:0.95rem;">Select a consultation from the left to view the transcript.</p>
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error('Error deleting chat session:', err);
+        showToast('Error', 'Failed to delete consultation.', 'delete');
       }
     };
 

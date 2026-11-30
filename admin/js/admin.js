@@ -852,6 +852,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    window.db.collection('chats').onSnapshot(snap => {
+      const freshChats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      freshChats.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      window.adminChatsList = freshChats;
+      if (typeof window.renderAdminChats === 'function') {
+        window.renderAdminChats(freshChats);
+      }
+      const cb = document.getElementById('chats-badge');
+      if (cb) {
+        const escCount = freshChats.filter(c => c.escalated || c.status === 'escalated').length;
+        cb.style.display = freshChats.length > 0 ? 'inline-block' : 'none';
+        if (escCount > 0) {
+          cb.textContent = `${freshChats.length} (${escCount} 🚨)`;
+          cb.style.background = 'rgba(255, 71, 87, 0.25)';
+          cb.style.color = '#ff4757';
+        } else {
+          cb.textContent = freshChats.length;
+          cb.style.background = 'rgba(212,175,55,0.2)';
+          cb.style.color = 'var(--gold)';
+        }
+      }
+    });
+
   } // end initAdminPanel
 
 });
