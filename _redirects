@@ -4,16 +4,25 @@ https://www.royaltyexecutiveempire.com/*   https://reelholding.com.ng/:splat    
 http://royaltyexecutiveempire.com/*        https://reelholding.com.ng/:splat    301!
 http://www.royaltyexecutiveempire.com/*    https://reelholding.com.ng/:splat    301!
 
-# Renamed Division URLs (Old division names to new REEL names)
-/vannys-tech-hub            /reel-tech-hub.html         301
-/vannys-tech-hub.html       /reel-tech-hub.html         301
-/efuas-auto-center          /reel-auto-center.html      301
-/efuas-auto-center.html     /reel-auto-center.html      301
-/glorious-global-palace     https://reelglobal.reelholding.com.ng 301!
-/glorious-global-palace.html https://reelglobal.reelholding.com.ng 301!
-/reel-global-palace.html    https://reelglobal.reelholding.com.ng 301!
-/reel-global-palace         https://reelglobal.reelholding.com.ng 301!
-/reel-global-palace/*       https://reelglobal.reelholding.com.ng/:splat 301!
+# Renamed / Retired Division URLs (301 Redirects to Active Divisions or Holding Home)
+/vannys-tech-hub             https://reeltech.reelholding.com.ng        301!
+/vannys-tech-hub.html        https://reeltech.reelholding.com.ng        301!
+/reel-tech-hub               https://reeltech.reelholding.com.ng        301!
+/reel-tech-hub.html          https://reeltech.reelholding.com.ng        301!
+/reel-power                  https://reeltech.reelholding.com.ng        301!
+/reel-power/                 https://reeltech.reelholding.com.ng        301!
+/reel-power.html             https://reeltech.reelholding.com.ng        301!
+/reel-smart                  https://reeltech.reelholding.com.ng        301!
+/reel-smart.html             https://reeltech.reelholding.com.ng        301!
+/efuas-auto-center           https://reelauto.reelholding.com.ng        301!
+/efuas-auto-center.html      https://reelauto.reelholding.com.ng        301!
+/reel-auto-center            https://reelauto.reelholding.com.ng        301!
+/reel-auto-center.html       https://reelauto.reelholding.com.ng        301!
+/glorious-global-palace      https://reelglobal.reelholding.com.ng      301!
+/glorious-global-palace.html https://reelglobal.reelholding.com.ng      301!
+/reel-global-palace.html     https://reelglobal.reelholding.com.ng      301!
+/reel-global-palace          https://reelglobal.reelholding.com.ng      301!
+/reel-global-palace/*        https://reelglobal.reelholding.com.ng/:splat 301!
 
 # REEL Properties Subdomain Redirects
 /real-estate                 https://reelproperties.reelholding.com.ng 301!
@@ -25,31 +34,41 @@ http://www.royaltyexecutiveempire.com/*    https://reelholding.com.ng/:splat    
 /property-details.html       https://reelproperties.reelholding.com.ng 301!
 /property-details/*          https://reelproperties.reelholding.com.ng/:splat 301!
 
-# Netlify Redirects — Old WordPress URLs to New Pages
-# Format: /old-path  /new-path  status-code
-/shop                   /shop.html              301
-/shop/                  /shop.html              301
-/Biography              /about.html             301
-/Biography/             /about.html             301
-/biography              /about.html             301
-/about-us               /about.html             301
-/blog                   /blog.html              301
-/blog/                  /blog.html              301
-/contact                /contact.html           301
-/contact-us             /contact.html           301
-/contact/               /contact.html           301
-/music                  /music-store.html       301
-/music-store            /music-store.html       301
+# Retired Branding, Music, Portfolio & Legacy Shop URLs
+/reel-branding               /                                          301
+/reel-branding/              /                                          301
+/reel-branding.html          /                                          301
+/reel-business               /                                          301
+/reel-business/              /                                          301
+/reel-business.html          /                                          301
+/music                       /                                          301
+/music-store                 /                                          301
+/music-store.html            /                                          301
+/portfolio                   /                                          301
+/portfolio.html              /                                          301
+/shop                        https://reeltech.reelholding.com.ng/shop   301!
+/shop/                       https://reeltech.reelholding.com.ng/shop   301!
+/shop.html                   https://reeltech.reelholding.com.ng/shop   301!
 
-/services               /index.html             301
-/home                   /index.html             301
-/reel-business          /reel-branding.html     301
-/reel-business/         /reel-branding.html     301
-/reel-business.html     /reel-branding.html     301
-/wp-admin               /index.html             301
-/wp-login.php           /index.html             301
-/wp-content/*           /index.html             301
-/wp-includes/*          /index.html             301
+# Netlify Redirects — Legacy & Clean Path Redirects
+/Biography                   /about.html             301
+/Biography/                  /about.html             301
+/biography                   /about.html             301
+/about-us                    /about.html             301
+/blog                        /blog.html              301
+/blog/                       /blog.html              301
+/contact                     /contact.html           301
+/contact-us                  /contact.html           301
+/contact/                    /contact.html           301
+/leadership                  /leadership.html        301
+/leadership/                 /leadership.html        301
+
+/services                    /index.html             301
+/home                        /index.html             301
+/wp-admin                    /index.html             301
+/wp-login.php                /index.html             301
+/wp-content/*                /index.html             301
+/wp-includes/*               /index.html             301
 
 # Clean Blog Article Title URLs (Rewrite to article.html so JavaScript router handles title slug)
 /article/*              /article.html           200

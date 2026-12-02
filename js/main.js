@@ -857,7 +857,7 @@ document.addEventListener('DOMContentLoaded', () => {
           hpBlogSlider.innerHTML += `
             <a href="/article/${slugify(title)}/" class="hp-blog-card">
               <div class="hp-blog-img-wrap">
-                <img src="${img}" alt="" aria-hidden="true" class="hp-blog-img-bg" />
+                <img src="${img}" alt="${title} background" aria-hidden="true" class="hp-blog-img-bg" />
                 <img src="${img}" alt="${title}" class="hp-blog-img" loading="lazy" decoding="async" onerror="this.onerror=null; if(this.src.endsWith('.png')){this.src=this.src.replace(/\\.png$/,'.webp');}else if(this.src.endsWith('.webp')){this.src=this.src.replace(/\\.webp$/,'.png');}else{this.src='Images/BG/logo%20bg.png';}" />
               </div>
               <div class="hp-blog-body">
@@ -948,12 +948,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const allianceContainer = document.getElementById('dynamic-alliance-container');
     if (allianceContainer) {
       try {
-        // Base strategic partnership brands (New Brands)
+        // Base strategic partnership brands (linked to spotlight articles)
         const basePartnerships = [
-          { name: 'Erolins Properties LTD', image: 'Images/Strategic%20Patnerships/Erolins%20Properties%20LTD.jpeg' },
-          { name: 'Pedani', image: 'Images/Strategic%20Patnerships/Pedani.jpeg' },
-          { name: 'Prese\'s Bag\'s & Shoes', image: 'Images/Strategic%20Patnerships/Prese\'s%20Bag\'s%20&%20Shoes.jpeg' },
-          { name: 'Service Connect', image: 'Images/Strategic%20Patnerships/Service%20Connect.jpeg' }
+          {
+            name: 'Erolins Properties LTD',
+            image: 'Images/Strategic%20Partnerships/Erolins%20Properties%20LTD.jpeg',
+            link: '/article/erolins-properties-building-trust-through-real-estate-excellence-in-nigeria/'
+          },
+          {
+            name: 'Pedani',
+            image: 'Images/Strategic%20Partnerships/Pedani.jpeg',
+            link: '/article/meet-peter-itanfuamen-odalo-founder-ceo-of-pedani-integrated-services-ltd-lagos-nigeria/'
+          },
+          {
+            name: "Prese's Bags & Shoes",
+            image: "Images/Strategic%20Partnerships/Prese's%20Bags%20&%20Shoes.jpeg",
+            link: '/article/preses-bags-and-shoes-where-style-meets-elegance/'
+          },
+          {
+            name: 'Service Connect',
+            image: 'Images/Strategic%20Partnerships/Service%20Connect.jpeg',
+            link: '/article/service-connect-transforming-the-way-the-uk-finds-trusted-tradespeople/'
+          }
         ];
 
         let extraBrands = [];
@@ -984,17 +1000,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let htmlStr = '';
         displayList.forEach(b => {
-          let linkHref = 'javascript:void(0)';
+          let linkHref = '/blog.html';
           let target = '';
-          if (b.linkedBlogId) {
+          if (b.linkedBlogSlug) {
+            linkHref = `/article/${b.linkedBlogSlug}/`;
+          } else if (b.linkedBlogId) {
             linkHref = `/article/?id=${b.linkedBlogId}`;
           } else if (b.link) {
             linkHref = b.link;
-            target = 'target="_blank"';
+            if (b.link.startsWith('http')) {
+              target = 'target="_blank" rel="noopener noreferrer"';
+            }
           }
           htmlStr += `
             <div class="partner-logo-item">
-              <a href="${linkHref}" ${target} style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
+              <a href="${linkHref}" ${target} aria-label="${b.name} spotlight" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
                 <img src="${b.image}" alt="${b.name}" class="partner-logo" loading="lazy" onerror="this.onerror=null; if(this.src.endsWith('.png')){this.src=this.src.replace(/\\.png$/,'.webp');}else{this.parentElement.parentElement.style.display='none';}" />
               </a>
             </div>
@@ -1218,7 +1238,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const snap = await window.db.collection('reviews').get();
             snap.forEach(doc => {
               const data = doc.data();
-              if (data.status === 'approved' || !data.status) {
+              if (data.status === 'approved') {
                 firestoreReviews.push({
                   id: doc.id,
                   name: data.name || 'Executive Client',

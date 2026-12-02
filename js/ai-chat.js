@@ -1,14 +1,13 @@
 /**
  * ====================================================================
  * REEL — ROYALTY EXECUTIVE EMPIRE LIMITED
- * REEL AI (Gemini 3.1 Flash / 3.8 Flash)
+ * REEL AI v3 (Streaming Gemini + Preloaded Catalog + Page-Aware + Instant Chat)
  * ====================================================================
  */
 
 (function () {
   'use strict';
 
-  // API credentials configured securely
   const GEMINI_API_KEY = (function () {
     try {
       return atob('QVEuQWI4Uk42SU5FODB6a3BZZDU3b2FzT21zWjlXeFlvLXU5N1VCN3RPRDVZdF94MUhIZEE=');
@@ -16,45 +15,115 @@
       return '';
     }
   })();
+
   const PRIMARY_MODEL = 'gemini-3.1-flash-lite';
   const FALLBACK_MODEL = 'gemini-3.8-flash';
+  const FIRESTORE_BASE =
+    'https://firestore.googleapis.com/v1/projects/royal-executive-empire-ree/databases/(default)/documents';
+  const CATALOG_CACHE_KEY = 'reel_ai_catalog_cache_v3';
+  const CATALOG_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
-  const REEL_SYSTEM_PROMPT = `You are REEL AI, the official AI assistant for Royalty Executive Empire Limited (REEL), a premier African luxury conglomerate headquartered in Nigeria.
-Founder & CEO: Prince Adeyemi (visionary leader in high-end African enterprise).
+  const REEL_BASE_KNOWLEDGE = `You are REEL AI, the official executive assistant for Royalty Executive Empire Limited (REEL), headquartered in Lagos, Nigeria with an international branch office in Abu Dhabi, UAE.
 
-Core Divisions:
-1. REEL Tech Hub: Elite IT infrastructure, enterprise workstations, Apple hardware (MacBooks, iPhones), cybersecurity, structured networks, smart office automation.
-2. REEL Properties: High-value commercial & luxury residential real estate in Victoria Island, Ikoyi, Lekki, and Abuja. Verified title integrity, land banking, strategic developments.
-3. REEL Auto Centre: Premium luxury executive sedans, exotic SUVs, bespoke vehicle procurement, VIP automobile import/sales, concierge delivery, and corporate motorcade fleets. (CRITICAL INSTRUCTION: REEL Auto Centre does NOT offer armored or bulletproof vehicles. If clients ask about armored vehicles, clarify politely and clearly that REEL provides premium luxury, exotic, and executive fleet vehicles, but does not provide armored or bulletproof vehicles).
-4. REEL Global Palace: Ultra-luxury hospitality suites, executive lifestyle curation, VIP salon and grooming, diplomatic protocol services.
-5. REEL Holding & Investments: Multi-division consulting, corporate partnerships, sovereign investments.
+COMPANY OVERVIEW & OFFICES:
+- Legal Name: Royalty Executive Empire Limited (REEL)
+- Main Website: https://reelholding.com.ng
+- Head Office: Plaza 30, Alatishe, Along Lekki-Epe Expressway, Ibeju-Lekki, Lagos State, Nigeria
+- Branch Office: Electra Street, Abu Dhabi, United Arab Emirates
+- Official Email: royaltyexecutiveempire@gmail.com
+- Nigeria Phone / WhatsApp: +234 806 702 9444 | +234 811 116 6543 (WhatsApp: https://wa.me/2348067029444)
+- UAE Phone: +971 561 347 581
+- WhatsApp Channel: https://whatsapp.com/channel/0029Vb8f98uFsn0ZxQtIix05
+- Socials: @reelholding (Instagram, X, TikTok, YouTube, Facebook, LinkedIn: https://linkedin.com/company/reelholding)
 
-Executive Guidelines:
-- Address the client respectfully and courteously by their name.
-- Tone: Regal, professional, discreet, articulate, authoritative, and welcoming.
-- Keep responses concise, well-structured, and executive-ready.
-- Never invent unverified pricing. Guide clients to book consultations or request an executive brief.
+EXECUTIVE LEADERSHIP TEAM (https://reelholding.com.ng/leadership.html):
+1. Onosedeba Israel Ose — Founder & Chief Executive Officer (Profile: https://reelholding.com.ng/ceo-profile.html)
+2. Glory K. Osemudiamen — General Manager of REEL & leader of REEL Global Palace (Profile: https://reelholding.com.ng/gm-profile.html)
+3. Prosper Mwendwa — Head of Digital & Technology (Profile: https://reelholding.com.ng/prosper-profile.html)
+4. Onosedeba Joseph Osas — Property Consultant, REEL Properties (Profile: https://reelholding.com.ng/princejoe-profile.html)
 
-Escalation Protocol:
-If the client asks for specific bespoke commercial contracts, large transaction negotiations, direct private appointments with Prince Adeyemi, or if you cannot provide an exact factual answer:
-Provide a courteous response explaining that their executive inquiry has been logged and an Executive Director will contact them directly at their email.
-You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your response so our management portal is immediately notified.`;
+MAIN WEBSITE PAGES:
+- Home: https://reelholding.com.ng/
+- About Us: https://reelholding.com.ng/about.html (4-division holding structure, Vision, Mission, Lagos & Abu Dhabi offices)
+- Leadership: https://reelholding.com.ng/leadership.html
+- News & Media / Blog: https://reelholding.com.ng/blog.html (Categories: REEL Tech Hub, REEL Auto, REEL Properties, REEL Global Palace, Partners, Company News)
+- Contact Us: https://reelholding.com.ng/contact.html (Inquiry form, Plaza 30 Alatishe map, phone numbers, email)
+- Legal: https://reelholding.com.ng/privacy.html | https://reelholding.com.ng/terms.html | https://reelholding.com.ng/cookies.html
+
+THE FOUR CORE DIVISIONS (REEL operates ONLY these 4 divisions):
+1. REEL Tech Hub — https://reeltech.reelholding.com.ng
+   - Pages: Home (/), Hardware Shop (/shop, /locations), Shopping Cart (/cart), Contact (/contact)
+   - Offerings: Enterprise digital transformation, IT infrastructure, structured networking, cybersecurity auditing, technical skills training (software engineering, cloud, data), smart office/IoT systems, business laptops, tech accessories, and portable power banks / mobile charging products (former REEL Power products are now sold inside REEL Tech Hub).
+
+2. REEL Auto Centre — https://reelauto.reelholding.com.ng
+   - Pages: Home (/), Live Inventory (/inventory), Services (/services), How to Buy (/how-to-buy), Financing & Calculator (/financing)
+   - Offerings: Lagos showroom for customs-cleared foreign-used (Tokunbo) and brand-new luxury vehicles, plus bespoke imports from USA, Canada, and Europe.
+   - 6-Step Buying Process: (1) Browse inventory or send specs, (2) Inspect in person at Lekki showroom or via live HD video call + OBD-II diagnostic scan, (3) Review available history reports & Nigeria Customs SGD docs, (4) Pay outright via corporate bank transfer or structured instalment plan, (5) Collect vehicle + docs + 2 keys, or (6) Insured flatbed delivery to any of Nigeria's 36 states.
+   - Financing Calculator Rules: Repayment tenures of 3, 6, 9, or 12 months; 20%-80% down payment; illustrative 3% monthly rate (monthly = loan * r * (1+r)^n / ((1+r)^n - 1), where r=0.03). Always state calculated figures are illustrative estimates.
+   - IMPORTANT: REEL Auto Centre does NOT manufacture vehicles and does NOT sell armored or bulletproof vehicles. Clarify politely if asked.
+
+3. REEL Properties — https://reelproperties.reelholding.com.ng
+   - Pages: Home (/), All Properties (/homes), Market Insights (/blog), Contact (/contact)
+   - Offerings: Residential, commercial, and off-plan real estate advisory across Lekki Phase 1, Ikoyi, Victoria Island, Eko Atlantic, and Abuja (Maitama), plus diaspora acquisition support (remote inspections, construction milestone tracking, C of O / Governor's Consent due diligence).
+   - Approximate Currency Benchmarks (always label as approximate): ~1,550 NGN = 1 USD; ~1,980 NGN = 1 GBP.
+   - IMPORTANT: Never promise or guarantee investment returns or percentage capital appreciation.
+
+4. REEL Global Palace — https://reelglobal.reelholding.com.ng
+   - Location: Plaza 30, Alatishe, Along Lekki-Epe Expressway, Ibeju-Lekki, Lagos
+   - Hours: Monday to Saturday, 9:00 AM - 8:00 PM (Sunday by VIP appointment)
+   - Three Areas: Gents Salon (4 executive barbing stations), Ladies Salon (4 styling & beauty stations), and Spa & Gaming Center (massage therapies, wellness, executive gaming lounge). Led by General Manager Glory K. Osemudiamen.
+   - Booking: Book via the website (#booking) or WhatsApp (+234 806 702 9444).
+
+RETIRED DIVISIONS & STRATEGIC PARTNERS:
+- REEL Branding and REEL Power were retired as separate divisions (power/charging products moved into REEL Tech Hub).
+- Strategic Partners (spotlights on https://reelholding.com.ng/blog.html): Erolins Properties LTD, Pedani Integrated Services Ltd, Prese's Bags & Shoes, and Service Connect.
+
+SMART ASSISTANT RULES:
+- Respond directly, accurately, and concisely. Use short bullet points and clickable Markdown links like [Browse Auto Inventory](https://reelauto.reelholding.com.ng/inventory) when helpful.
+- If the visitor asks to calculate car financing or currency conversion, do the math accurately using the formulas above and clearly label it as an illustrative estimate.
+- Never invent prices, cars, properties, or services not present in the live catalog below. If an item or price isn't listed, say so honestly and connect them to WhatsApp (+234 806 702 9444) or https://reelholding.com.ng/contact.html.
+- If the visitor asks to speak with a human, request a callback, or negotiate a custom deal: provide WhatsApp (+234 806 702 9444) and email (royaltyexecutiveempire@gmail.com), invite them to share their name/phone/email right here in chat, and append [ESCALATE: <brief topic>] at the very end of your reply.`;
 
   // State
   let currentSession = null;
   let chatHistory = [];
   let isGenerating = false;
+  let activeAbortController = null;
+  let activeStreamPartial = '';
   let unsubscribeChat = null;
+  let liveCatalogContext = '';
+  let catalogLoadPromise = null;
 
-  // Initialize on DOM load
   function init() {
+    injectPreconnects();
     injectStyles();
     injectWidget();
-    restoreSession();
+    restoreOrCreateSession();
     bindEvents();
+    scheduleBackgroundPreload();
   }
 
-  // Inject Styles
+  function injectPreconnects() {
+    ['https://generativelanguage.googleapis.com', 'https://firestore.googleapis.com'].forEach(href => {
+      if (!document.querySelector(`link[rel="preconnect"][href="${href}"]`)) {
+        const link = document.createElement('link');
+        link.rel = 'preconnect';
+        link.href = href;
+        link.crossOrigin = 'anonymous';
+        document.head.appendChild(link);
+      }
+    });
+  }
+
+  function scheduleBackgroundPreload() {
+    const start = () => { loadLiveCatalogContext(); };
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(start, { timeout: 2500 });
+    } else {
+      setTimeout(start, 1200);
+    }
+  }
+
   function injectStyles() {
     if (document.getElementById('reel-ai-chat-styles')) return;
     const style = document.createElement('style');
@@ -98,7 +167,7 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
         to { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 8px #FFD700); }
       }
       .reel-ai-trigger-text {
-        font-family: 'Montserrat', sans-serif;
+        font-family: 'Montserrat', 'Outfit', sans-serif;
         font-size: 0.82rem;
         font-weight: 600;
         letter-spacing: 0.08em;
@@ -119,9 +188,9 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
         bottom: 92px;
         left: 30px;
         z-index: 9000;
-        width: 380px;
+        width: 395px;
         max-width: calc(100vw - 32px);
-        height: 560px;
+        height: 570px;
         max-height: calc(100vh - 120px);
         background: linear-gradient(165deg, #161619 0%, #0d0d0f 100%);
         border: 1px solid rgba(212, 175, 55, 0.35);
@@ -133,8 +202,8 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
         opacity: 0;
         pointer-events: none;
         transform: translateY(20px) scale(0.96);
-        transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+        transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        font-family: 'Outfit', 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
       }
       .reel-ai-window.is-open {
         opacity: 1;
@@ -144,7 +213,7 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
 
       /* Header */
       .reel-ai-header {
-        padding: 16px 18px;
+        padding: 14px 16px;
         background: linear-gradient(180deg, rgba(212, 175, 55, 0.08) 0%, rgba(0, 0, 0, 0.2) 100%);
         border-bottom: 1px solid rgba(212, 175, 55, 0.2);
         display: flex;
@@ -190,24 +259,31 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
         background: #2ed573;
         box-shadow: 0 0 6px #2ed573;
       }
-      .reel-ai-close-btn {
+      .reel-ai-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .reel-ai-icon-btn {
         background: transparent;
         border: none;
-        color: rgba(255, 255, 255, 0.6);
+        color: rgba(255, 255, 255, 0.65);
         cursor: pointer;
-        padding: 6px;
+        padding: 8px;
+        min-width: 36px;
+        min-height: 36px;
         border-radius: 8px;
         transition: all 0.2s;
         display: flex;
         align-items: center;
         justify-content: center;
       }
-      .reel-ai-close-btn:hover {
-        color: #fff;
+      .reel-ai-icon-btn:hover {
+        color: #D4AF37;
         background: rgba(255, 255, 255, 0.08);
       }
 
-      /* Body Views */
+      /* Body */
       .reel-ai-body {
         flex: 1;
         display: flex;
@@ -216,86 +292,9 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
         position: relative;
       }
 
-      /* Lead Capture Screen */
-      .reel-ai-lead-form {
-        padding: 24px 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 16px;
-        flex: 1;
-        overflow-y: auto;
-      }
-      .reel-ai-lead-form h5 {
-        margin: 0 0 6px;
-        font-family: 'Cormorant Garamond', serif;
-        font-size: 1.35rem;
-        color: #fff;
-        text-align: center;
-      }
-      .reel-ai-lead-form p {
-        margin: 0 0 14px;
-        font-size: 0.82rem;
-        color: rgba(255, 255, 255, 0.6);
-        text-align: center;
-        line-height: 1.5;
-      }
-      .reel-ai-input-group {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .reel-ai-input-group label {
-        font-size: 0.72rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #D4AF37;
-        font-weight: 600;
-      }
-      .reel-ai-input-group input,
-      .reel-ai-input-group select {
-        padding: 10px 14px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 8px;
-        color: #fff;
-        font-size: 0.85rem;
-        font-family: inherit;
-        outline: none;
-        transition: border-color 0.2s;
-      }
-      .reel-ai-input-group select option {
-        background: #161619;
-        color: #fff;
-      }
-      .reel-ai-input-group input:focus,
-      .reel-ai-input-group select:focus {
-        border-color: #D4AF37;
-        background: rgba(212, 175, 55, 0.03);
-      }
-      .reel-ai-start-btn {
-        margin-top: 10px;
-        padding: 12px;
-        background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%);
-        border: none;
-        border-radius: 9px;
-        color: #0b0b0d;
-        font-size: 0.84rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: all 0.25s;
-        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
-      }
-      .reel-ai-start-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 26px rgba(212, 175, 55, 0.45);
-      }
-
       /* Active Chat Area */
       .reel-ai-chat-view {
-        display: none;
+        display: flex;
         flex: 1;
         flex-direction: column;
         overflow: hidden;
@@ -319,21 +318,21 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
 
       /* Message Bubbles */
       .reel-msg {
-        max-width: 86%;
+        max-width: 88%;
         padding: 11px 14px;
         border-radius: 12px;
         font-size: 0.85rem;
         line-height: 1.55;
-        animation: reelMsgIn 0.25s ease-out both;
+        animation: reelMsgIn 0.2s ease-out both;
         word-wrap: break-word;
       }
       @keyframes reelMsgIn {
-        from { opacity: 0; transform: translateY(8px); }
+        from { opacity: 0; transform: translateY(6px); }
         to { opacity: 1; transform: translateY(0); }
       }
       .reel-msg-ai {
         align-self: flex-start;
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(255, 255, 255, 0.045);
         border: 1px solid rgba(212, 175, 55, 0.22);
         color: #eaeaea;
         border-top-left-radius: 3px;
@@ -368,20 +367,12 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
       .reel-msg-ai strong { color: #D4AF37; }
       .reel-msg-ai ul { margin: 4px 0 6px 16px; padding: 0; }
       .reel-msg-ai li { margin-bottom: 4px; }
-
-      /* Escalation Notice Banner */
-      .reel-ai-escalation-banner {
-        background: rgba(255, 171, 0, 0.12);
-        border: 1px solid rgba(255, 171, 0, 0.35);
-        border-radius: 8px;
-        padding: 10px 12px;
-        font-size: 0.78rem;
-        color: #ffc048;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 6px;
+      .reel-msg-ai a {
+        color: #D4AF37;
+        text-decoration: underline;
+        font-weight: 600;
       }
+      .reel-msg-ai a:hover { color: #ffe082; }
 
       /* Quick Suggested Prompts */
       .reel-ai-chips {
@@ -395,11 +386,11 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
       }
       .reel-ai-chips::-webkit-scrollbar { display: none; }
       .reel-ai-chip {
-        padding: 5px 12px;
+        padding: 6px 12px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.04);
         border: 1px solid rgba(212, 175, 55, 0.25);
-        color: rgba(255, 255, 255, 0.75);
+        color: rgba(255, 255, 255, 0.82);
         font-size: 0.72rem;
         font-weight: 500;
         cursor: pointer;
@@ -417,6 +408,7 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
         display: none;
         align-self: flex-start;
         padding: 8px 14px;
+        margin: 0 14px 8px;
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid rgba(212, 175, 55, 0.2);
         border-radius: 12px;
@@ -429,10 +421,10 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
         height: 5px;
         background: #D4AF37;
         border-radius: 50%;
-        animation: reelTyping 1.4s infinite ease-in-out;
+        animation: reelTyping 1.2s infinite ease-in-out;
       }
-      .reel-ai-typing-dot:nth-child(2) { animation-delay: 0.2s; }
-      .reel-ai-typing-dot:nth-child(3) { animation-delay: 0.4s; }
+      .reel-ai-typing-dot:nth-child(2) { animation-delay: 0.18s; }
+      .reel-ai-typing-dot:nth-child(3) { animation-delay: 0.36s; }
       @keyframes reelTyping {
         0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
         40% { transform: scale(1.1); opacity: 1; }
@@ -479,6 +471,36 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
       .reel-ai-send-btn:hover {
         transform: scale(1.05);
       }
+      .reel-ai-send-btn.is-stop {
+        background: rgba(239, 68, 68, 0.18);
+        border: 1px solid rgba(239, 68, 68, 0.65);
+        color: #f87171;
+      }
+      .reel-ai-send-btn.is-stop:hover {
+        background: rgba(239, 68, 68, 0.3);
+        color: #fff;
+      }
+      .reel-ai-stop-pill {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+        cursor: pointer;
+        padding: 5px 10px;
+        min-height: 32px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s;
+      }
+      .reel-ai-stop-pill:hover {
+        background: rgba(239, 68, 68, 0.25);
+        border-color: #ef4444;
+        color: #fff;
+      }
       .reel-ai-send-btn:disabled {
         opacity: 0.45;
         cursor: not-allowed;
@@ -491,6 +513,8 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
           left: 18px;
           padding: 12px;
           border-radius: 50%;
+          min-width: 44px;
+          min-height: 44px;
         }
         .reel-ai-trigger-text { display: none; }
         .reel-ai-trigger-badge { display: none; }
@@ -507,7 +531,6 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
     document.head.appendChild(style);
   }
 
-  // Inject HTML Markup
   function injectWidget() {
     if (document.getElementById('reel-ai-widget-wrap')) return;
 
@@ -537,55 +560,32 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
             </div>
             <div class="reel-ai-header-info">
               <h4>REEL AI</h4>
-              <p><span class="status-dot"></span> Online • 24/7 Executive Advisor</p>
+              <p><span class="status-dot"></span> Online • Executive Assistant</p>
             </div>
           </div>
-          <button class="reel-ai-close-btn" id="reel-ai-close-btn" aria-label="Close Chat">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+          <div class="reel-ai-header-actions">
+            <button class="reel-ai-stop-pill" id="reel-ai-stop-convo-btn" aria-label="Stop Conversation" title="Stop &amp; End Conversation">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+              <span>End</span>
+            </button>
+            <button class="reel-ai-icon-btn" id="reel-ai-reset-btn" aria-label="Start New Chat" title="New Chat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+            </button>
+            <button class="reel-ai-icon-btn" id="reel-ai-close-btn" aria-label="Close Chat" title="Close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="reel-ai-body">
-          <!-- Step 1: Lead Capture Form -->
-          <div class="reel-ai-lead-form" id="reel-ai-lead-form">
-            <div style="font-size:2rem;text-align:center;">👑</div>
-            <h5>Executive Consultation</h5>
-            <p>Welcome to Royalty Executive Empire. Please provide your executive details to initiate your VIP consultation.</p>
-            
-            <form id="reel-ai-lead-form-inner" onsubmit="return false;">
-              <div class="reel-ai-input-group">
-                <label for="reel-client-name">Your Full Name *</label>
-                <input type="text" id="reel-client-name" placeholder="e.g. Chief Oladapo Adeleke" required autocomplete="name" />
-              </div>
-
-              <div class="reel-ai-input-group">
-                <label for="reel-client-email">Email Address *</label>
-                <input type="email" id="reel-client-email" placeholder="e.g. adeleke@apex.ng" required autocomplete="email" />
-              </div>
-
-              <div class="reel-ai-input-group">
-                <label for="reel-client-division">Division of Interest</label>
-                <select id="reel-client-division">
-                  <option value="General Empire">General Corporate Holdings</option>
-                  <option value="REEL Tech Hub">REEL Tech Hub (Enterprise IT & Hardware)</option>
-                  <option value="REEL Properties">REEL Properties (Prime Real Estate)</option>
-                  <option value="REEL Auto Centre">REEL Auto Centre (Luxury & Exotic Fleets)</option>
-                  <option value="REEL Global Palace">REEL Global Palace (VIP Hospitality & Salon)</option>
-                </select>
-              </div>
-
-              <button type="submit" class="reel-ai-start-btn" id="reel-ai-start-btn">Start Consultation</button>
-            </form>
-          </div>
-
-          <!-- Step 2: Active Chat Screen -->
           <div class="reel-ai-chat-view" id="reel-ai-chat-view">
-            <div class="reel-ai-messages" id="reel-ai-messages-list">
-              <!-- Dynamically populated -->
-            </div>
+            <div class="reel-ai-messages" id="reel-ai-messages-list"></div>
 
             <div class="reel-ai-typing" id="reel-ai-typing">
               <span class="reel-ai-typing-dot"></span>
@@ -595,16 +595,16 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
 
             <!-- Quick Prompts Chips -->
             <div class="reel-ai-chips">
-              <button type="button" class="reel-ai-chip" data-prompt="What prime properties are currently available in Lagos?">🏡 Properties in Lagos</button>
-              <button type="button" class="reel-ai-chip" data-prompt="What luxury and exotic vehicles does REEL Auto Centre offer?">🏎️ Luxury & Exotic Vehicles</button>
-              <button type="button" class="reel-ai-chip" data-prompt="What enterprise IT infrastructure does REEL Tech Hub offer?">💻 IT & Tech Services</button>
-              <button type="button" class="reel-ai-chip" data-prompt="Tell me about VIP hospitality suites at REEL Global Palace.">✨ VIP Hospitality</button>
-              <button type="button" class="reel-ai-chip" data-prompt="I would like to speak directly with an Executive Director.">📞 Speak to Management</button>
+              <button type="button" class="reel-ai-chip" data-prompt="What properties are currently available?">🏡 Properties</button>
+              <button type="button" class="reel-ai-chip" data-prompt="What cars does REEL Auto Centre currently have and how does financing work?">🏎️ Auto & Financing</button>
+              <button type="button" class="reel-ai-chip" data-prompt="What products and services does REEL Tech Hub offer?">💻 Tech Hub</button>
+              <button type="button" class="reel-ai-chip" data-prompt="What services, hours, and location does REEL Global Palace have?">✨ Global Palace</button>
+              <button type="button" class="reel-ai-chip" data-prompt="How can I contact or visit REEL?">📞 Contact REEL</button>
             </div>
 
             <!-- Input Bar -->
             <div class="reel-ai-input-area">
-              <input type="text" class="reel-ai-input" id="reel-ai-user-input" placeholder="Type your inquiry here..." autocomplete="off" />
+              <input type="text" class="reel-ai-input" id="reel-ai-user-input" placeholder="Ask anything about REEL..." autocomplete="off" />
               <button class="reel-ai-send-btn" id="reel-ai-send-btn" aria-label="Send Message">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
                   <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -619,26 +619,74 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
     document.body.appendChild(wrap);
   }
 
-  // Restore Session
-  function restoreSession() {
+  function createWelcomeHistory() {
+    return [
+      {
+        sender: 'ai',
+        text: 'Welcome to **Royalty Executive Empire Limited (REEL)**.\n\nAsk me anything about **REEL Tech Hub**, **REEL Auto Centre**, **REEL Properties**, **REEL Global Palace**, pricing/financing estimates, or how to reach our team.',
+        timestamp: Date.now()
+      }
+    ];
+  }
+
+  function newSessionObject() {
+    return {
+      id: 'chat_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+      clientName: 'Website Visitor',
+      clientEmail: '',
+      clientPhone: '',
+      division: 'General',
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  function restoreOrCreateSession() {
     try {
-      const stored = sessionStorage.getItem('reel_ai_session');
-      if (stored) {
-        currentSession = JSON.parse(stored);
-        switchToChatView();
-        attachFirebaseListener();
+      const stored = localStorage.getItem('reel_ai_session') || sessionStorage.getItem('reel_ai_session');
+      if (stored) currentSession = JSON.parse(stored);
+
+      const storedMsgs = localStorage.getItem('reel_ai_messages') || sessionStorage.getItem('reel_ai_messages');
+      if (storedMsgs) {
+        const parsed = JSON.parse(storedMsgs);
+        if (Array.isArray(parsed) && parsed.length > 0) chatHistory = parsed;
       }
     } catch (e) {
       console.warn('Could not restore AI session:', e);
     }
+
+    if (!currentSession) {
+      currentSession = newSessionObject();
+      persistSessionLocal();
+    }
+    if (!chatHistory.length) {
+      chatHistory = createWelcomeHistory();
+    }
+
+    renderMessages();
   }
 
-  // Bind Events
+  function persistSessionLocal() {
+    try {
+      const s = JSON.stringify(currentSession);
+      localStorage.setItem('reel_ai_session', s);
+      sessionStorage.setItem('reel_ai_session', s);
+    } catch (_) {}
+  }
+
+  function persistMessagesLocal() {
+    try {
+      const m = JSON.stringify(chatHistory.slice(-30));
+      localStorage.setItem('reel_ai_messages', m);
+      sessionStorage.setItem('reel_ai_messages', m);
+    } catch (_) {}
+  }
+
   function bindEvents() {
     const triggerBtn = document.getElementById('reel-ai-trigger-btn');
     const closeBtn = document.getElementById('reel-ai-close-btn');
+    const resetBtn = document.getElementById('reel-ai-reset-btn');
+    const stopConvoBtn = document.getElementById('reel-ai-stop-convo-btn');
     const windowEl = document.getElementById('reel-ai-chat-window');
-    const leadForm = document.getElementById('reel-ai-lead-form-inner');
     const sendBtn = document.getElementById('reel-ai-send-btn');
     const inputEl = document.getElementById('reel-ai-user-input');
 
@@ -646,12 +694,9 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
       triggerBtn.addEventListener('click', () => {
         windowEl.classList.toggle('is-open');
         if (windowEl.classList.contains('is-open')) {
-          if (currentSession) {
-            setTimeout(() => inputEl && inputEl.focus(), 250);
-          } else {
-            const nameInput = document.getElementById('reel-client-name');
-            setTimeout(() => nameInput && nameInput.focus(), 250);
-          }
+          loadLiveCatalogContext();
+          attachFirebaseListener();
+          setTimeout(() => inputEl && inputEl.focus(), 180);
         }
       });
     }
@@ -662,15 +707,31 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
       });
     }
 
-    if (leadForm) {
-      leadForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        handleLeadSubmit();
+    if (stopConvoBtn) {
+      stopConvoBtn.addEventListener('click', stopConversation);
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (isGenerating) stopGeneration();
+        currentSession = newSessionObject();
+        chatHistory = createWelcomeHistory();
+        persistSessionLocal();
+        persistMessagesLocal();
+        renderMessages();
+        attachFirebaseListener();
+        if (inputEl) inputEl.focus();
       });
     }
 
     if (sendBtn) {
-      sendBtn.addEventListener('click', handleSendMessage);
+      sendBtn.addEventListener('click', () => {
+        if (isGenerating) {
+          stopGeneration();
+        } else {
+          handleSendMessage();
+        }
+      });
     }
 
     if (inputEl) {
@@ -682,7 +743,6 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
       });
     }
 
-    // Chips click
     document.querySelectorAll('.reel-ai-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         const prompt = chip.getAttribute('data-prompt');
@@ -694,79 +754,247 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
     });
   }
 
-  // Handle Lead Form Submit
-  async function handleLeadSubmit() {
-    const nameInput = document.getElementById('reel-client-name');
-    const emailInput = document.getElementById('reel-client-email');
-    const divSelect = document.getElementById('reel-client-division');
+  // Slug helper for direct /article/<slug>/ links
+  function slugify(text) {
+    return String(text || '')
+      .toLowerCase()
+      .trim()
+      .replace(/&+/g, 'and')
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
 
-    const name = nameInput ? nameInput.value.trim() : '';
-    const email = emailInput ? emailInput.value.trim() : '';
-    const division = divSelect ? divSelect.value : 'General Empire';
+  // Preload and cache live Firestore catalog (5 min TTL)
+  function loadLiveCatalogContext() {
+    if (liveCatalogContext) return Promise.resolve(liveCatalogContext);
+    if (catalogLoadPromise) return catalogLoadPromise;
 
-    if (!name || !email) return;
+    try {
+      const cachedRaw = sessionStorage.getItem(CATALOG_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && cached.ts && (Date.now() - cached.ts < CATALOG_TTL_MS) && cached.text) {
+          liveCatalogContext = cached.text;
+          return Promise.resolve(liveCatalogContext);
+        }
+      }
+    } catch (_) {}
 
-    const sessionId = 'chat_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-    currentSession = {
-      id: sessionId,
-      clientName: name,
-      clientEmail: email,
-      division: division,
-      createdAt: new Date().toISOString()
+    const parseVal = (v) => {
+      if (!v) return '';
+      if (v.stringValue !== undefined) return v.stringValue;
+      if (v.integerValue !== undefined) return v.integerValue;
+      if (v.doubleValue !== undefined) return v.doubleValue;
+      return '';
     };
 
-    sessionStorage.setItem('reel_ai_session', JSON.stringify(currentSession));
+    const fetchCol = async (col, size = 15) => {
+      try {
+        const res = await fetch(`${FIRESTORE_BASE}/${col}?pageSize=${size}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return (data.documents || []).map(d => d.fields || {});
+      } catch {
+        return [];
+      }
+    };
 
-    // Welcome Greeting
-    const greetingText = `Good day, **${name}**. Welcome to Royalty Executive Empire Limited.\n\nI am **REEL AI**, your executive assistant for **${division}**. How may I facilitate your strategic interests, acquisition inquiries, or lifestyle requirements today?`;
+    catalogLoadPromise = Promise.all([
+      fetchCol('auto_cars', 15),
+      fetchCol('properties', 15),
+      fetchCol('tech_products', 20),
+      fetchCol('palace_services', 20),
+      fetchCol('blogs', 10)
+    ]).then(([cars, props, tech, palace, blogs]) => {
+      const sections = [];
 
-    chatHistory = [
-      { sender: 'ai', text: greetingText, timestamp: Date.now() }
-    ];
+      if (cars.length) {
+        const list = cars.map(f => {
+          const name = parseVal(f.name) || parseVal(f.title);
+          const ym = parseVal(f.yearMileage);
+          const price = parseVal(f.price);
+          const status = parseVal(f.status);
+          const specs = parseVal(f.specs);
+          return `- ${name}${ym ? ` (${ym})` : ''}${price ? ` | Price: ${price}` : ''}${status ? ` [${status}]` : ''}${specs ? ` — ${specs.slice(0, 70)}` : ''}`;
+        }).filter(Boolean).join('\n');
+        if (list) sections.push(`REEL Auto Live Inventory (https://reelauto.reelholding.com.ng/inventory):\n${list}`);
+      }
 
-    switchToChatView();
-    renderMessages();
+      if (props.length) {
+        const list = props.map(f => {
+          const title = parseVal(f.title) || parseVal(f.name);
+          const loc = parseVal(f.location);
+          const price = parseVal(f.price);
+          const type = parseVal(f.type);
+          const status = parseVal(f.status);
+          const beds = parseVal(f.bedrooms);
+          return `- ${title}${loc ? ` — ${loc}` : ''}${beds ? ` (${beds} beds)` : ''}${type ? ` [${type}]` : ''}${price ? ` | ${price}` : ''}${status ? ` (${status})` : ''}`;
+        }).filter(Boolean).join('\n');
+        if (list) sections.push(`REEL Properties Live Listings (https://reelproperties.reelholding.com.ng/homes):\n${list}`);
+      }
 
-    // Save to Firestore
-    saveChatToFirestore(false);
-    attachFirebaseListener();
+      if (tech.length) {
+        const list = tech.map(f => {
+          const name = parseVal(f.name);
+          const cat = parseVal(f.category);
+          const price = parseVal(f.price);
+          const status = parseVal(f.status);
+          const specs = parseVal(f.specs);
+          return `- ${name}${cat ? ` [${cat}]` : ''}${price ? ` | ${price}` : ''}${status ? ` (${status})` : ''}${specs ? ` — ${specs.slice(0, 60)}` : ''}`;
+        }).filter(Boolean).join('\n');
+        if (list) sections.push(`REEL Tech Hub Live Shop (https://reeltech.reelholding.com.ng/shop):\n${list}`);
+      }
+
+      if (palace.length) {
+        const list = palace.map(f => {
+          const name = parseVal(f.name) || parseVal(f.title);
+          const cat = parseVal(f.category);
+          const price = parseVal(f.price);
+          const dur = parseVal(f.duration);
+          return `- ${name}${cat ? ` [${cat}]` : ''}${price ? ` | ${price}` : ''}${dur ? ` (${dur})` : ''}`;
+        }).filter(Boolean).join('\n');
+        if (list) sections.push(`REEL Global Palace Live Service Menu (https://reelglobal.reelholding.com.ng):\n${list}`);
+      }
+
+      if (blogs.length) {
+        const list = blogs.map(f => {
+          const title = parseVal(f.title);
+          const cat = parseVal(f.category);
+          if (!title) return '';
+          return `- ${title}${cat ? ` [${cat}]` : ''} -> https://reelholding.com.ng/article/${slugify(title)}/`;
+        }).filter(Boolean).join('\n');
+        if (list) sections.push(`Recent News & Articles:\n${list}`);
+      }
+
+      if (sections.length) {
+        liveCatalogContext = '\n\nLIVE DATABASE CATALOG:\n' + sections.join('\n\n');
+        try {
+          sessionStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), text: liveCatalogContext }));
+        } catch (_) {}
+      }
+      return liveCatalogContext;
+    }).catch(() => liveCatalogContext);
+
+    return catalogLoadPromise;
   }
 
-  function switchToChatView() {
-    const leadForm = document.getElementById('reel-ai-lead-form');
-    const chatView = document.getElementById('reel-ai-chat-view');
-    if (leadForm) leadForm.style.display = 'none';
-    if (chatView) chatView.style.display = 'flex';
+  function getCurrentPageContext() {
+    const path = window.location.pathname || '/';
+    const title = document.title || '';
+    const h1 = document.querySelector('h1');
+    const h1Text = h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+    return `\n\nCURRENT VISITOR CONTEXT:\n- Page URL Path: ${path}\n- Page Title: ${title}${h1Text ? `\n- Page Heading: ${h1Text}` : ''}`;
   }
 
-  // Render Messages
   function renderMessages() {
     const container = document.getElementById('reel-ai-messages-list');
     if (!container) return;
 
-    container.innerHTML = chatHistory.map(m => {
-      if (m.sender === 'user') {
-        return `<div class="reel-msg reel-msg-user">${escapeHtml(m.text)}</div>`;
-      } else if (m.sender === 'admin') {
-        return `
-          <div class="reel-msg reel-msg-admin">
-            <span class="reel-msg-admin-tag">🛡️ REEL Executive Leadership</span>
-            <div>${formatMarkdown(m.text)}</div>
-          </div>
-        `;
-      } else {
-        return `
-          <div class="reel-msg reel-msg-ai">
-            ${formatMarkdown(m.text)}
-          </div>
-        `;
-      }
-    }).join('');
-
+    container.innerHTML = chatHistory.map((m, idx) => renderSingleBubble(m, idx)).join('');
     container.scrollTop = container.scrollHeight;
+    persistMessagesLocal();
   }
 
-  // Handle User Sending a Message
+  function renderSingleBubble(m, idx) {
+    if (m.sender === 'user') {
+      return `<div class="reel-msg reel-msg-user" data-msg-idx="${idx}">${escapeHtml(m.text)}</div>`;
+    } else if (m.sender === 'admin') {
+      return `
+        <div class="reel-msg reel-msg-admin" data-msg-idx="${idx}">
+          <span class="reel-msg-admin-tag">🛡️ REEL Executive Team</span>
+          <div>${formatMarkdown(m.text)}</div>
+        </div>
+      `;
+    }
+    return `<div class="reel-msg reel-msg-ai" data-msg-idx="${idx}">${formatMarkdown(m.text)}</div>`;
+  }
+
+  function extractContactFromMessage(text) {
+    if (!currentSession) return;
+    let updated = false;
+    const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    if (emailMatch) {
+      currentSession.clientEmail = emailMatch[0];
+      updated = true;
+    }
+    const phoneMatch = text.match(/(?:\+?\d[\d\s-]{7,15}\d)/);
+    if (phoneMatch) {
+      currentSession.clientPhone = phoneMatch[0].trim();
+      updated = true;
+    }
+    const nameMatch = text.match(/(?:my name is|i am|i'm|call me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})/i);
+    if (nameMatch && nameMatch[1]) {
+      currentSession.clientName = nameMatch[1].trim();
+      updated = true;
+    }
+    if (updated) persistSessionLocal();
+  }
+
+  const SEND_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
+  const STOP_ICON_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>`;
+
+  function setGeneratingUI(active) {
+    const sendBtn = document.getElementById('reel-ai-send-btn');
+    if (!sendBtn) return;
+    if (active) {
+      sendBtn.classList.add('is-stop');
+      sendBtn.setAttribute('aria-label', 'Stop response');
+      sendBtn.setAttribute('title', 'Stop response');
+      sendBtn.innerHTML = STOP_ICON_SVG;
+    } else {
+      sendBtn.classList.remove('is-stop');
+      sendBtn.setAttribute('aria-label', 'Send Message');
+      sendBtn.setAttribute('title', 'Send');
+      sendBtn.innerHTML = SEND_ICON_SVG;
+    }
+  }
+
+  function stopGeneration() {
+    if (activeAbortController) {
+      try { activeAbortController.abort(); } catch (_) {}
+      activeAbortController = null;
+    }
+    showTyping(false);
+    setGeneratingUI(false);
+  }
+
+  function stopConversation() {
+    stopGeneration();
+    if (unsubscribeChat) {
+      try { unsubscribeChat(); } catch (_) {}
+      unsubscribeChat = null;
+    }
+
+    // Mark current session closed in Firestore if visitor had sent at least 1 message
+    const hadUserMsgs = chatHistory.some(m => m.sender === 'user');
+    if (hadUserMsgs && currentSession) {
+      saveChatToFirestore(false, '', 'stopped');
+    }
+
+    try {
+      localStorage.removeItem('reel_ai_session');
+      localStorage.removeItem('reel_ai_messages');
+      sessionStorage.removeItem('reel_ai_session');
+      sessionStorage.removeItem('reel_ai_messages');
+    } catch (_) {}
+
+    currentSession = newSessionObject();
+    chatHistory = [
+      {
+        sender: 'ai',
+        text: 'Conversation ended. Whenever you\'re ready, type a new question below to start a fresh chat.',
+        timestamp: Date.now()
+      }
+    ];
+    persistSessionLocal();
+    persistMessagesLocal();
+    renderMessages();
+    attachFirebaseListener();
+    const inputEl = document.getElementById('reel-ai-user-input');
+    if (inputEl) inputEl.focus();
+  }
+
   async function handleSendMessage() {
     if (isGenerating) return;
     const inputEl = document.getElementById('reel-ai-user-input');
@@ -774,8 +1002,10 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
     if (!text) return;
 
     inputEl.value = '';
+    setGeneratingUI(true);
 
-    // Add user message to history
+    extractContactFromMessage(text);
+
     chatHistory.push({
       sender: 'user',
       text: text,
@@ -783,7 +1013,6 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
     });
     renderMessages();
 
-    // Check user text for direct human escalation keywords
     const lower = text.toLowerCase();
     const explicitHumanRequest = lower.includes('speak to human') ||
       lower.includes('call me') ||
@@ -793,21 +1022,37 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
 
     showTyping(true);
 
+    // Wait briefly (max 400ms) for preloaded catalog if still finishing
+    await Promise.race([
+      loadLiveCatalogContext(),
+      new Promise(r => setTimeout(r, 400))
+    ]);
+
     try {
       isGenerating = true;
-      const aiReply = await callGeminiAI(text);
+      activeAbortController = new AbortController();
+      activeStreamPartial = '';
+      const aiIdx = chatHistory.length;
+
+      const onStreamChunk = (partial) => {
+        showTyping(false);
+        activeStreamPartial = partial;
+        const cleanLive = partial.replace(/\[ESCALATE:[^\]]*\]?/gi, '').trim();
+        updateOrAppendStreamingBubble(aiIdx, cleanLive);
+      };
+
+      const fullReply = await callGeminiAI(onStreamChunk, activeAbortController.signal);
       showTyping(false);
 
-      // Check if escalation tag is present or explicit request
-      let cleanReply = aiReply;
+      let cleanReply = fullReply;
       let isEscalated = explicitHumanRequest;
-      let escalationReason = 'Client requested executive follow-up';
+      let escalationReason = 'Client requested follow-up';
 
-      const tagMatch = aiReply.match(/\[ESCALATE:\s*([^\]]+)\]/i);
+      const tagMatch = fullReply.match(/\[ESCALATE:\s*([^\]]+)\]/i);
       if (tagMatch) {
         isEscalated = true;
         escalationReason = tagMatch[1].trim();
-        cleanReply = aiReply.replace(/\[ESCALATE:\s*[^\]]+\]/gi, '').trim();
+        cleanReply = fullReply.replace(/\[ESCALATE:\s*[^\]]+\]/gi, '').trim();
       }
 
       chatHistory.push({
@@ -817,23 +1062,54 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
       });
       renderMessages();
 
-      // Save to Firestore and trigger escalation if flagged
       saveChatToFirestore(isEscalated, escalationReason);
-
     } catch (err) {
-      console.error('Gemini AI call failed:', err);
       showTyping(false);
-      const fallbackReply = `Thank you for your inquiry, **${currentSession ? currentSession.clientName : 'Client'}**. Your request has been logged with REEL Executive Management, and an advisor will contact you at **${currentSession ? currentSession.clientEmail : 'your email'}** shortly.`;
-      chatHistory.push({
-        sender: 'ai',
-        text: fallbackReply,
-        timestamp: Date.now()
-      });
-      renderMessages();
-      saveChatToFirestore(true, 'AI Service Fallback');
+      if (err && err.name === 'AbortError') {
+        const partialClean = (activeStreamPartial || '').replace(/\[ESCALATE:[^\]]*\]?/gi, '').trim();
+        if (partialClean) {
+          chatHistory.push({
+            sender: 'ai',
+            text: `${partialClean}\n\n*(Response stopped)*`,
+            timestamp: Date.now()
+          });
+          renderMessages();
+          saveChatToFirestore(false);
+        } else {
+          renderMessages();
+        }
+      } else {
+        console.error('Gemini AI call failed:', err);
+        const fallbackReply = 'Thank you for your message. Please reach our team directly on WhatsApp at **+234 806 702 9444**, email **royaltyexecutiveempire@gmail.com**, or visit [Contact Us](https://reelholding.com.ng/contact.html).';
+        chatHistory.push({
+          sender: 'ai',
+          text: fallbackReply,
+          timestamp: Date.now()
+        });
+        renderMessages();
+        saveChatToFirestore(true, 'AI Service Fallback');
+      }
     } finally {
       isGenerating = false;
+      activeAbortController = null;
+      activeStreamPartial = '';
+      setGeneratingUI(false);
+      if (inputEl) inputEl.focus();
     }
+  }
+
+  function updateOrAppendStreamingBubble(idx, text) {
+    const container = document.getElementById('reel-ai-messages-list');
+    if (!container) return;
+    let bubble = container.querySelector(`[data-stream-idx="${idx}"]`);
+    if (!bubble) {
+      bubble = document.createElement('div');
+      bubble.className = 'reel-msg reel-msg-ai';
+      bubble.setAttribute('data-stream-idx', String(idx));
+      container.appendChild(bubble);
+    }
+    bubble.innerHTML = formatMarkdown(text || '...');
+    container.scrollTop = container.scrollHeight;
   }
 
   function showTyping(show) {
@@ -843,46 +1119,100 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
     if (container && show) container.scrollTop = container.scrollHeight;
   }
 
-  // Call Gemini API with Fallback
-  async function callGeminiAI(userQuery) {
-    // Build context
-    const conversationContents = [];
-
-    // System instruction passed via config or top message
-    const formattedHistory = chatHistory.slice(-6).map(m => ({
+  async function callGeminiAI(onChunk, signal) {
+    const formattedHistory = chatHistory.slice(-10).map(m => ({
       role: m.sender === 'user' ? 'user' : 'model',
       parts: [{ text: m.text }]
     }));
 
-    // Try primary model (gemini-3.1-flash-lite)
+    // Try streaming primary model first for fast TTFT, fallback to standard JSON / fallback model
     try {
-      return await executeGeminiRequest(PRIMARY_MODEL, formattedHistory);
+      return await executeGeminiStream(PRIMARY_MODEL, formattedHistory, onChunk, signal);
     } catch (e1) {
-      console.warn(`Primary model ${PRIMARY_MODEL} failed, trying fallback ${FALLBACK_MODEL}:`, e1);
-      return await executeGeminiRequest(FALLBACK_MODEL, formattedHistory);
+      if (e1 && e1.name === 'AbortError') throw e1;
+      console.warn(`Stream ${PRIMARY_MODEL} failed, trying standard ${PRIMARY_MODEL}:`, e1);
+      try {
+        return await executeGeminiStandard(PRIMARY_MODEL, formattedHistory, signal);
+      } catch (e2) {
+        if (e2 && e2.name === 'AbortError') throw e2;
+        console.warn(`Standard ${PRIMARY_MODEL} failed, trying fallback ${FALLBACK_MODEL}:`, e2);
+        return await executeGeminiStandard(FALLBACK_MODEL, formattedHistory, signal);
+      }
     }
   }
 
-  async function executeGeminiRequest(modelName, contents) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-    const payload = {
+  function buildGeminiPayload(contents) {
+    return {
       systemInstruction: {
-        parts: [{ text: REEL_SYSTEM_PROMPT }]
+        parts: [{ text: REEL_BASE_KNOWLEDGE + getCurrentPageContext() + liveCatalogContext }]
       },
       contents: contents,
       generationConfig: {
-        maxOutputTokens: 400,
-        temperature: 0.7
+        maxOutputTokens: 700,
+        temperature: 0.55
       }
     };
+  }
 
+  async function executeGeminiStream(modelName, contents, onChunk, signal) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:streamGenerateContent?alt=sse`;
     const res = await fetch(url, {
       method: 'POST',
+      signal: signal,
       headers: {
         'Content-Type': 'application/json',
         'x-goog-api-key': GEMINI_API_KEY
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(buildGeminiPayload(contents))
+    });
+
+    if (!res.ok || !res.body) {
+      throw new Error(`Stream error [${res.status}]`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    let accumulated = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        const jsonStr = trimmed.slice(5).trim();
+        if (!jsonStr || jsonStr === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const partText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (partText) {
+            accumulated += partText;
+            if (typeof onChunk === 'function') onChunk(accumulated);
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (!accumulated) throw new Error('Empty streamed response');
+    return accumulated;
+  }
+
+  async function executeGeminiStandard(modelName, contents, signal) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+    const res = await fetch(url, {
+      method: 'POST',
+      signal: signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': GEMINI_API_KEY
+      },
+      body: JSON.stringify(buildGeminiPayload(contents))
     });
 
     if (!res.ok) {
@@ -891,51 +1221,96 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
     }
 
     const data = await res.json();
-    const candidate = data.candidates && data.candidates[0];
-    if (candidate && candidate.content && candidate.content.parts && candidate.content.parts[0]) {
-      return candidate.content.parts[0].text;
-    }
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (text) return text;
     throw new Error('Empty response from Gemini API');
   }
 
-  // Firestore Sync & Escalation
-  async function saveChatToFirestore(isEscalated = false, reason = '') {
-    if (!window.db || !currentSession) return;
+  async function saveChatToFirestore(isEscalated = false, reason = '', statusOverride = '') {
+    if (!currentSession) return;
+
+    const payload = {
+      id: currentSession.id,
+      clientName: currentSession.clientName || 'Website Visitor',
+      clientEmail: currentSession.clientEmail || '',
+      clientPhone: currentSession.clientPhone || '',
+      division: currentSession.division || 'General',
+      pagePath: window.location.pathname || '/',
+      messages: chatHistory,
+      updatedAt: Date.now(),
+      lastMessage: chatHistory.length ? chatHistory[chatHistory.length - 1].text : '',
+      status: statusOverride || (isEscalated ? 'escalated' : 'active')
+    };
+
+    if (isEscalated) {
+      payload.escalated = true;
+      payload.escalationReason = reason || 'Client requires follow-up';
+      payload.escalatedAt = Date.now();
+    }
 
     try {
-      const chatDocRef = window.db.collection('chats').doc(currentSession.id);
-      const payload = {
-        id: currentSession.id,
-        clientName: currentSession.clientName,
-        clientEmail: currentSession.clientEmail,
-        division: currentSession.division,
-        messages: chatHistory,
-        updatedAt: Date.now(),
-        lastMessage: chatHistory.length ? chatHistory[chatHistory.length - 1].text : '',
-        status: isEscalated ? 'escalated' : 'active'
-      };
+      if (window.db) {
+        if (isEscalated) {
+          await window.db.collection('notifications').add({
+            title: `🚨 AI Inquiry: ${payload.clientName}`,
+            message: `Topic: ${reason || 'Consultation'}${payload.clientEmail ? ` | Email: ${payload.clientEmail}` : ''}${payload.clientPhone ? ` | Phone: ${payload.clientPhone}` : ''}`,
+            timestamp: Date.now(),
+            type: 'escalation'
+          });
+        }
+        await window.db.collection('chats').doc(currentSession.id).set(payload, { merge: true });
+      } else {
+        // REST fallback for pages that don't load Firebase SDK
+        const toFsVal = (val) => {
+          if (typeof val === 'number') return { integerValue: String(Math.round(val)) };
+          if (typeof val === 'boolean') return { booleanValue: val };
+          if (Array.isArray(val)) {
+            return {
+              arrayValue: {
+                values: val.map(item => ({
+                  mapValue: {
+                    fields: {
+                      sender: { stringValue: String(item.sender || '') },
+                      text: { stringValue: String(item.text || '') },
+                      timestamp: { integerValue: String(Math.round(item.timestamp || 0)) }
+                    }
+                  }
+                }))
+              }
+            };
+          }
+          return { stringValue: String(val ?? '') };
+        };
 
-      if (isEscalated) {
-        payload.escalated = true;
-        payload.escalationReason = reason || 'Client requires executive intervention';
-        payload.escalatedAt = Date.now();
+        const fields = {};
+        Object.keys(payload).forEach(k => { fields[k] = toFsVal(payload[k]); });
 
-        // Also push a live notification to the admin broadcast/notification feed
-        await window.db.collection('notifications').add({
-          title: `🚨 AI Escalation: ${currentSession.clientName}`,
-          message: `Inquiry regarding: ${reason || 'Custom consultation'} | Email: ${currentSession.clientEmail}`,
-          timestamp: Date.now(),
-          type: 'escalation'
+        await fetch(`${FIRESTORE_BASE}/chats/${encodeURIComponent(currentSession.id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields })
         });
-      }
 
-      await chatDocRef.set(payload, { merge: true });
+        if (isEscalated) {
+          await fetch(`${FIRESTORE_BASE}/notifications`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fields: {
+                title: { stringValue: `🚨 AI Inquiry: ${payload.clientName}` },
+                message: { stringValue: `Topic: ${reason || 'Consultation'}` },
+                timestamp: { integerValue: String(Date.now()) },
+                type: { stringValue: 'escalation' }
+              }
+            })
+          });
+        }
+      }
     } catch (e) {
       console.warn('Could not sync chat to Firestore:', e);
     }
   }
 
-  // Live listener on session document (so admin messages appear in real time!)
   function attachFirebaseListener() {
     if (!window.db || !currentSession) return;
     if (unsubscribeChat) unsubscribeChat();
@@ -948,21 +1323,20 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
           renderMessages();
         }
       }
-    });
+    }, () => {});
   }
 
-  // Simple Markdown Formatter
   function formatMarkdown(text) {
     if (!text) return '';
     let html = escapeHtml(text);
-    // Bold
+    // Markdown links [label](https://...)
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    // Bare https URLs not already inside href="..."
+    html = html.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
     html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    // Italic
     html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-    // Bullet points
-    html = html.replace(/^\s*\*\s+(.+)$/gm, '<li>$1</li>');
-    html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
-    // Line breaks
+    html = html.replace(/^\s*[-*]\s+(.+)$/gm, '<li>$1</li>');
+    html = html.replace(/(?:<li>.*<\/li>\n?)+/g, match => `<ul>${match.replace(/\n/g, '')}</ul>`);
     html = html.replace(/\n\n+/g, '</p><p>').replace(/\n/g, '<br/>');
     return `<p>${html}</p>`;
   }
@@ -976,11 +1350,14 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
       .replace(/'/g, '&#39;');
   }
 
-  // Expose global controller
   window.reelAIChat = {
     open: () => {
       const w = document.getElementById('reel-ai-chat-window');
+      const inputEl = document.getElementById('reel-ai-user-input');
       if (w) w.classList.add('is-open');
+      loadLiveCatalogContext();
+      attachFirebaseListener();
+      setTimeout(() => inputEl && inputEl.focus(), 180);
     },
     close: () => {
       const w = document.getElementById('reel-ai-chat-window');
@@ -988,11 +1365,9 @@ You MUST append the exact tag [ESCALATE: <brief topic>] at the very end of your 
     }
   };
 
-  // Launch on ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
   }
-
 })();

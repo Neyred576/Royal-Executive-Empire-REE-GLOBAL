@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: signed-in admin account
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'royaltyexecutiveempire@gmail.com';
+    }
+
+    // Public enquiries, orders, and newsletter subscribers:
+    // Public can CREATE only; only signed-in admins can READ, UPDATE, or DELETE.
+    match /messages/{docId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'message']);
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /orders/{docId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /subscribers/{docId} {
+      allow create: if request.resource.data.email is string
+                    && request.resource.data.email.size() > 3;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Client reviews:
+    // Public can CREATE with status == 'pending' only.
+    // Public can READ only approved reviews.
+    match /reviews/{docId} {
+      allow read: if isAdmin() || resource.data.status == 'approved';
+      allow create: if request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
+    }
+
+    // Settings:
+    // Restrict discount codes and private settings to admins; allow tax config if needed.
+    match /settings/tax {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Public catalog & content collections (read-only for visitors, admin write)
+    match /blogs/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /tech_products/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /auto_cars/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /properties/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /palace_services/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /brands/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /notifications/{docId} {
+      allow read: if true;
+      allow create: if request.resource.data.type == 'escalation';
+      allow update, delete: if isAdmin();
+    }
+
+    // REEL AI chat sessions:
+    // Visitors can get/create/update their own session ID; only admins can list all chats or delete.
+    match /chats/{sessionId} {
+      allow get, create, update: if true;
+      allow list, delete: if isAdmin();
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

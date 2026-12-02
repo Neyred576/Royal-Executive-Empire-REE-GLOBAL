@@ -9,46 +9,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://reelholding.com.ng/reel-power.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/reel-branding.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/real-estate.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/reel-tech-hub.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/reel-auto-center.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/reel-global-palace.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/reel-smart.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/music-store.html</loc>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/portfolio.html</loc>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://reelholding.com.ng/shop.html</loc>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://reelholding.com.ng/blog.html</loc>
     <priority>0.7</priority>
   </url>
@@ -66,6 +26,14 @@
   </url>
   <url>
     <loc>https://reelholding.com.ng/gm-profile.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reelholding.com.ng/princejoe-profile.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reelholding.com.ng/prosper-profile.html</loc>
     <priority>0.6</priority>
   </url>
   <url>

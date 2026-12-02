@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -366,18 +366,28 @@
 
       <form id="admin-login-form">
         <div class="form-group">
-          <label for="admin-pass">Master Password</label>
+          <label for="admin-email">Admin Email</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+            </svg>
+            <input type="email" id="admin-email" value="royaltyexecutiveempire@gmail.com" placeholder="Enter admin email" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="admin-pass">Password</label>
           <div class="input-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <input type="password" id="admin-pass" placeholder="Enter executive password" required autofocus />
+            <input type="password" id="admin-pass" placeholder="Enter Firebase admin password" required autofocus />
           </div>
         </div>
 
         <div id="login-error" class="error-msg">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Incorrect password. Access denied.
+          <span id="login-error-text">Incorrect email or password. Access denied.</span>
         </div>
 
         <button type="submit" class="submit-btn">Authenticate &amp; Enter</button>
@@ -386,6 +396,11 @@
       <a href="../index.html" class="return-link">&larr; Return to Public Website</a>
     </div>
   </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-init.js"></script>
 
   <script>
     // Generate floating particles
@@ -404,24 +419,51 @@
       container.appendChild(p);
     }
 
-    // Login logic
-    const MASTER_PASS = "REELGLOBAL@090021";
-    document.getElementById('admin-login-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const val = document.getElementById('admin-pass').value;
-      const err = document.getElementById('login-error');
-      const card = document.querySelector('.login-card');
-      if (val === MASTER_PASS) {
+    const ADMIN_EMAIL = 'royaltyexecutiveempire@gmail.com';
+
+    // Redirect automatically if already signed in as admin
+    firebase.auth().onAuthStateChanged(user => {
+      if (user && (user.email || '').toLowerCase() === ADMIN_EMAIL) {
         sessionStorage.setItem('ree_admin_auth', 'true');
-        document.querySelector('.submit-btn').textContent = '✓ Access Granted…';
-        document.querySelector('.submit-btn').style.background = 'linear-gradient(135deg,#25D366,#128C7E)';
-        setTimeout(() => window.location.href = 'index.html', 800);
-      } else {
+        window.location.href = 'index.html';
+      }
+    });
+
+    // Firebase Auth login
+    document.getElementById('admin-login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = (document.getElementById('admin-email').value || '').trim();
+      const pass = document.getElementById('admin-pass').value;
+      const err = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+      const btn = document.querySelector('.submit-btn');
+      const card = document.querySelector('.login-card');
+
+      err.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Authenticating...';
+
+      try {
+        const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
+        if (!cred.user || (cred.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+          await firebase.auth().signOut();
+          throw new Error('Unauthorized account.');
+        }
+        sessionStorage.setItem('ree_admin_auth', 'true');
+        btn.textContent = '✓ Access Granted…';
+        btn.style.background = 'linear-gradient(135deg,#25D366,#128C7E)';
+        setTimeout(() => { window.location.href = 'index.html'; }, 500);
+      } catch (error) {
+        btn.disabled = false;
+        btn.textContent = 'Authenticate & Enter';
+        errText.textContent = error.code === 'auth/too-many-requests'
+          ? 'Too many attempts. Please wait a few minutes and try again.'
+          : 'Incorrect email or password. Access denied.';
         err.style.display = 'flex';
         card.style.animation = 'none';
         card.style.transition = 'transform 0.1s';
         const shakes = ['-8px','8px','-6px','6px','-3px','3px','0'];
-        shakes.forEach((v,i) => setTimeout(() => card.style.transform = `translateX(${v})`, i * 70));
+        shakes.forEach((v, i) => setTimeout(() => { card.style.transform = `translateX(${v})`; }, i * 70));
       }
     });
   </script>

@@ -534,7 +534,8 @@ table {
       border: none !important;
       background: transparent !important;
       box-shadow: none !important;
-      padding: 6px clamp(4px, 1.2vw, 10px) !important;
+      padding: 8px clamp(6px, 1.5vw, 12px) !important;
+      min-height: 36px !important;
       color: rgba(255, 255, 255, 0.9) !important;
       font-size: clamp(0.72rem, 2.5vw, 0.88rem) !important;
       font-weight: 600 !important;
@@ -827,12 +828,12 @@ table {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: clamp(28px, 7.8vw, 36px) !important;
-    height: clamp(28px, 7.8vw, 36px) !important;
-    min-width: clamp(28px, 7.8vw, 36px) !important;
-    min-height: clamp(28px, 7.8vw, 36px) !important;
-    max-width: 36px !important;
-    max-height: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
     border-radius: 50% !important;
     background: rgba(255, 255, 255, 0.04) !important;
     border: 1px solid rgba(212, 175, 55, 0.25) !important;
@@ -1128,15 +1129,27 @@ h1, h2, h3, h4, h5, h6, p, span, li, a {
 
 
 /* ============================================================
-   KILL: Mobile nav call/contact icon � removed by client request
+   MOBILE TAP TARGETS (>= 36px) & CONTACT REACHABILITY
    ============================================================ */
-#mobile-nav-contact-btn,
-.nav-contact-icon-btn {
-  display: none !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  overflow: hidden !important;
+@media (max-width: 768px) {
+  .fsoc,
+  .footer-links-list a,
+  .footer-legal a,
+  .div-chip,
+  .review-filter-btn,
+  .scroll-top-btn {
+    min-width: 36px !important;
+    min-height: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  .fsoc,
+  .scroll-top-btn {
+    justify-content: center !important;
+  }
+  .footer-links-list a,
+  .footer-legal a {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
 }
-

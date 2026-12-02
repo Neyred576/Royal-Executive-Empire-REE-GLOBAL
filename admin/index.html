@@ -2300,12 +2300,12 @@
             <div class="form-group">
               <label>Category</label>
               <select id="blog-cat" required>
-                <option value="REEL Properties">REEL Properties (Real Estate &amp; Architecture)</option>
-                <option value="Technology">Technology &amp; Hardware (REEL Tech Hub)</option>
-                <option value="REEL Power">REEL Power (Energy &amp; Infrastructure)</option>
-                <option value="REEL Branding">REEL Branding (Marketing &amp; Corporate Identity)</option>
-                <option value="REEL Business">REEL Business (Corporate Strategy &amp; Leadership)</option>
-                <option value="Executive Lifestyle">Executive Lifestyle &amp; Hospitality</option>
+                <option value="REEL Tech Hub">REEL Tech Hub</option>
+                <option value="REEL Auto">REEL Auto</option>
+                <option value="REEL Properties">REEL Properties</option>
+                <option value="REEL Global Palace">REEL Global Palace</option>
+                <option value="Partners">Partners</option>
+                <option value="Company News">Company News</option>
               </select>
             </div>
             <div class="form-group">
@@ -3832,6 +3832,7 @@
 
   <!-- Firebase Integration -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
@@ -3840,10 +3841,21 @@
   <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
 
   <script>
-    // ── Security check ──
-    if (sessionStorage.getItem('ree_admin_auth') !== 'true') {
-      window.location.href = 'login.html';
-    }
+    // ── Firebase Auth Security check ──
+    const ADMIN_EMAIL = 'royaltyexecutiveempire@gmail.com';
+    let adminDataStarted = false;
+    firebase.auth().onAuthStateChanged(user => {
+      if (!user || (user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+        sessionStorage.removeItem('ree_admin_auth');
+        window.location.href = 'login.html';
+        return;
+      }
+      sessionStorage.setItem('ree_admin_auth', 'true');
+      if (!adminDataStarted && typeof waitForDbThenLoad === 'function') {
+        adminDataStarted = true;
+        waitForDbThenLoad(15);
+      }
+    });
 
     // ── Toast ──
     function showToast(title, msg, icon = 'check') {
@@ -6523,14 +6535,18 @@
       };
     }
 
-    waitForDbThenLoad(15);
+    if (firebase.auth().currentUser && (firebase.auth().currentUser.email || '').toLowerCase() === ADMIN_EMAIL && !adminDataStarted) {
+      adminDataStarted = true;
+      waitForDbThenLoad(15);
+    }
 
 
 
     // ── Logout ──
-    document.getElementById('logout-btn').addEventListener('click', e => {
+    document.getElementById('logout-btn').addEventListener('click', async e => {
       e.preventDefault();
       sessionStorage.removeItem('ree_admin_auth');
+      try { await firebase.auth().signOut(); } catch (_) {}
       window.location.href = 'login.html';
     });
 

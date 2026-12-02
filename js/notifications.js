@@ -17,7 +17,20 @@ document.addEventListener('DOMContentLoaded', () => {
     navActions.insertAdjacentHTML('beforeend', newsBtnHtml);
   }
 
-  // 2. Inject Notification Bell into Header
+  // 2. Inject Mobile Contact Button if not already present
+  if (navActions && !document.getElementById('mobile-nav-contact-btn')) {
+    const isContact = window.location.pathname.includes('contact.html');
+    const contactBtnHtml = `
+      <a href="contact.html" class="nav-icon nav-contact-icon-btn ${isContact ? 'active' : ''}" id="mobile-nav-contact-btn" aria-label="Contact Us" title="Contact Us">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+      </a>
+    `;
+    navActions.insertAdjacentHTML('beforeend', contactBtnHtml);
+  }
+
+  // 3. Inject Notification Bell into Header
   if (navActions && !document.getElementById('notif-btn')) {
     const bellHtml = `
       <div class="nav-icon" id="notif-btn" style="cursor:pointer;" aria-label="Notifications" title="Notifications">
@@ -411,3 +424,64 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 }());
+
+// Shared Newsletter Subscription Handler (saves to Firestore subscribers collection)
+window.handleNewsletterSubmit = async function (e) {
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  var form = (e && e.target) || document.getElementById('footer-newsletter-form');
+  var input = (form && form.querySelector('input[type="email"]')) || document.getElementById('footer-email');
+  if (!input) return;
+  var email = (input.value || '').trim();
+  if (!email || email.indexOf('@') === -1) return;
+
+  var feedback = form ? form.nextElementSibling : null;
+  if (!feedback || !feedback.classList || !feedback.classList.contains('newsletter-feedback')) {
+    feedback = document.createElement('p');
+    feedback.className = 'newsletter-feedback';
+    feedback.style.cssText = 'font-size:0.78rem;margin:6px 0 10px;color:#D4AF37;';
+    if (form && form.parentNode) form.parentNode.insertBefore(feedback, form.nextSibling);
+  }
+  feedback.style.color = '#D4AF37';
+  feedback.textContent = 'Subscribing...';
+
+  try {
+    var saved = false;
+    if (window.db) {
+      await window.db.collection('subscribers').add({
+        email: email,
+        source: window.location.pathname || '/',
+        createdAt: new Date().toISOString()
+      });
+      saved = true;
+    } else {
+      var res = await fetch(
+        'https://firestore.googleapis.com/v1/projects/royal-executive-empire-ree/databases/(default)/documents/subscribers',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              email: { stringValue: email },
+              source: { stringValue: window.location.pathname || '/' },
+              createdAt: { stringValue: new Date().toISOString() }
+            }
+          })
+        }
+      );
+      saved = res.ok;
+    }
+
+    if (saved) {
+      input.value = '';
+      feedback.style.color = '#4ade80';
+      feedback.textContent = 'Subscribed. Thank you for joining REEL updates.';
+    } else {
+      feedback.style.color = '#f87171';
+      feedback.textContent = 'Could not subscribe right now. Please try again.';
+    }
+  } catch (err) {
+    console.warn('Newsletter subscribe error:', err);
+    feedback.style.color = '#f87171';
+    feedback.textContent = 'Could not subscribe right now. Please try again.';
+  }
+};

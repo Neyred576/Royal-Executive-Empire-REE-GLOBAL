@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Article | REEL &mdash; Royalty Executive Empire Limited</title>
   <link rel="icon" type="image/png" href="Images/BG/reel_logo.png" />
-  <meta name="description" content="Read insightful executive dispatches from Royalty Executive Empire Limited (REEL) on business, luxury mobility, clean power, and commercial real estate." />
+  <meta name="description" content="Read insights, company news, and partner spotlights from Royalty Executive Empire Limited (REEL)." />
   <meta name="author" content="Onosedeba Israel Ose" />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" id="canonical-link" href="https://reelholding.com.ng/blog.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:image" content="Images/BG/reel_logo.png" />
+  <meta property="og:title" content="Article | REEL" />
+  <meta property="og:description" content="Insights, company news, and partner spotlights from Royalty Executive Empire Limited (REEL)." />
+  <meta property="og:image" content="https://reelholding.com.ng/Images/BG/reel_logo.png" />
   <meta name="theme-color" content="#D4AF37" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -941,72 +944,29 @@
     return temp.innerHTML + tagsHtml;
   }
 
-  // Executive Takeaways Box
-  function renderTakeawaysBox(b) {
-    const cat = (b.category || '').toLowerCase();
-    let points = [
-      "Engineered for sovereign business excellence, high-level compliance, and verified institutional standards.",
-      "Turnkey operational execution with dedicated executive oversight from the REEL leadership team.",
-      "Delivering tangible ROI, premium client loyalty, and sustained competitive advantage across African markets."
-    ];
-
-    if (cat.includes('power') || cat.includes('energy')) {
-      points = [
-        "Extended Dwell Time: Patrons with charged mobile devices stay an average of 42% longer in commercial hubs.",
-        "Zero Friction Deployment: REEL Power provides turnkey hardware installation, live telemetry, and 24/7 maintenance.",
-        "Flexible Commercial Models: Choose between direct purchase, zero-capex revenue-share, or branded venue sponsorship."
-      ];
-    } else if (cat.includes('auto') || cat.includes('lifestyle')) {
-      points = [
-        "Certified Ballistic Protection: European B6 and B7 armoring standards with certified ballistics glass and run-flat mobility.",
-        "100% Customs Transparency: Genuine import duties, original VIN documentation, and cleared port logistics.",
-        "Discreet Sovereign Consignment: Private executive walkthroughs and secure doorstep delivery."
-      ];
-    } else if (cat.includes('propert') || cat.includes('real estate')) {
-      points = [
-        "Prime Urban Corridors: Strategic positioning in high-appreciation commercial and residential enclaves across Lagos.",
-        "Architectural Mastery: Contemporary luxury finishes, smart energy efficiency, and private security systems.",
-        "Institutional Investment Security: Government-approved titles, verified documentation, and robust rental yields."
-      ];
-    }
-
-    return `
-      <div class="executive-takeaways-card">
-        <div class="takeaways-header">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span>Strategic Executive Takeaways</span>
-        </div>
-        <ul class="takeaways-list">
-          ${points.map(pt => `
-            <li class="takeaways-item">
-              <span class="takeaway-bullet"></span>
-              <span>${pt}</span>
-            </li>
-          `).join('')}
-        </ul>
-      </div>
-    `;
-  }
-
   // Division CTA Box
   function renderDivisionCTA(category) {
     const cat = (category || '').toLowerCase();
-    let title = "Deploy REEL Infrastructure in Your Venue";
-    let desc = "Request a bespoke consultation with the Royalty Executive Empire leadership team.";
-    let waText = "Hello REEL, I would like to inquire about strategic partnership opportunities.";
+    let title = "Connect With Royalty Executive Empire Limited";
+    let desc = "Explore our four divisions or reach our executive desk for tailored inquiries.";
+    let waText = "Hello REEL, I would like to inquire about your services.";
 
-    if (cat.includes('power') || cat.includes('energy')) {
-      title = "Deploy REEL Power Charging Stations";
-      desc = "Request a venue audit and discuss turnkey deployment models for your shopping mall, luxury hotel, or corporate tower.";
-      waText = "Hello REEL Power, I am interested in deploying Smart Charging Stations in our commercial venue.";
-    } else if (cat.includes('auto') || cat.includes('lifestyle')) {
-      title = "Consult REEL Auto Luxury & Armored Mobility";
-      desc = "Connect with our executive fleet specialists for certified B6/B7 armored imports, customs verification, and private delivery.";
-      waText = "Hello REEL Auto, I would like to inquire about your luxury/armored vehicle consignments.";
+    if (cat.includes('tech') || cat.includes('power') || cat.includes('energy')) {
+      title = "Explore REEL Tech Hub";
+      desc = "Discover enterprise hardware, smart office systems, technical training, and portable power solutions.";
+      waText = "Hello REEL Tech Hub, I would like to inquire about your technology solutions and products.";
+    } else if (cat.includes('auto') || cat.includes('mobility')) {
+      title = "Explore REEL Auto Centre";
+      desc = "Schedule an inspection at our Lagos showroom or inquire about custom vehicle sourcing and financing.";
+      waText = "Hello REEL Auto, I would like to inquire about vehicles in your showroom.";
     } else if (cat.includes('propert') || cat.includes('real estate')) {
-      title = "Acquire Prime Real Estate with REEL Properties";
-      desc = "Explore off-plan architectural masterworks, commercial towers, and prime luxury residential estates across Lagos.";
-      waText = "Hello REEL Properties, I am interested in private property acquisitions.";
+      title = "Explore REEL Properties";
+      desc = "Discover residential estates, commercial developments, and diaspora acquisition advisory across Lagos and Abuja.";
+      waText = "Hello REEL Properties, I would like to inquire about available listings.";
+    } else if (cat.includes('palace') || cat.includes('lifestyle') || cat.includes('salon') || cat.includes('spa')) {
+      title = "Visit REEL Global Palace";
+      desc = "Book gents grooming, ladies salon styling, or spa and gaming sessions at our Ibeju-Lekki hub.";
+      waText = "Hello REEL Global Palace, I would like to book an appointment.";
     }
 
     return `
@@ -1034,11 +994,11 @@
 
     return `
       <div class="article-prev-next-nav">
-        <a href="article.html?slug=${slugify(prevBlog.title)}" class="nav-dispatch-card">
+        <a href="/article/${slugify(prevBlog.title)}/" class="nav-dispatch-card">
           <span class="nav-dispatch-label">&larr; Previous Dispatch</span>
           <span class="nav-dispatch-title">${prevBlog.title}</span>
         </a>
-        <a href="article.html?slug=${slugify(nextBlog.title)}" class="nav-dispatch-card" style="text-align:right;">
+        <a href="/article/${slugify(nextBlog.title)}/" class="nav-dispatch-card" style="text-align:right;">
           <span class="nav-dispatch-label">Next Dispatch &rarr;</span>
           <span class="nav-dispatch-title">${nextBlog.title}</span>
         </a>
@@ -1064,7 +1024,7 @@
               const cleanSlug = slugify(b.title);
               const readTime = calcReadTime(b.content);
               return `
-                <a href="article.html?slug=${cleanSlug}" class="gallery-card">
+                <a href="/article/${cleanSlug}/" class="gallery-card">
                   <div class="gallery-card-thumb-wrap">
                     <div class="gallery-card-thumb-blur" style="background-image:url('${imgUrl}');"></div>
                     <img src="${imgUrl}" alt="${b.title}" class="gallery-card-thumb" onerror="this.onerror=null; this.src='Images/BG/reel_logo.png';">
@@ -1149,12 +1109,14 @@
 
       document.title = (b.seoTitle && b.seoTitle.trim()) ? b.seoTitle : `${b.title} | REEL`;
 
+      const canonicalEl = document.getElementById('canonical-link');
+      if (canonicalEl) canonicalEl.href = canonicalUrl;
+
       let metaDesc = document.querySelector('meta[name="description"]');
       if (!metaDesc) { metaDesc = document.createElement('meta'); metaDesc.name = 'description'; document.head.appendChild(metaDesc); }
-      metaDesc.content = (b.seoDesc && b.seoDesc.trim()) ? b.seoDesc : `Read "${b.title}" — an exclusive insight from Royalty Executive Empire Limited.`;
+      metaDesc.content = (b.seoDesc && b.seoDesc.trim()) ? b.seoDesc : `Read "${b.title}" — an insight from Royalty Executive Empire Limited.`;
 
       const readTime = calcReadTime(b.content);
-      const stats = getDivisionStats(b.category);
       const imgUrl = b.image || 'Images/BG/reel_logo.png';
 
       // RENDER CONCEPT B (THE SOVEREIGN MAGAZINE)
@@ -1179,20 +1141,6 @@
 
                 <h1 class="sovereign-title">${b.title}</h1>
 
-                <p class="sovereign-lead">
-                  Delivering sovereign business intelligence, luxury standards, and verified strategic infrastructure across Africa's high-growth enterprise hubs.
-                </p>
-
-                <!-- Dynamic Stat Counter Pills -->
-                <div class="sovereign-stat-pills">
-                  ${stats.map(s => `
-                    <div class="stat-pill">
-                      <span class="stat-pill-num">${s.num}</span>
-                      <span class="stat-pill-label">${s.label}</span>
-                    </div>
-                  `).join('')}
-                </div>
-
                 <!-- Byline -->
                 <div class="sovereign-byline-row">
                   <img src="Images/Prince Ose/About/DSC_4985 copy.webp" alt="Israel Ose" class="author-avatar" onerror="this.src='Images/BG/reel_logo.png'" />
@@ -1201,7 +1149,7 @@
                       Israel Ose
                       <svg viewBox="0 0 24 24" fill="currentColor" class="verified-seal"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                     </span>
-                    <span class="author-role">Founder &amp; Executive Chairman &bull; Royalty Executive Empire</span>
+                    <span class="author-role">Founder &amp; CEO &bull; Royalty Executive Empire Limited</span>
                   </div>
                 </div>
               </div>
@@ -1233,23 +1181,10 @@
             </button>
           </div>
 
-          <!-- Executive Takeaways Box -->
-          ${renderTakeawaysBox(b)}
-
           <!-- Formatted Prose -->
           <article class="journal-prose">
             ${formatContent(b.content, b.category)}
           </article>
-
-          <!-- Pull Quote -->
-          <div class="journal-pullquote">
-            <div class="pullquote-text">
-              “True executive leadership is the relentless elevation of standards — removing friction, delivering certainty, and pioneering enduring infrastructure across Africa.”
-            </div>
-            <div class="pullquote-attribution">
-              — Official REEL Sovereign Protocol
-            </div>
-          </div>
 
           <!-- Division CTA Box -->
           ${renderDivisionCTA(b.category)}
@@ -1259,9 +1194,9 @@
             <img src="Images/Prince Ose/About/DSC_4985 copy.webp" alt="Israel Ose" class="signature-avatar" onerror="this.src='Images/BG/reel_logo.png'" />
             <div class="signature-info">
               <h4>Israel Ose</h4>
-              <div class="signature-role">Founder &amp; Executive Chairman &bull; Royalty Executive Empire Limited</div>
+              <div class="signature-role">Founder &amp; CEO &bull; Royalty Executive Empire Limited</div>
               <div class="signature-bio">
-                Leading strategic enterprise, luxury mobility, real estate development, and clean infrastructure across Africa and international capital hubs.
+                Founder &amp; CEO of Royalty Executive Empire Limited (REEL), leading operations across REEL Tech Hub, REEL Auto Centre, REEL Properties, and REEL Global Palace.
               </div>
             </div>
           </div>
@@ -1348,5 +1283,7 @@
   loadArticle();
 </script>
 
+<script src="/js/notifications.js"></script>
+<script src="/js/ai-chat.js?v=4"></script>
 </body>
 </html>

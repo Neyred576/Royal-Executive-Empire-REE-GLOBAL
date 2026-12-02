@@ -1,16 +1,17 @@
 """
 Local dev server that handles Netlify-style _redirects for the REEL website.
 Rewrites /article/* -> /article.html so blog slugs work locally.
-Run with: python serve.py
-Then open: http://localhost:3000
+Run with: python serve.py [port] (default: 3010)
+Then open: http://localhost:3010
 """
 import http.server
 import socketserver
 import os
 import re
+import sys
 from urllib.parse import urlparse
 
-PORT = 3000
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 3010
 WEBROOT = r'c:\Users\prosp\Desktop\WEBSITES\Royal Exercutive Empire\MAIN WEBSITE\Test\Web'
 
 class REELHandler(http.server.SimpleHTTPRequestHandler):
