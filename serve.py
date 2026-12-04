@@ -22,9 +22,15 @@ class REELHandler(http.server.SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
-        # Rewrite /article/* and /article to /article.html
-        if re.match(r'^/article(/.*)?$', path):
+        # Rewrite /article and extensionless /article/<slug>/ to /article.html
+        if re.match(r'^/article(?:/[^/.]+/?)?$', path):
             self.path = '/article.html'
+            return http.server.SimpleHTTPRequestHandler.do_GET(self)
+
+        # Fallback: if a relative asset request ever arrives under /article/<slug>/<asset>, strip the slug prefix
+        m_asset = re.match(r'^/article/[^/]+/(.+\.[a-zA-Z0-9]+)$', path)
+        if m_asset:
+            self.path = '/' + m_asset.group(1)
             return http.server.SimpleHTTPRequestHandler.do_GET(self)
 
         # Try to serve as-is

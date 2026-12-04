@@ -48,8 +48,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=39" />
-  <link rel="stylesheet" href="css/responsive.css?v=39" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/responsive.css?v=40" />
 
   <style>
     /* ══════════════════════════════════════════════════════════════
@@ -623,6 +623,46 @@
       gap: 4px;
     }
 
+    /* ── Blog Pagination ("Show More" Button) ── */
+    .blog-show-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 64px;
+    }
+    .blog-show-more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 30px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold-primary);
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--gold-light);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+    .blog-show-more-btn:hover {
+      background: var(--gold-gradient);
+      color: #0b0b0b;
+      border-color: transparent;
+      transform: translateY(-2px);
+      box-shadow: var(--gold-glow);
+    }
+    .blog-show-more-count {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
     /* ── Official Press Releases Table ── */
     .press-releases-section {
       margin-bottom: 60px;
@@ -862,10 +902,10 @@
     <!-- Left 60%: Dynamic Cover Story with Ambient Blur Backdrop -->
     <div id="featured-article-wrap">
       <!-- Fallback / Initial Static Luxury Cover Story -->
-      <a href="article.html" class="hero-cover-story">
+      <a href="/article.html" class="hero-cover-story">
         <div class="cover-media-box">
-          <div class="cover-media-blur" style="background-image: url('Images/real_estate_hero.webp');"></div>
-          <img src="Images/real_estate_hero.webp" alt="REEL Architecture &amp; Properties" class="cover-media-img" onerror="this.src='Images/BG/reel_logo.png'" />
+          <div class="cover-media-blur" style="background-image: url('/Images/real_estate_hero.webp');"></div>
+          <img src="/Images/real_estate_hero.webp" alt="REEL Architecture &amp; Properties" class="cover-media-img" onerror="this.src='/Images/BG/reel_logo.png'" />
           <div class="cover-overlay-gradient"></div>
           <span class="cover-badge">Lead Cover Story &bull; 6 Min Read</span>
         </div>
@@ -877,7 +917,7 @@
           </p>
           <div class="cover-meta-row">
             <div class="cover-author">
-              <img src="Images/Prince Ose/About/DSC_4985 copy.webp" alt="Israel Ose" class="cover-author-avatar" onerror="this.src='Images/BG/reel_logo.png'" />
+              <img src="/Images/Prince%20Ose/About/DSC_4985%20copy.webp" alt="Israel Ose" class="cover-author-avatar" onerror="this.src='/Images/BG/reel_logo.png'" />
               <span>Israel Ose &bull; Founder &amp; CEO</span>
             </div>
             <span class="cover-read-cta">Read Cover Story &rarr;</span>
@@ -938,10 +978,10 @@
   <main>
     <div class="articles-grid" id="blog-list">
       <!-- Initial Cards -->
-      <a href="article.html" class="article-magazine-card">
+      <a href="/article.html" class="article-magazine-card">
         <div class="card-thumb-wrap">
-          <div class="card-thumb-blur" style="background-image:url('Images/efuas_auto_center_hero.webp');"></div>
-          <img src="Images/efuas_auto_center_hero.webp" alt="REEL Auto Center" class="card-thumb-img" />
+          <div class="card-thumb-blur" style="background-image:url('/Images/efuas_auto_center_hero.webp');"></div>
+          <img src="/Images/efuas_auto_center_hero.webp" alt="REEL Auto Center" class="card-thumb-img" />
         </div>
         <div class="card-body-wrap">
           <div class="card-tag">Sovereign Mobility &bull; REEL Auto</div>
@@ -954,10 +994,10 @@
         </div>
       </a>
 
-      <a href="article.html" class="article-magazine-card">
+      <a href="/article.html" class="article-magazine-card">
         <div class="card-thumb-wrap">
-          <div class="card-thumb-blur" style="background-image:url('Images/reel_power_hero.webp');"></div>
-          <img src="Images/reel_power_hero.webp" alt="REEL Tech Hub" class="card-thumb-img" />
+          <div class="card-thumb-blur" style="background-image:url('/Images/reel_power_hero.webp');"></div>
+          <img src="/Images/reel_power_hero.webp" alt="REEL Tech Hub" class="card-thumb-img" />
         </div>
         <div class="card-body-wrap">
           <div class="card-tag">REEL Tech Hub</div>
@@ -970,10 +1010,10 @@
         </div>
       </a>
 
-      <a href="article.html" class="article-magazine-card">
+      <a href="/article.html" class="article-magazine-card">
         <div class="card-thumb-wrap">
-          <div class="card-thumb-blur" style="background-image:url('Images/glorious_global_palace_hero.webp');"></div>
-          <img src="Images/glorious_global_palace_hero.webp" alt="Global Palace" class="card-thumb-img" />
+          <div class="card-thumb-blur" style="background-image:url('/Images/glorious_global_palace_hero.webp');"></div>
+          <img src="/Images/glorious_global_palace_hero.webp" alt="Global Palace" class="card-thumb-img" />
         </div>
         <div class="card-body-wrap">
           <div class="card-tag">Executive Lifestyle &bull; Global Palace</div>
@@ -985,6 +1025,12 @@
           </div>
         </div>
       </a>
+    </div>
+    <div class="blog-show-more-wrap" id="blog-show-more-wrap" style="display:none;">
+      <button type="button" class="blog-show-more-btn" id="blog-show-more-btn" onclick="toggleShowMoreBlogs()">
+        <span id="blog-show-more-label">Show More</span>
+        <span class="blog-show-more-count" id="blog-show-more-count"></span>
+      </button>
     </div>
   </main>
 
@@ -1204,7 +1250,7 @@
 
                 <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Properties post on Instagram">
 
-                  <img src="Images/real_estate_hero.webp" alt="REEL Luxury Properties" loading="lazy" />
+                  <img src="/Images/real_estate_hero.webp" alt="REEL Luxury Properties" loading="lazy" />
 
                   <span class="insta-type-icon">
 
@@ -1228,7 +1274,7 @@
 
                 <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Auto post on Instagram">
 
-                  <img src="Images/efuas_auto_center_hero.webp" alt="REEL Auto Centre" loading="lazy" />
+                  <img src="/Images/efuas_auto_center_hero.webp" alt="REEL Auto Centre" loading="lazy" />
 
                   <span class="insta-type-icon">
 
@@ -1300,7 +1346,7 @@
 
                 <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Leadership post on Instagram">
 
-                  <img src="Images/Prince Ose/About/DSC_4985 copy.webp" alt="REEL Executive Leadership" loading="lazy" />
+                  <img src="/Images/Prince%20Ose/About/DSC_4985%20copy.webp" alt="REEL Executive Leadership" loading="lazy" />
 
                   <span class="insta-type-icon">
 
@@ -1324,7 +1370,7 @@
 
                 <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Tech & Energy post on Instagram">
 
-                  <img src="Images/reel_power_hero.webp" alt="REEL Tech & Energy Solutions" loading="lazy" />
+                  <img src="/Images/reel_power_hero.webp" alt="REEL Tech & Energy Solutions" loading="lazy" />
 
                   <span class="insta-type-icon">
 
@@ -1512,8 +1558,11 @@
 <script src="js/main.js?v=39"></script>
 
 <script>
+  const INITIAL_BLOG_LIMIT = 3;
   let allBlogs = [];
   let currentFilter = 'all';
+  let currentFilteredCards = [];
+  let isBlogsExpanded = false;
 
   // REEL Spotlight State (Default: No video posted -> logo only, no play button)
   let activeVideo = {
@@ -1526,6 +1575,17 @@
   };
 
   document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+  function normalizeMediaUrl(url, fallback = '/Images/BG/reel_logo.png') {
+    const raw = (url || '').trim();
+    if (!raw) return fallback;
+    if (/^(https?:)?\/\//i.test(raw) || raw.startsWith('data:') || raw.startsWith('blob:')) return raw;
+    return raw.startsWith('/') ? raw : '/' + raw.replace(/^\.?\//, '');
+  }
+
+  function escapeHtmlAttr(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
 
   function getExcerpt(text, len = 130) {
     if (!text) return '';
@@ -1544,12 +1604,12 @@
       .replace(/^-+|-+$/, '');
   }
 
-  // Parse YouTube URL to extract 11-character video ID
+  // Parse YouTube URL to extract 11-character video ID (supports watch, shorts, live, embed, youtu.be)
   function extractYouTubeId(url) {
     if (!url) return null;
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
-    const match = url.match(regExp);
-    return (match && match[2].length === 11) ? match[2] : null;
+    const regExp = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?(?:.*&)?v=))([a-zA-Z0-9_-]{11})/;
+    const match = url.trim().match(regExp);
+    return match ? match[1] : null;
   }
 
   // Render REEL Spotlight Card in Hero
@@ -1628,22 +1688,23 @@
   function renderFeatured(blog) {
     const wrap = document.getElementById('featured-article-wrap');
     if (!blog) return; // Keep initial fallback if empty
-    const imgUrl = blog.image || 'Images/real_estate_hero.webp';
+    const imgUrl = normalizeMediaUrl(blog.image, '//Images/real_estate_hero.webp');
+    const safeTitle = escapeHtmlAttr(blog.title);
     wrap.innerHTML = `
       <a href="/article/${slugify(blog.title)}/" class="hero-cover-story">
         <div class="cover-media-box">
-          <div class="cover-media-blur" style="background-image: url('${imgUrl}');"></div>
-          <img src="${imgUrl}" alt="${blog.title}" class="cover-media-img" decoding="async" loading="eager" onerror="this.onerror=null; this.src='Images/real_estate_hero.webp';">
+          <div class="cover-media-blur" style="background-image: url('${escapeHtmlAttr(imgUrl)}');"></div>
+          <img src="${escapeHtmlAttr(imgUrl)}" alt="${safeTitle}" class="cover-media-img" decoding="async" loading="eager" onerror="this.onerror=null; this.src='//Images/real_estate_hero.webp';">
           <div class="cover-overlay-gradient"></div>
           <span class="cover-badge">Lead Cover Story &bull; 5 Min Read</span>
         </div>
         <div class="cover-body">
-          <div class="cover-category">${blog.category || 'Executive Dispatch'}</div>
+          <div class="cover-category">${escapeHtmlAttr(blog.category || 'Executive Dispatch')}</div>
           <h2 class="cover-headline">${blog.title}</h2>
           <p class="cover-excerpt">${getExcerpt(blog.content, 160)}</p>
           <div class="cover-meta-row">
             <div class="cover-author">
-              <img src="Images/Prince Ose/About/DSC_4985 copy.webp" alt="Israel Ose" class="cover-author-avatar" onerror="this.src='Images/BG/reel_logo.png'" />
+              <img src="/Images/Prince%20Ose/About/DSC_4985%20copy.webp" alt="Israel Ose" class="cover-author-avatar" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
               <span>Israel Ose &bull; Founder &amp; CEO</span>
             </div>
             <span class="cover-read-cta">Read Cover Story &rarr;</span>
@@ -1653,26 +1714,65 @@
     `;
   }
 
-  // Render Grid Cards with Ambient Blur Backdrop (NO BLACK CORNERS)
-  function renderCards(blogs) {
+  function updateShowMoreUI(totalCount, shownCount) {
+    const wrap = document.getElementById('blog-show-more-wrap');
+    const label = document.getElementById('blog-show-more-label');
+    const countBadge = document.getElementById('blog-show-more-count');
+    if (!wrap || !label || !countBadge) return;
+
+    if (totalCount <= INITIAL_BLOG_LIMIT) {
+      wrap.style.display = 'none';
+      return;
+    }
+
+    wrap.style.display = 'flex';
+    const remaining = Math.max(0, totalCount - shownCount);
+    if (isBlogsExpanded || remaining === 0) {
+      label.textContent = 'Show Less';
+      countBadge.textContent = `Showing all ${totalCount}`;
+    } else {
+      label.textContent = 'Show More';
+      countBadge.textContent = `+${remaining} more`;
+    }
+  }
+
+  function toggleShowMoreBlogs() {
+    isBlogsExpanded = !isBlogsExpanded;
+    renderCards(currentFilteredCards, true);
+    if (!isBlogsExpanded) {
+      const headline = document.getElementById('filter-bar');
+      if (headline) headline.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // Render Grid Cards with Ambient Blur Backdrop (3 initially + Show More button)
+  function renderCards(blogs, keepExpanded = false) {
     const list = document.getElementById('blog-list');
-    if (!blogs.length) {
+    currentFilteredCards = Array.isArray(blogs) ? blogs : [];
+    if (!keepExpanded) isBlogsExpanded = false;
+
+    if (!currentFilteredCards.length) {
+      updateShowMoreUI(0, 0);
       if (allBlogs.length > 0) {
         list.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; border: 1px dashed var(--gold-border); border-radius: var(--radius-lg);"><h4 style="font-family:var(--font-serif); font-size:1.4rem; color:#fff; margin-bottom:8px;">No Dispatches Found in this Category</h4><p style="color:rgba(255,255,255,0.5); font-size:0.85rem;">Select another category above or view all dispatches.</p></div>`;
       }
       return;
     }
 
-    list.innerHTML = blogs.map(b => {
-      const imgUrl = b.image || 'Images/BG/reel_logo.png';
+    const visibleBlogs = isBlogsExpanded ? currentFilteredCards : currentFilteredCards.slice(0, INITIAL_BLOG_LIMIT);
+
+    list.innerHTML = visibleBlogs.map(b => {
+      const imgUrl = normalizeMediaUrl(b.image, '/Images/BG/reel_logo.png');
+      const safeImg = escapeHtmlAttr(imgUrl);
+      const safeTitle = escapeHtmlAttr(b.title);
       return `
         <a href="/article/${slugify(b.title)}/" class="article-magazine-card">
           <div class="card-thumb-wrap">
-            <div class="card-thumb-blur" style="background-image: url('${imgUrl}');"></div>
-            <img src="${imgUrl}" alt="${b.title}" class="card-thumb-img" decoding="async" loading="lazy" onerror="this.onerror=null; this.src='Images/BG/reel_logo.png';">
+            <div class="card-thumb-blur" style="background-image: url('${safeImg}');"></div>
+            <img src="${safeImg}" alt="${safeTitle}" class="card-thumb-img" decoding="async" loading="lazy" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';">
           </div>
           <div class="card-body-wrap">
-            <div class="card-tag">${b.category || 'Executive Insight'}</div>
+            <div class="card-tag">${escapeHtmlAttr(b.category || 'Executive Insight')}</div>
             <h4 class="card-title">${b.title}</h4>
             <p class="card-excerpt">${getExcerpt(b.content, 110)}</p>
             <div class="card-footer">
@@ -1683,6 +1783,8 @@
         </a>
       `;
     }).join('');
+
+    updateShowMoreUI(currentFilteredCards.length, visibleBlogs.length);
   }
 
   const categoryAliases = {
@@ -1817,10 +1919,12 @@
           if (doc && doc.fields) {
             spotlightData = {
               videoUrl: doc.fields.videoUrl ? doc.fields.videoUrl.stringValue : null,
-              videoOrientation: 'portrait',
+              videoOrientation: (doc.fields.videoOrientation && doc.fields.videoOrientation.stringValue) ? doc.fields.videoOrientation.stringValue : 'portrait',
               videoTitle: doc.fields.videoTitle ? doc.fields.videoTitle.stringValue : ''
             };
           }
+        } else if (res.status === 403) {
+          console.warn('REEL Spotlight blocked by Firestore rules (403). Ensure site_settings has public read permission in Firebase Console.');
         }
       } catch (e) {}
     }

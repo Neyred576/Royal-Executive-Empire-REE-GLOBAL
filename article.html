@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Article | REEL &mdash; Royalty Executive Empire Limited</title>
-  <link rel="icon" type="image/png" href="Images/BG/reel_logo.png" />
+  <link rel="icon" type="image/png" href="/Images/BG/reel_logo.png" />
   <meta name="description" content="Read insights, company news, and partner spotlights from Royalty Executive Empire Limited (REEL)." />
   <meta name="author" content="Onosedeba Israel Ose" />
   <meta name="robots" content="index, follow" />
@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=39" />
-  <link rel="stylesheet" href="css/responsive.css?v=39" />
+  <link rel="stylesheet" href="/css/style.css?v=40" />
+  <link rel="stylesheet" href="/css/responsive.css?v=40" />
 
   <style>
     /* ══════════════════════════════════════════════════════════════
@@ -254,11 +254,11 @@
       position: relative;
     }
 
-    /* Floating Vertical Share Rail (Pinned in Corner) */
+    /* Floating Vertical Share Rail (Pinned in Corner above REEL AI button) */
     .floating-share-rail {
       position: fixed;
       left: 24px;
-      bottom: 28px;
+      bottom: 92px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -733,9 +733,9 @@
 <!-- NAVIGATION -->
 <nav id="main-nav" class="main-nav" role="navigation" aria-label="Main navigation">
   <div class="nav-inner">
-    <a href="index.html" class="nav-logo" aria-label="REEL Home">
+    <a href="/index.html" class="nav-logo" aria-label="REEL Home">
       <div class="nav-logo-img-wrap">
-        <img loading="eager" fetchpriority="high" src="Images/BG/reel_logo.png" alt="REEL Logo" class="nav-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <img loading="eager" fetchpriority="high" src="/Images/BG/reel_logo.png" alt="REEL Logo" class="nav-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="nav-logo-crown" style="display:none">&#9884;</div>
       </div>
       <div class="nav-logo-text">
@@ -744,10 +744,10 @@
       </div>
     </a>
     <ul class="nav-links" id="nav-links" role="list">
-      <li><a href="index.html#divisions" class="nav-link">Our Divisions</a></li>
+      <li><a href="/index.html#divisions" class="nav-link">Our Divisions</a></li>
     </ul>
     <div class="nav-actions">
-      <a href="blog.html" class="nav-icon nav-news-icon-btn" id="mobile-nav-news-btn" aria-label="News &amp; Media" title="News &amp; Media">
+      <a href="/blog.html" class="nav-icon nav-news-icon-btn" id="mobile-nav-news-btn" aria-label="News &amp; Media" title="News &amp; Media">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 4v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7.5L16.5 2H6a2 2 0 0 0-2 2Z"></path>
           <polyline points="16 2 16 8 22 8"></polyline>
@@ -755,8 +755,13 @@
           <line x1="8" y1="18" x2="16" y2="18"></line>
         </svg>
       </a>
-      <a href="blog.html" class="nav-btn-news">News &amp; Media</a>
-      <a href="contact.html" class="nav-btn-contact">Contact Us</a>
+      <a href="/blog.html" class="nav-btn-news">News &amp; Media</a>
+      <a href="/contact.html" class="nav-btn-contact">Contact Us</a>
+      <a href="/contact.html" class="nav-icon nav-contact-icon-btn" id="mobile-nav-contact-btn" aria-label="Contact Us" title="Contact Us">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.23h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6 6l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+      </a>
 
     </div>
     <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
@@ -787,34 +792,36 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col footer-brand-col">
-          <a href="index.html" class="footer-logo-link" aria-label="REEL Home">
-            <img loading="lazy" decoding="async" src="Images/BG/reel_logo.png" alt="REEL" class="footer-logo"
+          <a href="/index.html" class="footer-logo-link" aria-label="REEL Home">
+            <img loading="lazy" decoding="async" src="/Images/BG/reel_logo.png" alt="REEL" class="footer-logo"
               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
             <div class="footer-logo-fallback" style="display:none">&#9884; REEL</div>
           </a>
           <p class="footer-brand-desc">Royalty Executive Empire Limited &mdash; Building Empires, Shaping Futures, Leading Innovation across Africa and beyond.</p>
           <div class="footer-social-row" aria-label="Social media links">
-            <a href="https://web.facebook.com/ReelHolding/" target="_blank" rel="noopener" class="fsoc" id="fsoc-fb" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg></a>
-            <a href="https://x.com/ReelHolding" target="_blank" rel="noopener" class="fsoc" id="fsoc-x" aria-label="X (Twitter)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg></a>
-            <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener" class="fsoc" id="fsoc-ig" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" /></svg></a>
-            <a href="https://www.youtube.com/@ReelHolding" target="_blank" rel="noopener" class="fsoc" id="fsoc-yt" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.41 19.1C5.12 19.56 12 19.56 12 19.56s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.48z" /><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" style="fill:#0B0B0B" /></svg></a>
-            <a href="https://www.tiktok.com/@reelholding" target="_blank" rel="noopener" class="fsoc" id="fsoc-tt" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.28 6.28 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.2 8.2 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z" /></svg></a>
-            <a href="https://linkedin.com/company/reelholding" target="_blank" rel="noopener" class="fsoc" id="fsoc-li" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg></a>
-            <a href="https://whatsapp.com/channel/0029Vb8f98uFsn0ZxQtIix05" id="fsoc-wa" aria-label="WhatsApp Channel"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+            <a href="https://web.facebook.com/ReelHolding/" target="_blank" rel="noopener" class="fsoc" id="fsoc-fb" aria-label="Facebook"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg></a>
+            <a href="https://x.com/ReelHolding" target="_blank" rel="noopener" class="fsoc" id="fsoc-x" aria-label="X (Twitter)"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg></a>
+            <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener" class="fsoc" id="fsoc-ig" aria-label="Instagram"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" /></svg></a>
+            <a href="https://www.youtube.com/@ReelHolding" target="_blank" rel="noopener" class="fsoc" id="fsoc-yt" aria-label="YouTube"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.41 19.1C5.12 19.56 12 19.56 12 19.56s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.48z" /><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" style="fill:#0B0B0B" /></svg></a>
+            <a href="https://www.tiktok.com/@reelholding" target="_blank" rel="noopener" class="fsoc" id="fsoc-tt" aria-label="TikTok"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.28 6.28 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.2 8.2 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z" /></svg></a>
+            <a href="https://linkedin.com/company/reelholding" target="_blank" rel="noopener" class="fsoc" id="fsoc-li" aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg></a>
+            <a href="https://whatsapp.com/channel/0029Vb8f98uFsn0ZxQtIix05" target="_blank" rel="noopener" class="fsoc" id="fsoc-wa" aria-label="WhatsApp Channel"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <div class="footer-bottom">
+  <div class="footer-bar">
     <div class="container">
-      <div class="footer-bottom-inner">
-        <p class="footer-copyright">&copy; <span id="footer-year">2026</span> Royalty Executive Empire Limited. All rights reserved.</p>
-        <div class="footer-legal-links">
-          <a href="privacy.html">Privacy Policy</a>
-          <a href="terms.html">Terms of Service</a>
-          <a href="cookies.html">Cookies</a>
-        </div>
+      <div class="footer-bar-inner">
+        <p class="footer-copy">&copy; <span id="footer-year">2026</span> Royalty Executive Empire Limited. All rights reserved.</p>
+        <nav aria-label="Legal links">
+          <ul class="footer-legal">
+            <li><a href="/privacy.html">Privacy Policy</a></li>
+            <li><a href="/terms.html">Terms of Service</a></li>
+            <li><a href="/cookies.html">Cookies</a></li>
+          </ul>
+        </nav>
       </div>
     </div>
   </div>
@@ -823,15 +830,17 @@
 <!-- FIREBASE SCRIPTS -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-<script src="js/firebase-init.js"></script>
+<script src="/js/firebase-init.js"></script>
 
 <script>
   document.getElementById('footer-year').textContent = new Date().getFullYear();
 
-  // Reading progress tracker
+  // Reading progress tracker & scrolled navbar backdrop
   window.addEventListener('scroll', () => {
     const doc = document.documentElement;
     const scrolled = doc.scrollTop || window.pageYOffset;
+    const nav = document.getElementById('main-nav');
+    if (nav) nav.classList.toggle('scrolled', scrolled > 40);
     const total = doc.scrollHeight - doc.clientHeight;
     const bar = document.getElementById('reading-progress');
     if (bar && total > 0) {
@@ -844,6 +853,18 @@
     if (!text) return 4;
     const words = text.replace(/<[^>]*>/g, '').trim().split(/\s+/).length;
     return Math.max(3, Math.ceil(words / 190));
+  }
+
+  // Normalize asset paths so /article/<slug>/ routes never request relative Images/... or broken spaces
+  function normalizeMediaUrl(url, fallback = '/Images/BG/reel_logo.png') {
+    const raw = (url || '').trim();
+    if (!raw) return fallback;
+    if (/^(https?:)?\/\//i.test(raw) || raw.startsWith('data:') || raw.startsWith('blob:')) return raw;
+    return raw.startsWith('/') ? raw : '/' + raw.replace(/^\.?\//, '');
+  }
+
+  function escapeHtmlAttr(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   // SEO slugify
@@ -935,7 +956,16 @@
       checkPs.forEach(p => p.remove());
     }
 
-    // 3. Mark the first paragraph with lead-dropcap
+    // 3. Ensure any inline images inside article prose resolve root-relative with safe fallback
+    temp.querySelectorAll('img').forEach(img => {
+      const src = img.getAttribute('src');
+      if (src) img.setAttribute('src', normalizeMediaUrl(src));
+      img.setAttribute('onerror', "this.onerror=null; this.src='/Images/BG/reel_logo.png';");
+      img.style.maxWidth = '100%';
+      img.style.height = 'auto';
+    });
+
+    // 4. Mark the first paragraph with lead-dropcap
     const firstP = temp.querySelector('p');
     if (firstP && !firstP.classList.contains('lead-dropcap')) {
       firstP.classList.add('lead-dropcap');
@@ -1020,17 +1050,19 @@
           </div>
           <div class="gallery-grid">
             ${others.map(b => {
-              const imgUrl = b.image || 'Images/BG/reel_logo.png';
+              const imgUrl = normalizeMediaUrl(b.image);
+              const safeImg = escapeHtmlAttr(imgUrl);
+              const safeTitle = escapeHtmlAttr(b.title);
               const cleanSlug = slugify(b.title);
               const readTime = calcReadTime(b.content);
               return `
                 <a href="/article/${cleanSlug}/" class="gallery-card">
                   <div class="gallery-card-thumb-wrap">
-                    <div class="gallery-card-thumb-blur" style="background-image:url('${imgUrl}');"></div>
-                    <img src="${imgUrl}" alt="${b.title}" class="gallery-card-thumb" onerror="this.onerror=null; this.src='Images/BG/reel_logo.png';">
+                    <div class="gallery-card-thumb-blur" style="background-image:url('${safeImg}');"></div>
+                    <img src="${safeImg}" alt="${safeTitle}" class="gallery-card-thumb" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';">
                   </div>
                   <div class="gallery-card-body">
-                    <span class="gold-pill-tag" style="align-self:flex-start;">${b.category || 'Executive Insight'}</span>
+                    <span class="gold-pill-tag" style="align-self:flex-start;">${escapeHtmlAttr(b.category || 'Executive Insight')}</span>
                     <h4 class="gallery-card-title">${b.title}</h4>
                     <span class="gallery-card-meta">${b.date || 'Recent'} &bull; ${readTime} Min Read</span>
                   </div>
@@ -1098,8 +1130,8 @@
 
       if (!isLocal && window.location.pathname !== canonicalPath) {
         history.replaceState(null, '', canonicalPath);
-      } else if (isLocal && !window.location.search.includes('slug=')) {
-        history.replaceState(null, '', `article.html?slug=${cleanSlug}`);
+      } else if (isLocal && window.location.pathname !== canonicalPath && !window.location.search.includes('slug=')) {
+        history.replaceState(null, '', `/article.html?slug=${cleanSlug}`);
       }
 
       // Meta tags & SEO
@@ -1117,7 +1149,9 @@
       metaDesc.content = (b.seoDesc && b.seoDesc.trim()) ? b.seoDesc : `Read "${b.title}" — an insight from Royalty Executive Empire Limited.`;
 
       const readTime = calcReadTime(b.content);
-      const imgUrl = b.image || 'Images/BG/reel_logo.png';
+      const imgUrl = normalizeMediaUrl(b.image);
+      const safeImg = escapeHtmlAttr(imgUrl);
+      const safeTitle = escapeHtmlAttr(b.title);
 
       // RENDER CONCEPT B (THE SOVEREIGN MAGAZINE)
       main.innerHTML = `
@@ -1127,13 +1161,13 @@
             <div class="sovereign-hero-grid">
               <!-- Left: Info -->
               <div class="sovereign-hero-info">
-                <a href="blog.html" class="sovereign-back-link">
+                <a href="/blog.html" class="sovereign-back-link">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
                   <span>Back to News &amp; Media</span>
                 </a>
 
                 <div style="display:flex; gap:12px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
-                  <span class="gold-pill-tag">${b.category || 'Executive Insight'}</span>
+                  <span class="gold-pill-tag">${escapeHtmlAttr(b.category || 'Executive Insight')}</span>
                   <span style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; font-weight:600;">
                     ${b.date || 'Recent'} &bull; ${readTime} Min Read
                   </span>
@@ -1143,11 +1177,11 @@
 
                 <!-- Byline -->
                 <div class="sovereign-byline-row">
-                  <img src="Images/Prince Ose/About/DSC_4985 copy.webp" alt="Israel Ose" class="author-avatar" onerror="this.src='Images/BG/reel_logo.png'" />
+                  <img src="/Images/Prince%20Ose/About/DSC_4985%20copy.webp" alt="Israel Ose" class="author-avatar" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
                   <div class="author-meta">
                     <span class="author-name">
                       Israel Ose
-                      <svg viewBox="0 0 24 24" fill="currentColor" class="verified-seal"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" class="verified-seal"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                     </span>
                     <span class="author-role">Founder &amp; CEO &bull; Royalty Executive Empire Limited</span>
                   </div>
@@ -1156,8 +1190,8 @@
 
               <!-- Right: 3D Showcase Card -->
               <div class="sovereign-hero-card">
-                <div class="sovereign-card-backdrop-blur" style="background-image:url('${imgUrl}');"></div>
-                <img src="${imgUrl}" alt="${b.title}" onerror="this.onerror=null; this.src='Images/BG/reel_logo.png';" />
+                <div class="sovereign-card-backdrop-blur" style="background-image:url('${safeImg}');"></div>
+                <img src="${safeImg}" alt="${safeTitle}" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
               </div>
             </div>
           </div>
@@ -1191,7 +1225,7 @@
 
           <!-- Author Signature Bio -->
           <div class="author-signature-card">
-            <img src="Images/Prince Ose/About/DSC_4985 copy.webp" alt="Israel Ose" class="signature-avatar" onerror="this.src='Images/BG/reel_logo.png'" />
+            <img src="/Images/Prince%20Ose/About/DSC_4985%20copy.webp" alt="Israel Ose" class="signature-avatar" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
             <div class="signature-info">
               <h4>Israel Ose</h4>
               <div class="signature-role">Founder &amp; CEO &bull; Royalty Executive Empire Limited</div>
@@ -1242,7 +1276,7 @@
               targetArticle = { id: docSnap.id, ...docSnap.data() };
             }
           }
-          const allSnap = await window.db.collection('blogs').get();
+          const allSnap = await window.db.collection('blogs').orderBy('timestamp', 'desc').get();
           allBlogs = allSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         } catch (sdkErr) {
           console.warn('SDK fetch error:', sdkErr);
@@ -1252,6 +1286,15 @@
       if (!allBlogs.length) {
         allBlogs = await fetchViaRest();
       }
+
+      const now = new Date();
+      allBlogs = allBlogs.filter(item => {
+        if (item.status === 'scheduled' && item.scheduleTime) {
+          return new Date(item.scheduleTime) <= now;
+        }
+        if (item.status === 'draft') return false;
+        return true;
+      });
 
       if (!targetArticle && allBlogs.length > 0) {
         if (pathSlug) {
@@ -1269,7 +1312,7 @@
       if (targetArticle) {
         renderArticle(targetArticle, allBlogs, targetId);
       } else {
-        main.innerHTML = `<div style="text-align:center;padding:200px 20px"><h1 style="color:#fff;font-family:var(--font-heading);font-size:3rem">Dispatch Not Found</h1><a href="blog.html" style="color:var(--gold);margin-top:20px;display:inline-block">&larr; Return to News &amp; Media</a></div>`;
+        main.innerHTML = `<div style="text-align:center;padding:200px 20px"><h1 style="color:#fff;font-family:var(--font-heading);font-size:3rem">Dispatch Not Found</h1><a href="/blog.html" style="color:var(--gold);margin-top:20px;display:inline-block">&larr; Return to News &amp; Media</a></div>`;
       }
     };
 
