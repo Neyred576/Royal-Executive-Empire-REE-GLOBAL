@@ -36,7 +36,7 @@ COMPANY OVERVIEW & OFFICES:
 - WhatsApp Channel: https://whatsapp.com/channel/0029Vb8f98uFsn0ZxQtIix05
 - Socials: @reelholding (Instagram, X, TikTok, YouTube, Facebook, LinkedIn: https://linkedin.com/company/reelholding)
 
-EXECUTIVE LEADERSHIP TEAM (https://reelholding.com.ng/leadership.html):
+EXECUTIVE TEAM (https://reelholding.com.ng/leadership.html):
 1. Onosedeba Israel Ose — Founder & Chief Executive Officer (Profile: https://reelholding.com.ng/ceo-profile.html)
 2. Glory K. Osemudiamen — General Manager of REEL & leader of REEL Global Palace (Profile: https://reelholding.com.ng/gm-profile.html)
 3. Prosper Mwendwa — Head of Digital & Technology (Profile: https://reelholding.com.ng/prosper-profile.html)
@@ -45,8 +45,8 @@ EXECUTIVE LEADERSHIP TEAM (https://reelholding.com.ng/leadership.html):
 MAIN WEBSITE PAGES:
 - Home: https://reelholding.com.ng/
 - About Us: https://reelholding.com.ng/about.html (4-division holding structure, Vision, Mission, Lagos & Abu Dhabi offices)
-- Leadership: https://reelholding.com.ng/leadership.html
-- News & Media / Blog: https://reelholding.com.ng/blog.html (Categories: REEL Tech Hub, REEL Auto, REEL Properties, REEL Global Palace, Partners, Company News)
+- Meet Our Team: https://reelholding.com.ng/leadership.html
+- Market Insights / Blog: https://reelholding.com.ng/blog.html (Categories: REEL Tech Hub, REEL Auto, REEL Properties, REEL Global Palace, Partners, Company News)
 - Contact Us: https://reelholding.com.ng/contact.html (Inquiry form, Plaza 30 Alatishe map, phone numbers, email)
 - Legal: https://reelholding.com.ng/privacy.html | https://reelholding.com.ng/terms.html | https://reelholding.com.ng/cookies.html
 

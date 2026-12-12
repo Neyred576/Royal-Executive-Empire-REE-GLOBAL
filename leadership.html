@@ -8,19 +8,19 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Meet Our Leadership | REEL &mdash; Executive Directorate</title>
+  <title>Meet Our Team | REEL &mdash; Executive Directorate</title>
 
   <link rel="icon" type="image/png" href="/Images/BG/reel_logo.png" />
 
   <meta name="description" content="Meet the executive leadership of Royalty Executive Empire Limited (REEL) — Onosedeba Israel Ose (Founder &amp; CEO) and Glory K. Osemudiamen (General Manager)." />
 
-  <meta name="keywords" content="Meet Our Leadership, Executive Leadership, Onosedeba Israel Ose, Glory K. Osemudiamen, Royalty Executive Empire Limited, REEL, Executives, Lagos, Nigeria" />
+  <meta name="keywords" content="Meet Our Team, Executive Leadership, Onosedeba Israel Ose, Glory K. Osemudiamen, Royalty Executive Empire Limited, REEL, Executives, Lagos, Nigeria" />
 
   <meta name="author" content="Royalty Executive Empire Limited" />
 
   <meta name="robots" content="index, follow" />
 
-  <meta property="og:title" content="Meet Our Leadership | REEL &mdash; Executive Directorate" />
+  <meta property="og:title" content="Meet Our Team | REEL &mdash; Executive Directorate" />
 
   <meta property="og:description" content="Meet the executive leadership driving Royalty Executive Empire Limited across technology, automotive, real estate, and branding." />
 
@@ -34,7 +34,7 @@
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css?v=40" />
 
@@ -113,7 +113,7 @@
 
     <div class="nav-actions">
 
-        <a href="blog.html" class="nav-btn-news">News &amp; Media</a>
+        <a href="blog.html" class="nav-btn-news">Market Insights</a>
 
       <a href="contact.html" class="nav-btn-contact">Contact Us</a>
 
@@ -133,7 +133,7 @@
 
 
 
-<!-- HERO SECTION: Meet Our Leadership -->
+<!-- HERO SECTION: Meet Our Team -->
 
 <section class="section-hero page-hero" style="padding: 160px 0 60px; min-height: auto; position:relative; overflow: hidden;">
 
@@ -141,7 +141,7 @@
 
     <!-- Background Image in Black & White and Blur -->
 
-    <img src="Images/golden_team_bg.webp" alt="Meet Our Leadership Background" style="width:100%; height:100%; object-fit:cover; filter: grayscale(100%) blur(8px); transform: scale(1.08); opacity: 0.35;" decoding="async" loading="lazy">
+    <img src="Images/golden_team_bg.webp" alt="Meet Our Team Background" style="width:100%; height:100%; object-fit:cover; filter: grayscale(100%) blur(8px); transform: scale(1.08); opacity: 0.35;" decoding="async" loading="lazy">
 
     <div class="hero-bg-gradient" style="position:absolute; inset:0; background: linear-gradient(to bottom, rgba(11,11,11,0.7) 0%, rgba(11,11,11,0.85) 60%, rgba(11,11,11,1) 100%);"></div>
 
@@ -151,11 +151,11 @@
 
     <div class="hero-eyebrow" data-anim="fade-up" data-delay="0" style="justify-content:center; margin-bottom: 20px;">
 
-      <span class="eyebrow-line"></span><span>Executive Leadership &mdash; REEL</span><span class="eyebrow-line"></span>
+      <span class="eyebrow-line"></span><span>Executive Team &mdash; REEL</span><span class="eyebrow-line"></span>
 
     </div>
 
-    <h1 class="hero-headline" data-anim="fade-up" data-delay="1">Meet Our <span class="gold-text">Leadership</span></h1>
+    <h1 class="hero-headline" data-anim="fade-up" data-delay="1">Meet Our <span class="gold-text">Team</span></h1>
 
     <p class="body-text" data-anim="fade-up" data-delay="2" style="color: var(--w80); font-size: 1.2rem; max-width: 660px; margin: 24px auto 0;">
 
@@ -167,283 +167,179 @@
 
 </section>
 
+<style>
+  .reel-team-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .reel-team-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.1rem, 4vw, 3rem);
+    letter-spacing: 0.14em;
+    color: #D4AF37;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+  }
+  .reel-team-heading span {
+    color: #ffffff;
+  }
+  .reel-team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    max-width: 1220px;
+    margin: 0 auto 80px;
+  }
+  .reel-team-card {
+    position: relative;
+    aspect-ratio: 1 / 1.14;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #ffffff 28%, #d9d9d9 72%, #a8a8a8 100%);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .reel-team-card:hover {
+    transform: translateY(-6px);
+    border-color: #D4AF37;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75), 0 0 24px rgba(212, 175, 55, 0.25);
+  }
+  .reel-team-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    transition: transform 0.55s ease;
+  }
+  .reel-team-card:hover .reel-team-photo {
+    transform: scale(1.04);
+  }
+  .reel-team-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 13px 14px 12px;
+    background: linear-gradient(180deg, rgba(164, 124, 28, 0.36) 0%, rgba(28, 22, 8, 0.62) 100%);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid rgba(212, 175, 55, 0.4);
+  }
+  .reel-team-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.08em;
+    line-height: 1.08;
+    color: #FFF2B2;
+    text-transform: uppercase;
+    margin: 0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.95);
+  }
+  .reel-team-role {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #ffffff;
+    text-transform: uppercase;
+    margin: 3px 0 9px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.95);
+  }
+  .reel-team-profile-btn {
+    min-height: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    background: rgba(10, 10, 10, 0.82);
+    border: 1px solid rgba(255, 242, 178, 0.6);
+    color: #FFF2B2;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.25s ease;
+  }
+  .reel-team-profile-btn:hover {
+    background: #000000;
+    color: #FBBF24;
+    border-color: #FBBF24;
+    transform: translateY(-1px);
+  }
+</style>
 
-
-<!-- MAIN SECTION: Executive Cards in Division Style -->
+<!-- MAIN SECTION: Our Team Studio Grid -->
 
 <section class="section section--dark">
 
   <div class="container">
 
-
-
-    <header class="section-header reveal-up">
-
-      <div class="section-eyebrow">Executive Directorate</div>
-
-      <h2 class="section-heading">The Minds Behind <span class="gold-text">The Empire</span></h2>
-
+    <header class="reel-team-header reveal-up">
+      <h2 class="reel-team-heading"><span>OUR</span> TEAM</h2>
       <div class="gold-rule center-rule"></div>
-
-      <p class="section-desc">Royalty Executive Empire Limited is led by visionaries dedicated to institutional discipline, high-impact innovation, and relentless execution across Africa and global markets.</p>
-
     </header>
 
-
-
-    <!-- Team Cards Grid in Division-Card Design -->
-
-    <div class="divisions-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); max-width: 1360px; margin: 0 auto 80px auto; gap: 36px;">
-
-
+    <!-- Team Cards Grid -->
+    <div class="reel-team-grid">
 
       <!-- Card 01: Founder & CEO -->
-
-      <article class="division-card glass-card reveal-up" id="team-ceo" style="border-radius: var(--radius-xl); border: 1px solid rgba(212,175,55,0.25); background: linear-gradient(180deg, rgba(24,24,24,0.95) 0%, rgba(13,13,13,0.98) 100%);">
-
-        <div class="div-img-wrap team-img-wrap" style="height: 440px !important; min-height: 420px !important; aspect-ratio: 4/5 !important; overflow: hidden; position: relative;">
-
-          <img src="Images/Prince Ose/About/ceo_team_card.webp?v=2" alt="Onosedeba Israel Ose — Founder &amp; CEO" class="div-img" style="width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center top !important; transition: transform 0.6s ease;" onerror="this.src='Images/Prince Ose/About/DSC_4978 copy.webp'" decoding="async" loading="lazy">
-
-          <div class="div-img-overlay" aria-hidden="true"></div>
-
-          <div class="div-float-icon" aria-hidden="true" title="Executive Leadership">
-
-            <!-- Crown / Executive SVG -->
-
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-
-            </svg>
-
-          </div>
-
+      <article class="reel-team-card reveal-up" id="team-ceo">
+        <img src="Images/Prince Ose/About/ceo_team_card.webp?v=2" alt="Onosedeba Israel Ose — Founder &amp; CEO" class="reel-team-photo" onerror="this.src='Images/Prince Ose/About/DSC_4978 copy.webp'" decoding="async" loading="lazy">
+        <div class="reel-team-band">
+          <h3 class="reel-team-name">Onosedeba Israel Ose</h3>
+          <p class="reel-team-role">Founder &amp; CEO</p>
+          <a href="ceo-profile.html" class="reel-team-profile-btn" aria-label="View Onosedeba Israel Ose Full Profile">
+            <span>View Full Profile</span>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          </a>
         </div>
-
-        <div class="div-body" style="padding: 32px 28px 36px; display: flex; flex-direction: column; flex: 1;">
-
-          <div class="div-label" style="letter-spacing: 2px;">Founder &amp; Chief Executive Officer</div>
-
-          <h3 style="font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 12px; color: #fff;">
-
-            Onosedeba Israel <span class="gold-text">Ose</span>
-
-          </h3>
-
-          <p style="font-size: 0.92rem; color: var(--w70); line-height: 1.75; margin-bottom: 24px; flex: 1;">
-
-            Founder and Chief Executive Officer of Royalty Executive Empire Limited (REEL). Visionary architect shaping Africa's premier holding company across technology, automotive engineering, luxury real estate, and corporate infrastructure.
-
-          </p>
-
-          <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; display: flex; align-items: center; justify-content: space-between;">
-
-            <a href="ceo-profile.html" class="div-cta-link" aria-label="View Onosedeba Israel Ose Profile" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 1.5px; color: var(--gold-400);">
-
-              <span>View Full Profile</span>
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-
-                <path d="M5 12h14M12 5l7 7-7 7" />
-
-              </svg>
-
-            </a>
-
-          </div>
-
-        </div>
-
       </article>
-
-
 
       <!-- Card 02: General Manager -->
-
-      <article class="division-card glass-card reveal-up" id="team-gm" style="border-radius: var(--radius-xl); border: 1px solid rgba(212,175,55,0.25); background: linear-gradient(180deg, rgba(24,24,24,0.95) 0%, rgba(13,13,13,0.98) 100%); transition-delay: 0.15s;">
-
-        <div class="div-img-wrap team-img-wrap" style="height: 440px !important; min-height: 420px !important; aspect-ratio: 4/5 !important; overflow: hidden; position: relative;">
-
-          <img src="Images/Madam Glory/glory_team_card.webp" alt="Glory K. Osemudiamen — General Manager" class="div-img" style="width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center top !important; transition: transform 0.6s ease;" onerror="this.src='Images/Madam Glory/4.jpeg'" decoding="async" loading="lazy">
-
-          <div class="div-img-overlay" aria-hidden="true"></div>
-
-          <div class="div-float-icon" aria-hidden="true" title="Brand Leadership">
-
-            <!-- Star / Creative Vision SVG -->
-
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-
-              <polygon points="12 2 15 8.5 22 9.3 17 14.1 18.2 21 12 17.5 5.8 21 7 14.1 2 9.3 9 8.5 12 2"/>
-
-            </svg>
-
-          </div>
-
+      <article class="reel-team-card reveal-up" id="team-gm" style="transition-delay: 0.1s;">
+        <img src="Images/Madam Glory/glory_team_card.webp" alt="Glory K. Osemudiamen — General Manager" class="reel-team-photo" onerror="this.src='Images/Madam Glory/4.jpeg'" decoding="async" loading="lazy">
+        <div class="reel-team-band">
+          <h3 class="reel-team-name">Glory K. Osemudiamen</h3>
+          <p class="reel-team-role">General Manager</p>
+          <a href="gm-profile.html" class="reel-team-profile-btn" aria-label="View Glory K. Osemudiamen Full Profile">
+            <span>View Full Profile</span>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          </a>
         </div>
-
-        <div class="div-body" style="padding: 32px 28px 36px; display: flex; flex-direction: column; flex: 1;">
-
-          <div class="div-label" style="letter-spacing: 2px;">General Manager</div>
-
-          <h3 style="font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 12px; color: #fff;">
-
-            Glory K. <span class="gold-text">Osemudiamen</span>
-
-          </h3>
-
-          <p style="font-size: 0.92rem; color: var(--w70); line-height: 1.75; margin-bottom: 24px; flex: 1;">
-
-            General Manager at Royalty Executive Empire Limited and leader of REEL Global Palace, overseeing luxury salon, grooming, spa, and client experience operations in Lagos.
-
-          </p>
-
-          <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; display: flex; align-items: center; justify-content: space-between;">
-
-            <a href="gm-profile.html" class="div-cta-link" aria-label="View Glory K. Osemudiamen Profile" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 1.5px; color: var(--gold-400);">
-
-              <span>View Full Profile</span>
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-
-                <path d="M5 12h14M12 5l7 7-7 7" />
-
-              </svg>
-
-            </a>
-
-          </div>
-
-        </div>
-
       </article>
-
-
 
       <!-- Card 03: Head of Digital & Technology -->
-
-      <article class="division-card glass-card reveal-up" id="team-it" style="border-radius: var(--radius-xl); border: 1px solid rgba(212,175,55,0.25); background: linear-gradient(180deg, rgba(24,24,24,0.95) 0%, rgba(13,13,13,0.98) 100%); transition-delay: 0.3s;">
-
-        <div class="div-img-wrap team-img-wrap" style="height: 440px !important; min-height: 420px !important; aspect-ratio: 4/5 !important; overflow: hidden; position: relative;">
-
-          <img src="Images/Leadership/it_lead_card.png" alt="Prosper Mwendwa — Head of Digital &amp; Technology" class="div-img" style="width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center top !important; transition: transform 0.6s ease;" decoding="async" loading="lazy">
-
-          <div class="div-img-overlay" aria-hidden="true"></div>
-
-          <div class="div-float-icon" aria-hidden="true" title="Digital Technology">
-
-            <!-- Circuit / Tech SVG -->
-
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-
-              <rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/><rect x="3" y="3" width="18" height="18" rx="3"/>
-
-            </svg>
-
-          </div>
-
+      <article class="reel-team-card reveal-up" id="team-it" style="transition-delay: 0.2s;">
+        <img src="Images/Leadership/it_lead_card.png" alt="Prosper Mwendwa — Head of Digital &amp; Technology" class="reel-team-photo" decoding="async" loading="lazy">
+        <div class="reel-team-band">
+          <h3 class="reel-team-name">Prosper Mwendwa</h3>
+          <p class="reel-team-role">Head of Digital &amp; Technology</p>
+          <a href="prosper-profile.html" class="reel-team-profile-btn" aria-label="View Prosper Mwendwa Full Profile">
+            <span>View Full Profile</span>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          </a>
         </div>
-
-        <div class="div-body" style="padding: 32px 28px 36px; display: flex; flex-direction: column; flex: 1;">
-
-          <div class="div-label" style="letter-spacing: 2px;">Head of Digital &amp; Technology</div>
-
-          <h3 style="font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 12px; color: #fff;">
-
-            Prosper <span class="gold-text">Mwendwa</span>
-
-          </h3>
-
-          <p style="font-size: 0.92rem; color: var(--w70); line-height: 1.75; margin-bottom: 24px; flex: 1;">
-
-            Head of Digital &amp; Technology at REEL. A forward-thinking technologist architecting the group's web presence, digital platforms, and high-performance IT infrastructure across Africa.
-
-          </p>
-
-          <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; display: flex; align-items: center; justify-content: space-between;">
-
-            <a href="prosper-profile.html" class="div-cta-link" aria-label="View Prosper Mwendwa Full Profile" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 1.5px; color: var(--gold-400);">
-
-              <span>View Full Profile</span>
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-
-                <path d="M5 12h14M12 5l7 7-7 7" />
-
-              </svg>
-
-            </a>
-
-          </div>
-
-        </div>
-
       </article>
-
-
 
       <!-- Card 04: Property Consultant -->
-
-      <article class="division-card glass-card reveal-up" id="team-property" style="border-radius: var(--radius-xl); border: 1px solid rgba(212,175,55,0.25); background: linear-gradient(180deg, rgba(24,24,24,0.95) 0%, rgba(13,13,13,0.98) 100%); transition-delay: 0.45s;">
-
-        <div class="div-img-wrap team-img-wrap" style="height: 440px !important; min-height: 420px !important; aspect-ratio: 4/5 !important; overflow: hidden; position: relative;">
-
-          <img src="Images/Leadership/prince_joe_card.jpeg" alt="Onosedeba Joseph Osas — Property Consultant" class="div-img" style="width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center top !important; transition: transform 0.6s ease;" decoding="async" loading="lazy">
-
-          <div class="div-img-overlay" aria-hidden="true"></div>
-
-          <div class="div-float-icon" aria-hidden="true" title="Real Estate">
-
-            <!-- Building / Property SVG -->
-
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-
-              <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/><rect x="10" y="10" width="1.5" height="2" rx="0.5"/><rect x="12.5" y="10" width="1.5" height="2" rx="0.5"/>
-
-            </svg>
-
-          </div>
-
+      <article class="reel-team-card reveal-up" id="team-property" style="transition-delay: 0.3s;">
+        <img src="Images/Leadership/prince_joe_card.jpeg" alt="Onosedeba Joseph Osas — Property Consultant" class="reel-team-photo" decoding="async" loading="lazy">
+        <div class="reel-team-band">
+          <h3 class="reel-team-name">Onosedeba Joseph Osas</h3>
+          <p class="reel-team-role">Property Consultant</p>
+          <a href="princejoe-profile.html" class="reel-team-profile-btn" aria-label="View Onosedeba Joseph Osas Full Profile">
+            <span>View Full Profile</span>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+          </a>
         </div>
-
-        <div class="div-body" style="padding: 32px 28px 36px; display: flex; flex-direction: column; flex: 1;">
-
-          <div class="div-label" style="letter-spacing: 2px;">Property Consultant, REEL Properties</div>
-
-          <h3 style="font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 12px; color: #fff;">
-
-            Onosedeba Joseph <span class="gold-text">Osas</span>
-
-          </h3>
-
-          <p style="font-size: 0.92rem; color: var(--w70); line-height: 1.75; margin-bottom: 24px; flex: 1;">
-
-            Property Consultant at REEL Properties, based in Ibeju-Lekki, Lagos. Specialising in strategic real estate investment, property consultancy, acquisitions, and digital media engagement.
-
-          </p>
-
-          <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; display: flex; align-items: center; justify-content: space-between;">
-
-            <a href="princejoe-profile.html" class="div-cta-link" aria-label="View Prince Joe Full Profile" style="font-size: 0.85rem; font-weight: 700; letter-spacing: 1.5px; color: var(--gold-400);">
-
-              <span>View Full Profile</span>
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-
-                <path d="M5 12h14M12 5l7 7-7 7" />
-
-              </svg>
-
-            </a>
-
-          </div>
-
-        </div>
-
       </article>
-
-
 
     </div>
 
@@ -561,439 +457,81 @@
 
 <!-- FOOTER -->
 
-<footer class="site-footer" role="contentinfo">
-
-
-
-  <div class="footer-body">
-
-    <div class="footer-glow-l" aria-hidden="true"></div>
-
-    <div class="footer-glow-r" aria-hidden="true"></div>
-
-    <div class="container">
-
-      <div class="footer-grid">
-
-
-
-        <!-- Brand Column -->
-
-        <div class="footer-col footer-brand-col">
-
-          <a href="index.html" class="footer-logo-link" aria-label="REEL Home">
-
-            <img loading="lazy" decoding="async" src="Images/BG/reel_logo.png" alt="REEL" class="footer-logo"
-
-              onerror="this.style.display='none';this.nextElementSibling.style.display='block'" fetchpriority="high">
-
-            <div class="footer-logo-fallback" style="display:none">&#9884; REEL</div>
-
-          </a>
-
-          <p class="footer-brand-desc">Royalty Executive Empire Limited &mdash; Building Empires, Shaping Futures, Leading Innovation across Africa and beyond.</p>
-
-          <div class="footer-social-row" aria-label="Social media links">
-
-            <a href="https://web.facebook.com/ReelHolding/" target="_blank" rel="noopener" class="fsoc"
-
-              id="fsoc-fb" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-
-              </svg></a>
-
-            <a href="https://x.com/ReelHolding" target="_blank" rel="noopener" class="fsoc" id="fsoc-x"
-
-              aria-label="X (Twitter)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-
-              </svg></a>
-
-            <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener" class="fsoc"
-
-              id="fsoc-ig" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-
-                stroke-width="2" aria-hidden="true">
-
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-
-              </svg></a>
-
-            <a href="https://www.youtube.com/@ReelHolding" target="_blank" rel="noopener" class="fsoc"
-
-              id="fsoc-yt" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-
-                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.41 19.1C5.12 19.56 12 19.56 12 19.56s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.48z" />
-
-                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" style="fill:#0B0B0B" />
-
-              </svg></a>
-
-            <a href="https://www.tiktok.com/@reelholding" target="_blank" rel="noopener" class="fsoc"
-
-              id="fsoc-tt" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-
-                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.28 6.28 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.2 8.2 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z" />
-
-              </svg></a>
-
-            <a href="https://linkedin.com/company/reelholding" target="_blank" rel="noopener" class="fsoc" id="fsoc-li" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg></a>
-
-            <a href="https://whatsapp.com/channel/0029Vb8f98uFsn0ZxQtIix05" id="fsoc-wa" aria-label="WhatsApp Channel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg></a>
-
+<footer class="site-footer rgp-footer" role="contentinfo">
+  <div class="rgp-footer-container">
+    <div class="rgp-footer-grid">
+      <!-- Brand Info -->
+      <div class="rgp-footer-brand">
+        <div class="rgp-brand-head">
+          <div class="rgp-logo-ring">
+            <img src="Images/BG/reel_logo.png" alt="Royalty Executive Empire Limited" />
           </div>
-
-            <!-- Join Our WhatsApp Channel Button -->
-
-            <div class="footer-channel-btn-wrap" style="margin-top: 16px;">
-
-              <a href="https://whatsapp.com/channel/0029Vb8f98uFsn0ZxQtIix05" target="_blank" rel="noopener noreferrer" class="btn-join-channel" aria-label="Join our WhatsApp Channel">
-
-                <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-
-                <span>Join Our WhatsApp Channel</span>
-
-              </a>
-
-            </div>
-
-        </div>
-
-
-
-                            <!-- Footer Instagram Feed -->
-
-          <div class="footer-col footer-insta-col">
-
-            <h3 class="footer-heading">Instagram</h3>
-
-            <div class="footer-insta-card" aria-label="Official Instagram feed">
-
-              <div class="insta-header">
-
-                <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-user-info" style="text-decoration:none;">
-
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="insta-icon">
-
-                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-
-                  </svg>
-
-                  <div style="display:flex;flex-direction:column;line-height:1.2;">
-
-                    <span style="font-weight:900;text-transform:uppercase;color:#fff;font-size:10px;letter-spacing:0.5px;">ROYALTY EXECUTIVE EMPIRE LIMITED</span>
-
-                    <span class="insta-handle" style="font-size:12px;color:rgba(255,255,255,0.7);">@reelholding</span>
-
-                  </div>
-
-                </a>
-
-                <span class="insta-badge"><span class="insta-live-dot"></span> Live</span>
-
-              </div>
-
-              <div class="insta-grid">
-
-                <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Properties post on Instagram">
-
-                  <img src="Images/real_estate_hero.webp" alt="REEL Luxury Properties" loading="lazy" />
-
-                  <span class="insta-type-icon">
-
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M4 4h16v16H4z"/></svg>
-
-                  </span>
-
-                  <div class="insta-overlay">
-
-                    <div class="insta-overlay-inner">
-
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-
-                      <span>View</span>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-                <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Auto post on Instagram">
-
-                  <img src="Images/efuas_auto_center_hero.webp" alt="REEL Auto Centre" loading="lazy" />
-
-                  <span class="insta-type-icon">
-
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-
-                  </span>
-
-                  <div class="insta-overlay">
-
-                    <div class="insta-overlay-inner">
-
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-
-                      <span>View</span>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-                <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Tech Hub post on Instagram">
-
-                  <img src="Images/vannys_tech_hub_hero.webp" alt="REEL Tech Hub" loading="lazy" />
-
-                  <span class="insta-type-icon">
-
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M4 4h16v16H4z"/></svg>
-
-                  </span>
-
-                  <div class="insta-overlay">
-
-                    <div class="insta-overlay-inner">
-
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-
-                      <span>View</span>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-                <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Global Palace post on Instagram">
-
-                  <img src="Images/glorious_global_palace_hero.webp" alt="REEL Global Palace" loading="lazy" />
-
-                  <span class="insta-type-icon">
-
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-
-                  </span>
-
-                  <div class="insta-overlay">
-
-                    <div class="insta-overlay-inner">
-
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-
-                      <span>View</span>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-                <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Leadership post on Instagram">
-
-                  <img src="Images/Prince Ose/About/DSC_4985 copy.webp" alt="REEL Executive Leadership" loading="lazy" />
-
-                  <span class="insta-type-icon">
-
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M4 4h16v16H4z"/></svg>
-
-                  </span>
-
-                  <div class="insta-overlay">
-
-                    <div class="insta-overlay-inner">
-
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-
-                      <span>View</span>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-                <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-tile" title="View REEL Tech & Energy post on Instagram">
-
-                  <img src="Images/reel_power_hero.webp" alt="REEL Tech & Energy Solutions" loading="lazy" />
-
-                  <span class="insta-type-icon">
-
-                    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-
-                  </span>
-
-                  <div class="insta-overlay">
-
-                    <div class="insta-overlay-inner">
-
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-
-                      <span>View</span>
-
-                    </div>
-
-                  </div>
-
-                </a>
-
-              </div>
-
-              <a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer" class="insta-follow-btn">
-
-                <span>View Instagram Posts</span>
-
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-
-              </a>
-
-            </div>
-
+          <div>
+            <h3 class="rgp-brand-title">REEL <span>Holding</span></h3>
+            <p class="rgp-brand-sub">Royalty Executive Empire Limited</p>
           </div>
-
-
-
-        <!-- Services Links -->
-
-        <div class="footer-col">
-
-          <h3 class="footer-heading">Quick Links</h3>
-
-          <nav aria-label="Footer divisions links">
-
-              <ul class="footer-links-list">
-
-                <li><a href="https://reeltech.reelholding.com.ng" >REEL Tech Hub</a></li>
-
-                <li><a href="https://reelauto.reelholding.com.ng" >REEL Auto Centre</a></li>
-
-                <li><a href="https://reelproperties.reelholding.com.ng" >REEL Properties</a></li>
-
-                <li><a href="https://reelglobal.reelholding.com.ng" >REEL Global Palace</a></li>
-
-                <li><a href="leadership.html">Meet Our Leadership</a></li>
-
-              </ul>
-
-            </nav>
-
         </div>
-
-
-
-        <!-- Newsletter & Contact -->
-
-        <div class="footer-col footer-news-col">
-
-          <h3 class="footer-heading">Stay Connected</h3>
-
-          <p class="footer-news-desc">Subscribe to receive updates, news, and exclusive opportunities from REEL.</p>
-
-          <form class="footer-newsletter" id="footer-newsletter-form" novalidate aria-label="Newsletter signup" onsubmit="handleNewsletterSubmit(event)">
-
-            <input type="email" id="footer-email" name="email" placeholder="Enter your email address" required
-
-              aria-label="Email address for newsletter" />
-
-            <button type="submit" id="footer-newsletter-btn" aria-label="Subscribe to newsletter">
-
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-
-                <line x1="22" y1="2" x2="11" y2="13" />
-
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-
-              </svg>
-
-            </button>
-
-          </form>
-
-          <div class="footer-contact-details">
-            <p>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                <polyline points="22,6 12,13 2,6"/>
-              </svg>
-              <a href="mailto:royaltyexecutiveempire@gmail.com">royaltyexecutiveempire@gmail.com</a>
-            </p>
-            <p>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.23h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6 6l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-              <span><strong>CALL US (NIG):</strong> <a href="tel:+2348067029444">+234 806 702 9444</a> | <a href="tel:+2348111166543">+234 811 116 6543</a></span>
-            </p>
-            <p>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.23h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6 6l.97-.97a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-              </svg>
-              <span><strong>CALL US (UAE):</strong> <a href="tel:+971561347581">+971 561 347 581</a></span>
-            </p>
-            <p>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span>Head Office: Ibeju Lekki &mdash; Lagos State, Nigeria</span>
-            </p>
-            <p>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-              </svg>
-              <span>Branch Office: Electra Street, Abu Dhabi, UAE</span>
-            </p>
-          </div></div>
-
-
-
+        <p class="rgp-brand-desc">
+          A diversified executive infrastructure holding company delivering enterprise technology, luxury automotive care, real estate advisory, and bespoke lifestyle services.
+        </p>
+        <a href="https://whatsapp.com/channel/0029Vb8f98uFsn0ZxQtIix05" target="_blank" rel="noopener noreferrer" class="rgp-wa-btn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Join REEL WhatsApp Channel</span>
+        </a>
+        <div class="rgp-contact-list">
+          <p><span class="rgp-contact-label">Email:</span> <a href="mailto:royaltyexecutiveempire@gmail.com">royaltyexecutiveempire@gmail.com</a></p>
+          <p><span class="rgp-contact-label">CALL US (NIG):</span> <a href="tel:+2348067029444">+234 806 702 9444</a> <span>|</span> <a href="tel:+2348111166543">+234 811 116 6543</a></p>
+          <p><span class="rgp-contact-label">CALL US (UAE):</span> <a href="tel:+971561347581">+971 561 347 581</a></p>
+          <p class="rgp-contact-note"><strong>Head Office:</strong> Plaza 30, Alatishe, Along Lekki&ndash;Epe Expressway, Ibeju-Lekki, Lagos &bull; <strong>Branch:</strong> Electra Street, Abu Dhabi, UAE</p>
+        </div>
       </div>
 
-    </div>
-
-  </div>
-
-
-
-  <!-- Footer Bottom Bar -->
-
-  <div class="footer-bar">
-
-    <div class="container">
-
-      <div class="footer-bar-inner">
-
-        <p class="footer-copy">&copy; <span id="footer-year"></span> Royalty Executive Empire Limited (REEL). All Rights Reserved.</p>
-
-        <nav aria-label="Legal links">
-
-          <ul class="footer-legal">
-
-            <li><a href="privacy.html">Privacy Policy</a></li>
-
-            <li><a href="terms.html">Terms of Service</a></li>
-
-            <li><a href="cookies.html">Cookie Policy</a></li>
-
-          </ul>
-
-        </nav>
-
+      <!-- Navigation -->
+      <div class="rgp-footer-nav">
+        <h4 class="rgp-col-heading">Quick Links</h4>
+        <ul class="rgp-link-list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About REEL</a></li>
+          <li><a href="blog.html">Market Insights</a></li>
+          <li><a href="contact.html">Contact REEL</a></li>
+        </ul>
       </div>
 
+      <!-- REEL Group Divisions -->
+      <div class="rgp-footer-divs">
+        <h4 class="rgp-col-heading">REEL Group Divisions</h4>
+        <ul class="rgp-link-list">
+          <li><a href="https://reeltech.reelholding.com.ng">REEL Tech Hub</a></li>
+          <li><a href="https://reelauto.reelholding.com.ng">REEL Auto Centre</a></li>
+          <li><a href="https://reelproperties.reelholding.com.ng">REEL Properties</a></li>
+          <li><a href="https://reelglobal.reelholding.com.ng">REEL Global Palace</a></li>
+          <li><a href="leadership.html">Meet Our Team</a></li>
+        </ul>
+      </div>
+
+      <!-- Connect -->
+      <div class="rgp-footer-conn">
+        <h4 class="rgp-col-heading">Connect</h4>
+        <ul class="rgp-link-list">
+          <li><a href="https://www.instagram.com/reelholding/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@reelholding/" target="_blank" rel="noopener noreferrer">TikTok</a></li>
+          <li><a href="https://x.com/ReelHolding" target="_blank" rel="noopener noreferrer">X (Twitter)</a></li>
+          <li><a href="https://web.facebook.com/ReelHolding/" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+          <li><a href="https://www.youtube.com/@ReelHolding" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        </ul>
+      </div>
     </div>
 
+    <!-- Bottom Bar -->
+    <div class="rgp-footer-bottom">
+      <p>&copy; <span id="footer-year">2026</span> Royalty Executive Empire Limited (REEL). All rights reserved.</p>
+      <div class="rgp-footer-legal">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="cookies.html">Cookie Policy</a>
+      </div>
+    </div>
   </div>
-
-
-
 </footer>
 
 

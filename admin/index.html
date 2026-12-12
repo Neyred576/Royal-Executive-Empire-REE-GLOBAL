@@ -2181,6 +2181,16 @@
           <span class="nav-label">Receipt &amp; Invoice</span>
         </a>
       </li>
+      <li>
+        <a href="#" class="admin-nav-link" data-target="sec-image-settings" id="nav-image-settings">
+          <div class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          <span class="nav-label">Image &amp; Poster Settings</span>
+        </a>
+      </li>
     </ul>
 
     <div class="sb-footer">
@@ -2404,17 +2414,17 @@
             <!-- ── Blog Thumbnail Fit / Aspect Ratio ── -->
             <div class="form-group">
               <label style="display:flex;align-items:center;justify-content:space-between;">
-                <span>Thumbnail Display Mode</span>
-                <span id="blog-fit-mode-tag" style="background:rgba(212,175,55,0.18);color:var(--gold);padding:2px 8px;border-radius:4px;font-size:0.7rem;font-weight:600;">Fit (No Crop)</span>
+                <span>Thumbnail Display Mode (3000 &times; 3000 px Poster Standard)</span>
+                <span id="blog-fit-mode-tag" style="background:rgba(212,175,55,0.18);color:var(--gold);padding:2px 8px;border-radius:4px;font-size:0.7rem;font-weight:600;">1:1 Square (3000&times;3000 px)</span>
               </label>
               <select id="blog-image-fit" style="margin-bottom:10px;">
-                <option value="contain">&#10003; Fit in Frame (No Crop) — 100% visible, never cuts off (Recommended for Posters)</option>
+                <option value="1-1" selected>&#9635; 1:1 Square · 3000&times;3000 px Poster (Fit, No Crop — Default)</option>
+                <option value="1-1-crop">&#9635; 1:1 Square · 3000&times;3000 px Poster (Fill / Crop)</option>
+                <option value="contain">&#10003; Fit in Frame (No Crop) — 100% visible, never cuts off</option>
                 <option value="16-9">&#9635; 16:9 Widescreen (Fit) — landscape ratio, no crop</option>
                 <option value="16-9-crop">&#9635; 16:9 Widescreen (Fill / Crop) — widescreen banner</option>
                 <option value="4-3">&#9635; 4:3 Standard (Fit) — classic photo, no crop</option>
                 <option value="4-3-crop">&#9635; 4:3 Standard (Fill / Crop) — classic photo cropped</option>
-                <option value="1-1">&#9635; 1:1 Square (Fit) — square flyer, no crop</option>
-                <option value="1-1-crop">&#9635; 1:1 Square (Fill / Crop) — square frame cropped</option>
                 <option value="cover">&#9724; Fill Frame (Cover) — classic card fill (may crop edges)</option>
               </select>
               <!-- Live Preview -->
@@ -2680,13 +2690,13 @@
                 Image Display Mode (Aspect Ratio & Fit)
               </label>
               <select id="prop-image-fit" style="margin-bottom:6px;">
-                <option value="contain">&#10003; Fit in Frame (No Crop) — 100% visible, never cuts off (Recommended for Posters)</option>
+                <option value="1-1" selected>&#9635; 1:1 Square · 3000&times;3000 px Poster/Product (Fit, No Crop)</option>
+                <option value="1-1-crop">&#9635; 1:1 Square · 3000&times;3000 px Poster/Product (Fill / Crop)</option>
+                <option value="contain">&#10003; Fit in Frame (No Crop) — 100% visible, never cuts off</option>
                 <option value="16-9">&#9635; 16:9 Widescreen (Fit) — landscape ratio, no crop</option>
                 <option value="16-9-crop">&#9635; 16:9 Widescreen (Fill / Crop) — widescreen banner</option>
                 <option value="4-3">&#9635; 4:3 Standard (Fit) — classic photo, no crop</option>
                 <option value="4-3-crop">&#9635; 4:3 Standard (Fill / Crop) — classic photo cropped</option>
-                <option value="1-1">&#9635; 1:1 Square (Fit) — square flyer, no crop</option>
-                <option value="1-1-crop">&#9635; 1:1 Square (Fill / Crop) — square frame cropped</option>
                 <option value="poster">&#9637; Poster / 3:4 Portrait (Fit) — tall property flyer</option>
                 <option value="cover">&#9724; Fill Frame (Cover) — classic card fill (may crop edges)</option>
               </select>
@@ -3329,12 +3339,12 @@
                 Image Display Mode (Aspect Ratio & Fit)
               </label>
               <select id="tech-prod-image-fit" style="margin-bottom:6px;">
+                <option value="1-1" selected>&#9635; 1:1 Square · 3000&times;3000 px Product/Poster (Fit, No Crop)</option>
+                <option value="1-1-crop">&#9635; 1:1 Square · 3000&times;3000 px Product/Poster (Fill / Crop)</option>
                 <option value="16-9">&#9635; 16:9 Widescreen (Fit) — landscape ratio, no crop</option>
                 <option value="16-9-crop">&#9635; 16:9 Widescreen (Fill / Crop) — widescreen banner</option>
                 <option value="4-3">&#9635; 4:3 Standard (Fit) — classic photo, no crop</option>
                 <option value="4-3-crop">&#9635; 4:3 Standard (Fill / Crop) — classic photo cropped</option>
-                <option value="1-1">&#9635; 1:1 Square (Fit) — square product flyer</option>
-                <option value="1-1-crop">&#9635; 1:1 Square (Fill / Crop) — square card cropped</option>
                 <option value="contain">&#10003; Fit in Frame (Contain) — 100% visible, no crop</option>
                 <option value="cover">&#9724; Fill Frame (Cover) — classic card fill</option>
               </select>
@@ -3437,12 +3447,12 @@
                 Image Display Mode (Aspect Ratio & Fit)
               </label>
               <select id="palace-service-image-fit" style="margin-bottom:6px;">
+                <option value="1-1" selected>&#9635; 1:1 Square · 3000&times;3000 px Poster/Service (Fit, No Crop)</option>
+                <option value="1-1-crop">&#9635; 1:1 Square · 3000&times;3000 px Poster/Service (Fill / Crop)</option>
                 <option value="16-9">&#9635; 16:9 Widescreen (Fit) — landscape ratio, no crop</option>
                 <option value="16-9-crop">&#9635; 16:9 Widescreen (Fill / Crop) — widescreen banner</option>
                 <option value="4-3">&#9635; 4:3 Standard (Fit) — classic photo, no crop</option>
                 <option value="4-3-crop">&#9635; 4:3 Standard (Fill / Crop) — classic photo cropped</option>
-                <option value="1-1">&#9635; 1:1 Square (Fit) — square flyer</option>
-                <option value="1-1-crop">&#9635; 1:1 Square (Fill / Crop) — square card cropped</option>
                 <option value="contain">&#10003; Fit in Frame (Contain) — 100% visible, no crop</option>
                 <option value="cover">&#9724; Fill Frame (Cover) — classic card fill</option>
               </select>
@@ -3550,12 +3560,12 @@
                 Image Display Mode (Aspect Ratio & Fit)
               </label>
               <select id="auto-car-image-fit" style="margin-bottom:6px;">
+                <option value="1-1" selected>&#9635; 1:1 Square · 3000&times;3000 px Product/Poster (Fit, No Crop)</option>
+                <option value="1-1-crop">&#9635; 1:1 Square · 3000&times;3000 px Product/Poster (Fill / Crop)</option>
                 <option value="16-9">&#9635; 16:9 Widescreen (Fit) — landscape ratio, no crop</option>
                 <option value="16-9-crop">&#9635; 16:9 Widescreen (Fill / Crop) — widescreen banner</option>
                 <option value="4-3">&#9635; 4:3 Standard (Fit) — classic photo, no crop</option>
                 <option value="4-3-crop">&#9635; 4:3 Standard (Fill / Crop) — classic photo cropped</option>
-                <option value="1-1">&#9635; 1:1 Square (Fit) — square flyer</option>
-                <option value="1-1-crop">&#9635; 1:1 Square (Fill / Crop) — square card cropped</option>
                 <option value="contain">&#10003; Fit in Frame (Contain) — 100% visible, no crop</option>
                 <option value="cover">&#9724; Fill Frame (Cover) — classic card fill</option>
               </select>
@@ -3604,6 +3614,75 @@
     <!-- ════════════════════════════════════════════════════════════════════ -->
     <!-- 💳 RECEIPT & INVOICE GENERATOR                                       -->
     <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- 🖼️ IMAGE & POSTER SETTINGS (3000 x 3000 px STANDARD)               -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <section id="sec-image-settings" class="admin-section">
+      <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="section-icon">🖼️</div>
+          <div>
+            <h1>Image &amp; Poster Settings</h1>
+            <p>Configure default resolution (3000 &times; 3000 px) and framing for Market Insights posters &amp; all division product images.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="admin-card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Global Poster &amp; Product Resolution
+          </div>
+          <form id="form-image-settings">
+            <div class="form-group">
+              <label>Target Image Dimensions (Width &times; Height)</label>
+              <select id="setting-img-dimension">
+                <option value="3000" selected>3000 &times; 3000 px — High-Res Square Poster &amp; Product Standard (Default)</option>
+                <option value="2048">2048 &times; 2048 px — Medium-High Square</option>
+                <option value="1200">1200 &times; 1200 px — Compact Web Square</option>
+                <option value="0">Original Upload Size (No Resizing)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Default Card Display Mode (Main Website &amp; Divisions)</label>
+              <select id="setting-img-fit">
+                <option value="1-1" selected>1:1 Square Fit (3000 &times; 3000 px — Full Poster Visible, No Crop)</option>
+                <option value="1-1-crop">1:1 Square Fill (3000 &times; 3000 px — Edge-to-Edge Cover)</option>
+                <option value="contain">Fit in Frame (Contain)</option>
+                <option value="cover">Fill Frame (Cover)</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:10px; padding:12px; background:rgba(212,175,55,0.06); border:1px solid rgba(212,175,55,0.25); border-radius:8px;">
+              <input type="checkbox" id="setting-img-normalize" checked style="width:18px; height:18px; accent-color:#D4AF37;" />
+              <label for="setting-img-normalize" style="margin:0; cursor:pointer; font-size:0.85rem; color:#fff;">
+                Auto-format uploads to exact <strong>3000 &times; 3000 px</strong> square canvas on upload
+              </label>
+            </div>
+            <button type="submit" class="btn-submit" style="margin-top:8px;">Save Image &amp; Poster Settings</button>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Active Standard Summary
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px; font-size:0.86rem; color:rgba(255,255,255,0.78); line-height:1.6;">
+            <div style="padding:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
+              <strong style="color:var(--gold);">Target Resolution:</strong> <span id="summary-img-dim">3000 &times; 3000 px</span>
+            </div>
+            <div style="padding:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
+              <strong style="color:var(--gold);">Applied Across:</strong> Market Insights (Main Website), Holding Store, REEL Tech Hub, REEL Properties, REEL Auto Centre, and REEL Global Palace.
+            </div>
+            <div style="padding:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px;">
+              <strong style="color:var(--gold);">Display Aspect Ratio:</strong> <code>1 : 1</code> square frames ensure 3000 &times; 3000 px flyers and product posters never get clipped or distorted.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="sec-receipt-invoice" class="admin-section">
       <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
         <div style="display:flex; align-items:center; gap:14px;">
@@ -5141,9 +5220,67 @@
     // ── Forms (Uploads file to ImgBB via API, then saves URL to Firestore) ──
     const IMGBB_API_KEY = '40fad5b164f7be1f49b470b9563cc0c7';
 
-    // Resilient image uploader: tries ImgBB with timeout; if ImgBB fails/down, gracefully compresses via canvas to lightweight data URL
+    // Prepare upload image according to Admin Image & Poster Settings (default: 3000 x 3000 px square)
+    const IMG_SETTINGS_KEY = 'reel_image_settings_v1';
+    window.getReelImageSettings = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(IMG_SETTINGS_KEY) || '{}');
+        return {
+          dimension: saved.dimension !== undefined ? Number(saved.dimension) : 3000,
+          defaultFit: saved.defaultFit || '1-1',
+          normalizeSquare: saved.normalizeSquare !== undefined ? Boolean(saved.normalizeSquare) : true
+        };
+      } catch {
+        return { dimension: 3000, defaultFit: '1-1', normalizeSquare: true };
+      }
+    };
+
+    async function preparePosterFile(file) {
+      const cfg = window.getReelImageSettings();
+      const target = cfg.dimension;
+      if (!target || (!cfg.normalizeSquare && target === 0)) return file;
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (cfg.normalizeSquare) {
+            canvas.width = target;
+            canvas.height = target;
+            ctx.fillStyle = '#080808';
+            ctx.fillRect(0, 0, target, target);
+            const scale = cfg.defaultFit === '1-1-crop'
+              ? Math.max(target / img.width, target / img.height)
+              : Math.min(target / img.width, target / img.height);
+            const dw = Math.round(img.width * scale);
+            const dh = Math.round(img.height * scale);
+            const dx = Math.round((target - dw) / 2);
+            const dy = Math.round((target - dh) / 2);
+            ctx.drawImage(img, dx, dy, dw, dh);
+          } else {
+            let w = img.width, h = img.height;
+            if (w > target || h > target) {
+              if (w > h) { h = Math.round((h * target) / w); w = target; }
+              else { w = Math.round((w * target) / h); h = target; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+          }
+          canvas.toBlob((blob) => {
+            resolve(blob ? new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }) : file);
+          }, 'image/jpeg', 0.9);
+        };
+        img.onerror = () => resolve(file);
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    // Resilient image uploader: formats to Admin Image Settings (3000x3000 px), tries ImgBB with timeout; falls back to canvas compression
     async function uploadOrCompressImage(file) {
       if (!file) return '';
+      const cfg = window.getReelImageSettings();
+      const preparedFile = await preparePosterFile(file);
       try {
         const getBase64 = (f) => new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -5151,12 +5288,12 @@
           reader.onload = () => resolve(reader.result.split(',')[1]);
           reader.onerror = reject;
         });
-        const base64Image = await getBase64(file);
+        const base64Image = await getBase64(preparedFile);
         const formData = new FormData();
         formData.append('image', base64Image);
         
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6000);
+        const timeout = setTimeout(() => controller.abort(), 10000);
         const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
           method: 'POST',
           body: formData,
@@ -5171,13 +5308,13 @@
         console.warn('ImgBB upload bypassed/failed, falling back to local canvas compression:', e);
       }
 
-      // Safe Fallback: Compress using HTML5 Canvas to lightweight JPEG Data URL
+      // Safe Fallback: Compress using HTML5 Canvas respecting configured target dimension (default 3000px)
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
           let w = img.width, h = img.height;
-          const maxDim = 1200;
+          const maxDim = cfg.dimension || 3000;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
             else { w = Math.round((w * maxDim) / h); h = maxDim; }
@@ -5185,14 +5322,14 @@
           canvas.width = w; canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
+          resolve(canvas.toDataURL('image/jpeg', 0.86));
         };
         img.onerror = () => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
-          reader.readAsDataURL(file);
+          reader.readAsDataURL(preparedFile);
         };
-        img.src = URL.createObjectURL(file);
+        img.src = URL.createObjectURL(preparedFile);
       });
     }
 
@@ -7405,6 +7542,67 @@
       updateInvCounter();
     })();
 
+
+      // Image & Poster Settings Sync (3000 x 3000 px default)
+      (() => {
+        const form = document.getElementById('form-image-settings');
+        const dimSel = document.getElementById('setting-img-dimension');
+        const fitSel = document.getElementById('setting-img-fit');
+        const normChk = document.getElementById('setting-img-normalize');
+        const sumDim = document.getElementById('summary-img-dim');
+        if (!form) return;
+
+        const applyFitDefaults = (fitVal) => {
+          ['blog-image-fit', 'prop-image-fit', 'tech-prod-image-fit', 'palace-service-image-fit', 'auto-car-image-fit'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.closest('form')?.dataset.editId) {
+              el.value = fitVal;
+              el.dispatchEvent(new Event('change'));
+            }
+          });
+        };
+
+        const syncUI = (cfg) => {
+          if (dimSel) dimSel.value = String(cfg.dimension);
+          if (fitSel) fitSel.value = cfg.defaultFit;
+          if (normChk) normChk.checked = cfg.normalizeSquare;
+          if (sumDim) sumDim.textContent = cfg.dimension ? `${cfg.dimension} × ${cfg.dimension} px` : 'Original Upload Size';
+          applyFitDefaults(cfg.defaultFit);
+        };
+
+        syncUI(window.getReelImageSettings());
+        if (window.db) {
+          window.db.collection('site_settings').doc('image_settings').get().then(doc => {
+            if (doc.exists && doc.data()) {
+              const d = doc.data();
+              localStorage.setItem('reel_image_settings_v1', JSON.stringify(d));
+              syncUI(window.getReelImageSettings());
+            }
+          }).catch(() => {});
+        }
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const cfg = {
+            dimension: Number(dimSel.value),
+            defaultFit: fitSel.value,
+            normalizeSquare: Boolean(normChk.checked)
+          };
+          localStorage.setItem('reel_image_settings_v1', JSON.stringify(cfg));
+          syncUI(cfg);
+          if (window.db) {
+            try {
+              await window.db.collection('site_settings').doc('image_settings').set({
+                ...cfg,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            } catch (err) {
+              console.warn('Firestore image_settings sync failed:', err);
+            }
+          }
+          showToast('Saved!', `Image & Poster Settings updated (${cfg.dimension ? cfg.dimension + '×' + cfg.dimension + ' px' : 'Original'}).`);
+        });
+      })();
 
       // Tech Hub products are loaded from Firebase via loadData()
     });

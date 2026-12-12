@@ -1,11 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
   const navActions = document.querySelector('.nav-actions');
 
-  // 1. Inject Mobile News & Media Button if not already present
+  // 1. Inject Mobile Market Insights Button if not already present
   if (navActions && !document.getElementById('mobile-nav-news-btn')) {
     const isBlog = window.location.pathname.includes('blog.html') || window.location.pathname.includes('article.html');
     const newsBtnHtml = `
-      <a href="blog.html" class="nav-icon nav-news-icon-btn ${isBlog ? 'active' : ''}" id="mobile-nav-news-btn" aria-label="News &amp; Media" title="News &amp; Media">
+      <a href="blog.html" class="nav-icon nav-news-icon-btn ${isBlog ? 'active' : ''}" id="mobile-nav-news-btn" aria-label="Market Insights" title="Market Insights">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 4v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7.5L16.5 2H6a2 2 0 0 0-2 2Z"></path>
           <polyline points="16 2 16 8 22 8"></polyline>
