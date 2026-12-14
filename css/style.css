@@ -2292,13 +2292,17 @@ section,
 .site-footer.rgp-footer {
   background: #000000;
   border-top: 1px solid rgba(245, 158, 11, 0.2);
-  padding: 56px 24px 56px;
+  padding: 56px 24px 88px;
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #a3a3a3;
+  box-sizing: border-box;
 }
 .site-footer.rgp-footer a {
   min-height: 0 !important;
   line-height: inherit;
+}
+.site-footer.rgp-footer a.rgp-wa-btn {
+  min-height: 40px !important;
 }
 .rgp-footer-container {
   max-width: 1400px;
@@ -2316,11 +2320,11 @@ section,
     padding: 64px 32px 56px;
   }
   .rgp-footer-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     padding-bottom: 64px;
   }
   .rgp-footer-brand {
-    grid-column: span 2 / span 2;
+    grid-column: 1 / -1;
   }
 }
 @media (min-width: 1024px) {
@@ -2437,6 +2441,8 @@ section,
   text-decoration: none;
   display: inline;
   vertical-align: baseline;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition: color 0.2s ease;
 }
 .rgp-contact-list a:hover {
@@ -3251,23 +3257,6 @@ section,
     pointer-events: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-  }
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    background: rgba(0, 0, 0, 0.75) !important;
-    backdrop-filter: blur(4px) !important;
-    -webkit-backdrop-filter: blur(4px) !important;
-    z-index: 10000 !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-    transition: opacity 0.3s ease, visibility 0.3s ease !important;
   }
   .nav-overlay.show {
     opacity: 1 !important;

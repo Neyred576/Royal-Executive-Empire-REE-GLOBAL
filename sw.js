@@ -1,11 +1,12 @@
-const CACHE_NAME = 'reel-cache-v4';
+const CACHE_NAME = 'reel-cache-v5';
 const urlsToCache = [
   '/',
   '/index.html',
   '/about.html',
   '/shop.html',
   '/contact.html',
-  '/css/styles.css', 
+  '/css/style.css?v=43',
+  '/css/responsive.css?v=43',
   '/js/main.js',
   '/manifest.json',
   '/Images/BG/logo%20bg.png',
