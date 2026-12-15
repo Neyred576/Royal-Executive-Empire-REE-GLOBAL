@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>REEL Holding Desk | REEL Admin Office</title>
+  <link rel="icon" type="image/png" href="/Images/BG/reel_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/office.css?v=5" />
+  <link rel="manifest" href="/manifest.json" />
+</head>
+<body id="admin-dashboard" class="auth-pending" data-page="holding">
+  <div class="office-shell">
+    <aside class="office-sidebar" id="office-sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="office-main">
+      <header class="office-topbar" id="office-topbar"></header>
+
+      <div class="office-content">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Main Empire Holding</div>
+            <h1 class="page-title">REEL Holding Desk</h1>
+            <p class="page-subtitle">Manage Blogs across all sites, Post Scheduler, Push Broadcasts, and 3000 &times; 3000 px Poster Settings.</p>
+          </div>
+          <div class="page-actions">
+            <a href="../blog.html" target="_blank" rel="noopener noreferrer" class="btn-outline">View Market Insights &nearr;</a>
+          </div>
+        </div>
+
+        <!-- Clean Sub-Tab Navigation -->
+        <div class="sub-tabs" id="holding-subtabs">
+          <button type="button" class="sub-tab-btn active" data-tab="blog">Manage Blog (All Sites)</button>
+          <button type="button" class="sub-tab-btn" data-tab="scheduler">Post Scheduler</button>
+          <button type="button" class="sub-tab-btn" data-tab="notifications">Push Alerts &amp; Broadcast</button>
+          <button type="button" class="sub-tab-btn" data-tab="image-settings">Image &amp; Poster Settings</button>
+        </div>
+
+        <!-- TAB 1: MANAGE BLOG & SPOTLIGHT -->
+        <section id="sec-blog" class="admin-section active">
+          <div class="admin-grid">
+            <div class="glass-card">
+              <div class="card-head-row">
+                <h2 class="card-title">New Blog Post</h2>
+              </div>
+              <form id="form-blog">
+                <div class="form-group">
+                  <label>Post Title *</label>
+                  <input type="text" id="blog-title" placeholder="e.g. The Future of Luxury Real Estate" required />
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label>Category *</label>
+                    <select id="blog-cat" required>
+                      <option value="REEL Tech Hub">REEL Tech Hub</option>
+                      <option value="REEL Auto">REEL Auto</option>
+                      <option value="REEL Properties">REEL Properties</option>
+                      <option value="REEL Global Palace">REEL Global Palace</option>
+                      <option value="Partners">Partners</option>
+                      <option value="Company News">Company News</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Image Focus (Thumbnail Position)</label>
+                    <select id="blog-img-pos">
+                      <option value="center center">Center (default)</option>
+                      <option value="top center">Top — show face/head</option>
+                      <option value="bottom center">Bottom</option>
+                      <option value="center left">Left side</option>
+                      <option value="center right">Right side</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Article Tags (Comma-separated for Google SEO &amp; site filtering)</label>
+                  <input type="text" id="blog-tags" placeholder="e.g. Luxury, RealEstate, Technology, Investment, Africa" />
+                </div>
+                <div class="form-group">
+                  <label>Cover Image File *</label>
+                  <input type="file" id="blog-img" accept="image/*" required class="file-drop" />
+                </div>
+                <div class="form-group" style="padding:14px; background:rgba(212,175,55,0.04); border-radius:10px; border:1px solid var(--border);">
+                  <label style="color:var(--gold-bright); display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                    <span>Thumbnail Display Mode (3000 &times; 3000 px Standard)</span>
+                    <span id="blog-fit-mode-tag" style="background:var(--amber-soft);color:var(--gold-bright);padding:2px 8px;border-radius:6px;font-size:0.68rem;">1:1 Square</span>
+                  </label>
+                  <select id="blog-image-fit">
+                    <option value="1-1" selected>1:1 Square · 3000&times;3000 px Poster (Fit, No Crop — Default)</option>
+                    <option value="1-1-crop">1:1 Square · 3000&times;3000 px Poster (Fill / Crop)</option>
+                    <option value="contain">Fit in Frame (No Crop) — 100% visible</option>
+                    <option value="16-9">16:9 Widescreen (Fit) — landscape ratio</option>
+                    <option value="16-9-crop">16:9 Widescreen (Fill / Crop) — widescreen banner</option>
+                    <option value="4-3">4:3 Standard (Fit) — classic photo</option>
+                    <option value="4-3-crop">4:3 Standard (Fill / Crop) — cropped</option>
+                    <option value="cover">Fill Frame (Cover) — classic card fill</option>
+                  </select>
+                  <div id="blog-fit-preview-wrap" style="display:none;margin-top:10px;border:1px dashed var(--border-strong);border-radius:8px;overflow:hidden;background:#0B0B0B;padding:10px;">
+                    <div id="blog-fit-preview-frame" style="width:100%;max-width:320px;margin:0 auto;position:relative;background:#000;border-radius:6px;overflow:hidden;">
+                      <img id="blog-fit-preview-img" src="" alt="Preview" style="width:100%;display:block;" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                    <label style="margin:0;">Content Editor</label>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <span id="word-count-display" style="font-size:0.72rem; color:var(--text-faint);">0 words</span>
+                      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;font-size:0.7rem;color:var(--text-muted);">
+                        <input type="checkbox" id="word-limit-toggle" checked style="accent-color:var(--amber);" />
+                        1000-word limit
+                      </label>
+                    </div>
+                  </div>
+                  <div class="ql-editor-wrapper">
+                    <div id="blog-quill-editor"></div>
+                    <div class="ql-word-count-bar">
+                      <span id="ql-word-info">0 words &bull; 0 characters</span>
+                      <span>RICH TEXT EDITOR</span>
+                    </div>
+                  </div>
+                  <input type="hidden" id="blog-content" />
+                </div>
+
+                <!-- SEO Accordion -->
+                <div class="seo-panel" id="seo-panel">
+                  <button type="button" class="seo-panel-toggle" id="seo-panel-toggle" aria-expanded="false">
+                    <span class="seo-toggle-left">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                      SEO &amp; Metadata
+                    </span>
+                    <svg class="seo-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="seo-panel-body" id="seo-panel-body">
+                    <div class="form-group">
+                      <label>Focus Keyword</label>
+                      <input type="text" id="blog-seo-keyword" placeholder="e.g. executive infrastructure Africa" maxlength="80" />
+                    </div>
+                    <div class="form-group">
+                      <label>SEO / Meta Title</label>
+                      <input type="text" id="blog-seo-title" placeholder="e.g. Executive Infrastructure in Africa | REEL Insights" maxlength="80" />
+                      <div class="seo-counter">
+                        <span style="color:var(--text-faint);">Ideal: 50–60 chars</span>
+                        <div class="seo-counter-bar-wrap"><div class="seo-counter-bar" id="seo-title-bar"></div></div>
+                        <span id="seo-title-count" style="color:var(--text-faint);">0 / 60</span>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label>Meta Description</label>
+                      <textarea id="blog-seo-desc" placeholder="Brief summary for search results..." maxlength="200" rows="2"></textarea>
+                      <div class="seo-counter">
+                        <span style="color:var(--text-faint);">Ideal: 120–160 chars</span>
+                        <div class="seo-counter-bar-wrap"><div class="seo-counter-bar" id="seo-desc-bar"></div></div>
+                        <span id="seo-desc-count" style="color:var(--text-faint);">0 / 160</span>
+                      </div>
+                    </div>
+                    <div class="serp-label">Google Preview</div>
+                    <div class="serp-preview">
+                      <div class="serp-url" id="serp-url">reelholding.com.ng &rsaquo; blog</div>
+                      <div class="serp-title" id="serp-title-preview">Your SEO Title will appear here</div>
+                      <div class="serp-desc" id="serp-desc-preview">Your meta description will appear here.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" style="padding:14px; background:rgba(212,175,55,0.04); border-radius:10px; border:1px solid var(--border);">
+                  <label style="color:var(--gold-bright);">Publishing Schedule</label>
+                  <select id="blog-status">
+                    <option value="published">Publish Immediately</option>
+                    <option value="scheduled">Schedule for Later</option>
+                    <option value="archived">Archived (Hide from Public)</option>
+                  </select>
+                </div>
+
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <button type="submit" id="btn-save-blog" class="btn-submit">Publish Post</button>
+                  <button type="button" id="btn-cancel-blog" class="btn-ghost" style="display:none; white-space:nowrap;" onclick="window.cancelBlogEdit()">Cancel Edit</button>
+                </div>
+              </form>
+
+              <!-- REEL Spotlight Video -->
+              <div style="border-top:1px solid var(--border); margin-top:24px; padding-top:18px;">
+                <h3 class="card-title" style="margin-bottom:8px;color:var(--gold-bright);">REEL Spotlight Video (Market Insights)</h3>
+                <p style="font-size:0.76rem;color:var(--text-muted);margin-bottom:12px;">Paste a YouTube link to feature in the REEL SPOTLIGHT box.</p>
+                <div class="form-group"><input type="url" id="blog-video-url" placeholder="https://www.youtube.com/watch?v=... or Shorts" /></div>
+                <div class="form-grid-2" style="gap:10px;margin-bottom:12px;">
+                  <select id="blog-video-orientation" class="list-filter-select" style="width:100%;padding:9px 10px;">
+                    <option value="portrait" selected>Portrait (9:16) — Shorts</option>
+                    <option value="landscape">Landscape (16:9) — Standard</option>
+                  </select>
+                  <input type="text" id="blog-video-title" class="list-search" placeholder="Video Title (Optional)" />
+                </div>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <button type="button" id="btn-publish-spotlight" class="btn-primary" style="font-size:0.78rem;">Publish Spotlight</button>
+                  <button type="button" id="btn-clear-spotlight" class="btn-delete" style="font-size:0.76rem;">Reset to Logo</button>
+                  <span id="spotlight-btn-status" style="font-size:0.74rem; color:var(--emerald-light); display:none; font-weight:600;">Spotlight Live</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card-flat">
+              <div class="card-head-row">
+                <h2 class="card-title">Published Posts</h2>
+                <span id="blog-count-badge" class="division-pass-count">0 Posts</span>
+              </div>
+              <div class="list-toolbar">
+                <input type="text" id="blog-search" class="list-search" placeholder="Search blog titles or category..." />
+                <select id="blog-filter-status" class="list-filter-select">
+                  <option value="ALL">All Status</option>
+                  <option value="PUBLISHED">Published</option>
+                  <option value="SCHEDULED">Scheduled</option>
+                  <option value="ARCHIVED">Archived</option>
+                </select>
+              </div>
+              <div id="blog-list" class="admin-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SCHEDULER -->
+        <section id="sec-scheduler" class="admin-section">
+          <div class="glass-card-flat">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">Content Scheduler</h2>
+                <p style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">View and manage all upcoming scheduled content across Blogs, Properties, Store &amp; Divisions.</p>
+              </div>
+            </div>
+            <div id="scheduler-list" class="admin-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PUSH ALERTS & BROADCAST -->
+        <section id="sec-notifications" class="admin-section">
+          <div class="broadcast-container">
+            <div class="bc-card">
+              <h3>Send a New Broadcast Message</h3>
+              <textarea id="bc-input" class="bc-input" maxlength="300" placeholder="Write your message here... e.g. 'New arrivals just dropped! Shop now for exclusive deals.'"></textarea>
+              <div class="bc-footer">
+                <span class="bc-char-count" id="bc-count">0/300</span>
+                <button type="button" class="bc-btn" id="bc-send-btn">Send Broadcast</button>
+              </div>
+              <div class="bc-preview-box">
+                <h4>LIVE PREVIEW</h4>
+                <div class="bc-preview-card">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" width="18" height="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+                  <span id="bc-preview">Your message will appear here...</span>
+                </div>
+              </div>
+            </div>
+            <div class="bc-card">
+              <h3>History &amp; Status</h3>
+              <p class="bc-history-subtitle">Active notifications appear on customer screens instantly.</p>
+              <div id="bc-history-list" style="max-height:420px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: IMAGE & POSTER SETTINGS -->
+        <section id="sec-image-settings" class="admin-section">
+          <div class="admin-grid">
+            <div class="glass-card">
+              <div class="card-head-row">
+                <h2 class="card-title">Global Poster &amp; Product Resolution (3000 &times; 3000 px)</h2>
+              </div>
+              <form id="form-image-settings">
+                <div class="form-group">
+                  <label>Target Image Dimensions (Width &times; Height)</label>
+                  <select id="setting-img-dimension">
+                    <option value="3000" selected>3000 &times; 3000 px — High-Res Square Poster &amp; Product Standard (Default)</option>
+                    <option value="2048">2048 &times; 2048 px — Medium-High Square</option>
+                    <option value="1200">1200 &times; 1200 px — Compact Web Square</option>
+                    <option value="0">Original Upload Size (No Resizing)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Default Card Display Mode (Main Website &amp; Divisions)</label>
+                  <select id="setting-img-fit">
+                    <option value="1-1" selected>1:1 Square Fit (3000 &times; 3000 px — Full Poster Visible, No Crop)</option>
+                    <option value="1-1-crop">1:1 Square Fill (3000 &times; 3000 px — Edge-to-Edge Cover)</option>
+                    <option value="contain">Fit in Frame (Contain)</option>
+                    <option value="cover">Fill Frame (Cover)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--amber-soft);border:1px solid var(--border);border-radius:10px;">
+                  <input type="checkbox" id="setting-img-normalize" checked style="width:18px;height:18px;accent-color:var(--amber);" />
+                  <label for="setting-img-normalize" style="margin:0;cursor:pointer;font-size:0.82rem;color:#fff;text-transform:none;letter-spacing:0;">
+                    Auto-format uploads to exact <strong>3000 &times; 3000 px</strong> square canvas on upload
+                  </label>
+                </div>
+                <button type="submit" class="btn-submit">Save Image &amp; Poster Settings</button>
+              </form>
+            </div>
+            <div class="glass-card-flat">
+              <div class="card-head-row">
+                <h2 class="card-title">Active Standard Summary</h2>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;font-size:0.84rem;color:var(--text-muted);">
+                <div style="padding:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:10px;">
+                  <strong style="color:var(--gold-bright);">Target Resolution:</strong> <span id="summary-img-dim">3000 &times; 3000 px</span>
+                </div>
+                <div style="padding:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:10px;">
+                  <strong style="color:var(--gold-bright);">Applied Across:</strong> Market Insights (Main Website), REEL Tech Hub, REEL Properties, REEL Auto Centre, and REEL Global Palace.
+                </div>
+                <div style="padding:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:10px;">
+                  <strong style="color:var(--gold-bright);">Display Aspect Ratio:</strong> <code>1 : 1</code> square frames ensure 3000 &times; 3000 px flyers and product posters never get clipped or distorted.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULER MODAL -->
+  <div class="schedule-modal-overlay" id="schedule-modal-overlay">
+    <div class="schedule-modal">
+      <h2>Schedule Publish Time</h2>
+      <p>Select exactly when you want this item to go live on the website.</p>
+      <input type="datetime-local" id="global-schedule-time" />
+      <div class="schedule-modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeScheduleModal()">Cancel</button>
+        <button type="button" class="btn-confirm" onclick="confirmScheduleTime()">Set Time</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-init.js"></script>
+  <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+  <script src="js/office-core.js?v=5"></script>
+  <script src="/js/pwa.js"></script>
+  <script>
+    let blogs = [];
+    let blogQuill = null;
+
+    // ── Sub-Tab Routing (supports #blog, #scheduler, #notifications, #image-settings) ──
+    function activateHoldingTab(tabKey) {
+      const valid = ['blog', 'scheduler', 'notifications', 'image-settings'];
+      const key = valid.includes(tabKey) ? tabKey : 'blog';
+      document.querySelectorAll('#holding-subtabs .sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+      const sec = document.getElementById('sec-' + key);
+      if (sec) sec.classList.add('active');
+    }
+    document.querySelectorAll('#holding-subtabs .sub-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activateHoldingTab(btn.dataset.tab);
+        history.replaceState(null, '', '#' + btn.dataset.tab);
+      });
+    });
+    const syncHashTab = () => { if (location.hash) activateHoldingTab(location.hash.replace('#', '')); };
+    window.addEventListener('hashchange', syncHashTab);
+    syncHashTab();
+
+    // ── Quill & Word Limit (Fixed to count Quill plain text!) ──
+    const WORD_LIMIT = 1000;
+    const countWords = (txt) => (txt || '').trim().split(/\s+/).filter(Boolean).length;
+    function updateBlogWordCount() {
+      const text = blogQuill ? blogQuill.getText().trim() : (document.getElementById('blog-content').value || '');
+      const words = countWords(text);
+      const chars = text.length;
+      const limitOn = document.getElementById('word-limit-toggle').checked;
+      const qlInfo = document.getElementById('ql-word-info');
+      const hdrInfo = document.getElementById('word-count-display');
+      if (qlInfo) qlInfo.textContent = `${words} words · ${chars} characters`;
+      if (hdrInfo) {
+        hdrInfo.textContent = limitOn ? `${words} / ${WORD_LIMIT} words` : `${words} words (No limit)`;
+        hdrInfo.style.color = (limitOn && words > WORD_LIMIT) ? 'var(--danger)' : 'var(--text-faint)';
+      }
+      return words;
+    }
+
+    if (document.getElementById('blog-quill-editor') && typeof Quill !== 'undefined') {
+      blogQuill = new Quill('#blog-quill-editor', {
+        theme: 'snow',
+        placeholder: 'Write your full executive blog post here…',
+        modules: {
+          toolbar: [
+            [{ header: [1, 2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ color: [] }, { background: [] }],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            ['link', 'clean']
+          ]
+        }
+      });
+      blogQuill.on('text-change', updateBlogWordCount);
+    }
+    document.getElementById('word-limit-toggle').addEventListener('change', updateBlogWordCount);
+
+    // ── SEO Accordion & Live SERP Preview ──
+    const seoPanel = document.getElementById('seo-panel');
+    document.getElementById('seo-panel-toggle').addEventListener('click', () => {
+      const open = seoPanel.classList.toggle('open');
+      document.getElementById('seo-panel-toggle').setAttribute('aria-expanded', open);
+    });
+    const updateSeoBar = (val, ideal, max, barEl, countEl, lblMax) => {
+      const len = val.length;
+      barEl.style.width = Math.min(100, (len / max) * 100) + '%';
+      barEl.classList.remove('warn', 'over');
+      if (len > max) barEl.classList.add('over');
+      else if (len > ideal) barEl.classList.add('warn');
+      countEl.textContent = `${len} / ${lblMax}`;
+    };
+    document.getElementById('blog-seo-title').addEventListener('input', (e) => {
+      updateSeoBar(e.target.value, 60, 80, document.getElementById('seo-title-bar'), document.getElementById('seo-title-count'), 60);
+      document.getElementById('serp-title-preview').textContent = e.target.value || 'Your SEO Title will appear here';
+    });
+    document.getElementById('blog-seo-desc').addEventListener('input', (e) => {
+      updateSeoBar(e.target.value, 160, 200, document.getElementById('seo-desc-bar'), document.getElementById('seo-desc-count'), 160);
+      document.getElementById('serp-desc-preview').textContent = e.target.value || 'Your meta description will appear here.';
+    });
+
+    // ── Image Fit Preview (Blog) ──
+    const updateBlogFitPreview = window.bindImageFitPreview({
+      fileInputId: 'blog-img',
+      fitSelectId: 'blog-image-fit',
+      previewBoxId: 'blog-fit-preview-wrap',
+      previewFrameId: 'blog-fit-preview-frame',
+      previewImgId: 'blog-fit-preview-img',
+      modeTagId: 'blog-fit-mode-tag'
+    });
+
+    // ── Schedule Selector Trigger ──
+    ['blog-status'].forEach((id) => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      sel.addEventListener('change', () => {
+        if (sel.value === 'scheduled') {
+          window.activeScheduleSelect = sel;
+          document.getElementById('global-schedule-time').value = '';
+          document.getElementById('schedule-modal-overlay').style.display = 'flex';
+        }
+      });
+    });
+
+    // ── Render Blogs List ──
+    function renderBlogsList() {
+      const q = document.getElementById('blog-search')?.value || '';
+      const st = document.getElementById('blog-filter-status')?.value || 'ALL';
+      document.getElementById('blog-count-badge').textContent = `${blogs.length} Posts`;
+      window.renderEntityList({
+        arr: blogs,
+        containerId: 'blog-list',
+        type: 'blog',
+        col: 'blogs',
+        searchQuery: q,
+        statusFilter: st,
+        statusOptions: ['published', 'scheduled', 'archived'],
+        onAfterDelete: renderBlogsList,
+        onAfterToggle: renderBlogsList,
+        onDuplicate: (itemData) => {
+          activateHoldingTab('blog');
+          document.getElementById('blog-title').value = `Copy of ${itemData.title || ''}`;
+          if (itemData.category) document.getElementById('blog-cat').value = itemData.category;
+          document.getElementById('blog-tags').value = itemData.tags || '';
+          if (blogQuill) blogQuill.root.innerHTML = itemData.content || '';
+          document.getElementById('blog-content').value = itemData.content || '';
+          if (itemData.imagePos) document.getElementById('blog-img-pos').value = itemData.imagePos;
+          document.getElementById('blog-image-fit').value = itemData.imageFit || '1-1';
+          updateBlogFitPreview();
+          document.getElementById('blog-status').value = 'published';
+          document.getElementById('blog-seo-keyword').value = itemData.seoKeyword || '';
+          document.getElementById('blog-seo-title').value = itemData.seoTitle || '';
+          document.getElementById('blog-seo-desc').value = itemData.seoDesc || '';
+          const form = document.getElementById('form-blog');
+          delete form.dataset.editId;
+          form.dataset.editImage = itemData.image || '';
+          if (itemData.image) {
+            document.getElementById('blog-fit-preview-img').src = window.formatAdminImg(itemData.image);
+            document.getElementById('blog-fit-preview-wrap').style.display = 'block';
+            document.getElementById('blog-img').removeAttribute('required');
+          }
+          document.getElementById('btn-save-blog').textContent = 'Publish Cloned Post';
+          document.getElementById('btn-cancel-blog').style.display = '';
+          updateBlogWordCount();
+          window.showToast('Cloned', 'Edit details and publish as a new post.');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        onEdit: (itemData, id) => {
+          activateHoldingTab('blog');
+          document.getElementById('blog-title').value = itemData.title || '';
+          if (itemData.category) document.getElementById('blog-cat').value = itemData.category;
+          document.getElementById('blog-tags').value = itemData.tags || '';
+          if (blogQuill) blogQuill.root.innerHTML = itemData.content || '';
+          document.getElementById('blog-content').value = itemData.content || '';
+          if (itemData.imagePos) document.getElementById('blog-img-pos').value = itemData.imagePos;
+          document.getElementById('blog-image-fit').value = itemData.imageFit || '1-1';
+          updateBlogFitPreview();
+          if (itemData.status) document.getElementById('blog-status').value = itemData.status;
+          window.pendingScheduleTime = itemData.scheduleTime || null;
+          document.getElementById('blog-seo-keyword').value = itemData.seoKeyword || '';
+          document.getElementById('blog-seo-title').value = itemData.seoTitle || '';
+          document.getElementById('blog-seo-desc').value = itemData.seoDesc || '';
+          if (itemData.image) {
+            document.getElementById('blog-fit-preview-img').src = window.formatAdminImg(itemData.image);
+            document.getElementById('blog-fit-preview-wrap').style.display = 'block';
+          }
+          document.getElementById('blog-img').removeAttribute('required');
+          const form = document.getElementById('form-blog');
+          form.dataset.editId = id;
+          form.dataset.editImage = itemData.image || '';
+          document.getElementById('btn-save-blog').textContent = 'Update Blog Post';
+          document.getElementById('btn-cancel-blog').style.display = '';
+          updateBlogWordCount();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+
+    window.cancelBlogEdit = function () {
+      const form = document.getElementById('form-blog');
+      form.reset();
+      delete form.dataset.editId;
+      delete form.dataset.editImage;
+      if (blogQuill) blogQuill.root.innerHTML = '';
+      document.getElementById('blog-img').setAttribute('required', 'required');
+      document.getElementById('blog-fit-preview-wrap').style.display = 'none';
+      document.getElementById('btn-save-blog').textContent = 'Publish Post';
+      document.getElementById('btn-cancel-blog').style.display = 'none';
+      window.pendingScheduleTime = null;
+      const cfg = window.getReelImageSettings();
+      document.getElementById('blog-image-fit').value = cfg.defaultFit;
+      updateBlogWordCount();
+    };
+
+    document.getElementById('blog-search').addEventListener('input', renderBlogsList);
+    document.getElementById('blog-filter-status').addEventListener('change', renderBlogsList);
+
+    // Blog Form Submit
+    document.getElementById('form-blog').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const words = updateBlogWordCount();
+      if (document.getElementById('word-limit-toggle').checked && words > WORD_LIMIT) {
+        window.showToast('Limit Exceeded', `Blog content cannot exceed ${WORD_LIMIT} words.`, 'delete');
+        return;
+      }
+
+      const form = e.target;
+      const editId = form.dataset.editId || null;
+      const file = document.getElementById('blog-img').files[0];
+      if (!file && !editId && !form.dataset.editImage) { window.showToast('No Image', 'Please select a cover image.', 'delete'); return; }
+
+      const statusVal = document.getElementById('blog-status').value;
+      if (statusVal === 'scheduled' && !window.pendingScheduleTime) {
+        window.showToast('Error', 'Please set a schedule date & time before saving.', 'delete');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-blog');
+      const oldText = btn.textContent;
+      btn.textContent = file ? 'Uploading Image...' : 'Saving...';
+      btn.disabled = true;
+
+      try {
+        let imageUrl = form.dataset.editImage || '';
+        if (file) {
+          imageUrl = await window.uploadOrCompressImage(file);
+          btn.textContent = 'Saving...';
+        }
+        let contentStr = blogQuill ? blogQuill.root.innerHTML : document.getElementById('blog-content').value;
+        if (contentStr === '<p><br></p>') contentStr = '';
+
+        const payload = {
+          title: document.getElementById('blog-title').value.trim(),
+          category: document.getElementById('blog-cat').value,
+          tags: document.getElementById('blog-tags').value.trim(),
+          seoKeyword: document.getElementById('blog-seo-keyword').value.trim(),
+          seoTitle: document.getElementById('blog-seo-title').value.trim(),
+          seoDesc: document.getElementById('blog-seo-desc').value.trim(),
+          content: contentStr,
+          image: imageUrl,
+          imagePos: document.getElementById('blog-img-pos').value,
+          imageFit: document.getElementById('blog-image-fit').value || '1-1',
+          date: (statusVal === 'scheduled' && window.pendingScheduleTime)
+            ? new Date(window.pendingScheduleTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          status: statusVal,
+          scheduleTime: statusVal === 'scheduled' ? window.pendingScheduleTime : null
+        };
+
+        if (editId) {
+          await window.db.collection('blogs').doc(editId).update(payload);
+          const idx = blogs.findIndex((b) => b.id === editId);
+          if (idx !== -1) blogs[idx] = { id: editId, ...payload };
+          window.showToast('Updated!', 'Blog post updated successfully.');
+        } else {
+          payload.timestamp = firebase.firestore.FieldValue.serverTimestamp();
+          const docRef = await window.db.collection('blogs').add(payload);
+          blogs.unshift({ id: docRef.id, ...payload });
+          window.showToast('Published!', 'Blog post published successfully.');
+        }
+
+        window.cancelBlogEdit();
+        renderBlogsList();
+        window.refreshSidebarBadges();
+      } catch (err) {
+        console.error(err);
+        window.showToast('Error', err.message || 'Failed to save blog.', 'delete');
+        btn.textContent = oldText;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ── Spotlight Video ──
+    function extractYtId(url) {
+      const m = (url || '').match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+      return (m && m[2].length === 11) ? m[2] : null;
+    }
+    document.getElementById('btn-publish-spotlight').addEventListener('click', async () => {
+      const vUrl = document.getElementById('blog-video-url').value.trim();
+      const vOr = document.getElementById('blog-video-orientation').value;
+      const vTitle = document.getElementById('blog-video-title').value.trim();
+      if (!vUrl || !extractYtId(vUrl)) { window.showToast('Invalid Link', 'Please enter a valid YouTube or Shorts URL.', 'delete'); return; }
+      const btn = document.getElementById('btn-publish-spotlight');
+      btn.disabled = true; btn.textContent = 'Publishing...';
+      try {
+        const payload = { videoUrl: vUrl, videoOrientation: vOr, videoTitle: vTitle || 'REEL Spotlight', updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+        await window.db.collection('site_settings').doc('video_spotlight').set(payload, { merge: true });
+        localStorage.setItem('reel_video_spotlight', JSON.stringify({ videoUrl: vUrl, videoOrientation: vOr, videoTitle: vTitle || 'REEL Spotlight' }));
+        document.getElementById('spotlight-btn-status').style.display = 'inline-block';
+        window.showToast('Spotlight Live!', 'Video is now active in Market Insights Spotlight.');
+      } catch (err) {
+        window.showToast('Error', err.message || 'Failed to publish spotlight.', 'delete');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Publish Spotlight';
+      }
+    });
+    document.getElementById('btn-clear-spotlight').addEventListener('click', async () => {
+      if (!confirm('Reset the spotlight video back to the REEL Logo?')) return;
+      await window.db.collection('site_settings').doc('video_spotlight').delete().catch(() => {});
+      localStorage.removeItem('reel_video_spotlight');
+      document.getElementById('blog-video-url').value = '';
+      document.getElementById('blog-video-title').value = '';
+      document.getElementById('spotlight-btn-status').style.display = 'none';
+      window.showToast('Reset Complete', 'Spotlight reset to REEL Logo.');
+    });
+
+    // ── Scheduler Listener (Fixed: properties instead of portfolio + includes all divisions) ──
+    function renderSchedulerList(items) {
+      const container = document.getElementById('scheduler-list');
+      if (!items || items.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>No scheduled content yet. Choose "Schedule for Later" when publishing a post or item.</p></div>';
+        return;
+      }
+      items.sort((a, b) => new Date(a.scheduleTime) - new Date(b.scheduleTime));
+      container.innerHTML = items.map((item) => `
+        <div class="admin-list-item" style="flex-direction:column;align-items:flex-start;gap:10px;">
+          <div style="display:flex;align-items:center;gap:12px;width:100%;">
+            ${item.image ? `<div class="item-thumb"><img src="${window.formatAdminImg(item.image)}" alt="" /></div>` : ''}
+            <div style="flex:1;min-width:0;">
+              <span style="font-size:0.68rem;color:var(--amber);font-weight:700;text-transform:uppercase;">${item._type}</span>
+              <strong style="display:block;">${window.escapeHtml(item.title || item.name)}</strong>
+              <span style="font-size:0.76rem;color:var(--text-faint);">${item.scheduleTime ? new Date(item.scheduleTime).toLocaleString() : 'No time set'}</span>
+            </div>
+            <button type="button" class="btn-outline sched-publish-btn" data-id="${item.id}" data-col="${item._col}" style="color:var(--emerald-light);border-color:var(--emerald-border);font-size:0.74rem;padding:5px 10px;">Publish Now</button>
+            <button type="button" class="btn-delete sched-delete" data-id="${item.id}" data-col="${item._col}">Delete</button>
+          </div>
+          <div style="width:100%;display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="datetime-local" class="list-search sched-time-edit" data-id="${item.id}" value="${item.scheduleTime || ''}" />
+            <button type="button" class="btn-primary sched-save-btn" data-id="${item.id}" data-col="${item._col}" style="padding:7px 14px;font-size:0.78rem;">Save Time</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.sched-publish-btn').forEach(b => b.addEventListener('click', async () => {
+        b.disabled = true; b.textContent = 'Publishing...';
+        await window.db.collection(b.dataset.col).doc(b.dataset.id).update({ status: 'published', scheduleTime: null });
+        window.showToast('Published Live!', 'Scheduled item is now live.');
+        window.refreshSidebarBadges();
+      }));
+      container.querySelectorAll('.sched-delete').forEach(b => b.addEventListener('click', async () => {
+        if (!confirm('Delete this scheduled item?')) return;
+        await window.db.collection(b.dataset.col).doc(b.dataset.id).delete();
+        window.showToast('Deleted', 'Scheduled item removed.', 'delete');
+      }));
+      container.querySelectorAll('.sched-save-btn').forEach(b => b.addEventListener('click', async () => {
+        const inp = container.querySelector(`.sched-time-edit[data-id="${b.dataset.id}"]`);
+        if (!inp || !inp.value) { window.showToast('No Time', 'Pick a time first.', 'delete'); return; }
+        await window.db.collection(b.dataset.col).doc(b.dataset.id).update({ scheduleTime: inp.value });
+        window.showToast('Updated', 'Schedule time saved!');
+      }));
+    }
+
+    // ── Broadcast Center ──
+    const bcInput = document.getElementById('bc-input');
+    bcInput.addEventListener('input', () => {
+      document.getElementById('bc-count').textContent = `${bcInput.value.length}/300`;
+      document.getElementById('bc-preview').textContent = bcInput.value.trim() || 'Your message will appear here...';
+    });
+    document.getElementById('bc-send-btn').addEventListener('click', async () => {
+      const body = bcInput.value.trim();
+      if (!body) { window.showToast('Empty', 'Please write a message first.', 'delete'); return; }
+      const btn = document.getElementById('bc-send-btn');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        await window.db.collection('notifications').add({ title: 'New from REEL', message: body, timestamp: Date.now() });
+        bcInput.value = '';
+        document.getElementById('bc-count').textContent = '0/300';
+        document.getElementById('bc-preview').textContent = 'Your message will appear here...';
+        window.showToast('Broadcast Sent!', 'Notification pushed to all active users.');
+      } catch (err) {
+        window.showToast('Error', 'Failed: ' + err.message, 'delete');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Send Broadcast';
+      }
+    });
+    window.deleteNotification = async function (id) {
+      if (!confirm('Delete this notification from history?')) return;
+      await window.db.collection('notifications').doc(id).delete();
+      window.showToast('Deleted', 'Notification removed.', 'delete');
+    };
+
+    // ── Image & Poster Settings (3000 x 3000 px) ──
+    function syncImgSettingsUI(cfg) {
+      document.getElementById('setting-img-dimension').value = String(cfg.dimension);
+      document.getElementById('setting-img-fit').value = cfg.defaultFit;
+      document.getElementById('setting-img-normalize').checked = cfg.normalizeSquare;
+      document.getElementById('summary-img-dim').textContent = cfg.dimension ? `${cfg.dimension} × ${cfg.dimension} px` : 'Original Upload Size';
+      if (!document.getElementById('form-blog').dataset.editId) {
+        document.getElementById('blog-image-fit').value = cfg.defaultFit;
+        updateBlogFitPreview();
+      }
+    }
+    syncImgSettingsUI(window.getReelImageSettings());
+    document.getElementById('form-image-settings').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cfg = {
+        dimension: Number(document.getElementById('setting-img-dimension').value),
+        defaultFit: document.getElementById('setting-img-fit').value,
+        normalizeSquare: Boolean(document.getElementById('setting-img-normalize').checked)
+      };
+      localStorage.setItem('reel_image_settings_v1', JSON.stringify(cfg));
+      syncImgSettingsUI(cfg);
+      await window.db.collection('site_settings').doc('image_settings').set({ ...cfg, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
+      window.showToast('Saved!', `Image & Poster Settings updated (${cfg.dimension ? cfg.dimension + '×' + cfg.dimension + ' px' : 'Original'}).`);
+    });
+
+    // ── Boot & Load Holding Collections ──
+    window.initOfficePage(async () => {
+      const [blogSnap, spotDoc, imgDoc] = await Promise.all([
+        window.db.collection('blogs').orderBy('timestamp', 'desc').get(),
+        window.db.collection('site_settings').doc('video_spotlight').get().catch(() => ({ exists: false })),
+        window.db.collection('site_settings').doc('image_settings').get().catch(() => ({ exists: false }))
+      ]);
+
+      blogs = blogSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderBlogsList();
+
+      if (spotDoc.exists) {
+        const d = spotDoc.data();
+        if (d.videoUrl) document.getElementById('blog-video-url').value = d.videoUrl;
+        if (d.videoOrientation) document.getElementById('blog-video-orientation').value = d.videoOrientation;
+        if (d.videoTitle) document.getElementById('blog-video-title').value = d.videoTitle;
+        document.getElementById('spotlight-btn-status').style.display = 'inline-block';
+      }
+      if (imgDoc.exists && imgDoc.data()) {
+        localStorage.setItem('reel_image_settings_v1', JSON.stringify(imgDoc.data()));
+        syncImgSettingsUI(window.getReelImageSettings());
+      }
+
+      // Live Scheduler Listeners (fixed collection names)
+      let allScheduled = [];
+      const colMap = {
+        blogs: 'Blog (Main & Divisions)',
+        properties: 'REEL Properties',
+        tech_products: 'REEL Tech Hub',
+        auto_cars: 'REEL Auto Centre',
+        palace_services: 'REEL Global Palace'
+      };
+      Object.entries(colMap).forEach(([col, type]) => {
+        window.db.collection(col).where('status', '==', 'scheduled').onSnapshot((snap) => {
+          allScheduled = allScheduled.filter(i => i._col !== col);
+          snap.forEach(d => allScheduled.push({ id: d.id, _col: col, _type: type, ...d.data() }));
+          renderSchedulerList(allScheduled);
+        });
+      });
+
+      // Live Broadcast History
+      window.db.collection('notifications').orderBy('timestamp', 'desc').limit(15).onSnapshot((snap) => {
+        const el = document.getElementById('bc-history-list');
+        if (snap.empty) {
+          el.innerHTML = '<div class="bc-empty">No broadcast history found</div>';
+          return;
+        }
+        el.innerHTML = snap.docs.map(doc => {
+          const d = doc.data();
+          return `<div class="admin-list-item" style="justify-content:space-between;margin-bottom:8px;">
+            <div style="min-width:0;flex:1;">
+              <strong style="font-size:0.74rem;color:var(--amber);">${new Date(d.timestamp).toLocaleString()}</strong>
+              <span style="color:#fff;font-size:0.84rem;white-space:normal;">${window.escapeHtml(d.message)}</span>
+            </div>
+            <button type="button" class="btn-delete" onclick="deleteNotification('${doc.id}')">Delete</button>
+          </div>`;
+        }).join('');
+      });
+    });
+  </script>
+</body>
+</html>

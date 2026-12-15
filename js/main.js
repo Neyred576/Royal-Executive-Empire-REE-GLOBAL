@@ -577,13 +577,198 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
-  // 11. CONTACT FORM — Send via WhatsApp
+  // 11. CONTACT FORM — Live Firestore Real-Time Messaging + Optional WhatsApp
+  const CONTACT_THREAD_STORAGE_KEY = 'reel_contact_thread_v1';
+  const FS_MESSAGES_REST = 'https://firestore.googleapis.com/v1/projects/royal-executive-empire-ree/databases/(default)/documents/messages';
   const contactForm = document.getElementById('contact-form');
   const successMsg = document.getElementById('form-success-msg');
   const submitBtn = document.getElementById('cf-submit');
+  let activeThreadUnsub = null;
+
+  const escMsgHtml = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+  function playClientReplyChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(784, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch (_) {}
+  }
+
+  function showFloatingReplyAlert(senderName, text) {
+    const existing = document.getElementById('reel-live-reply-popup');
+    if (existing) existing.remove();
+    const pop = document.createElement('div');
+    pop.id = 'reel-live-reply-popup';
+    pop.style.cssText = 'position:fixed;bottom:24px;left:24px;z-index:99999;max-width:340px;background:#111;border:1px solid rgba(212,175,55,0.65);border-radius:14px;padding:14px 16px;box-shadow:0 18px 42px rgba(0,0,0,0.75);color:#fff;font-family:inherit;display:flex;flex-direction:column;gap:8px;';
+    pop.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:0.82rem;color:#FFD700;">Live Reply from ${escMsgHtml(senderName || 'REEL Team')}</strong>
+        <button type="button" aria-label="Close" style="background:none;border:none;color:rgba(255,255,255,0.6);font-size:1rem;cursor:pointer;">&times;</button>
+      </div>
+      <div style="font-size:0.8rem;color:rgba(255,255,255,0.85);line-height:1.4;">${escMsgHtml(text.length > 110 ? text.slice(0, 107) + '...' : text)}</div>
+      <a href="contact.html#live-client-thread" style="align-self:flex-start;background:linear-gradient(135deg,#D4AF37,#F4D03F);color:#0B0B0B;font-size:0.74rem;font-weight:700;padding:6px 12px;border-radius:8px;text-decoration:none;">Open Live Conversation &rarr;</a>
+    `;
+    pop.querySelector('button').addEventListener('click', () => pop.remove());
+    document.body.appendChild(pop);
+  }
+
+  function renderClientThreadMessages(docData, metaInfo) {
+    const wrap = document.getElementById('live-client-thread');
+    const bodyEl = document.getElementById('live-client-messages-body');
+    const metaEl = document.getElementById('live-client-thread-meta');
+    if (!wrap || !bodyEl) return;
+
+    wrap.style.display = 'block';
+    const subject = docData.subject || (metaInfo && metaInfo.subject) || 'General Inquiry';
+    const statusLabel = docData.status === 'resolved' ? 'Resolved' : (docData.status === 'replied' ? 'REEL Team Active' : 'Waiting for Reply');
+    if (metaEl) metaEl.textContent = `${subject} · ${statusLabel}`;
+
+    const thread = Array.isArray(docData.thread) && docData.thread.length
+      ? docData.thread
+      : [{ sender: 'client', senderName: docData.name || 'You', text: docData.message || '', timestamp: docData.createdAtMs || Date.now() }];
+
+    bodyEl.innerHTML = thread.map(item => {
+      const isAdmin = item.sender === 'admin';
+      const t = item.timestamp ? new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      return `
+        <div style="align-self:${isAdmin ? 'flex-start' : 'flex-end'};max-width:85%;background:${isAdmin ? 'rgba(16,185,129,0.14)' : 'rgba(212,175,55,0.14)'};border:1px solid ${isAdmin ? 'rgba(52,211,153,0.4)' : 'rgba(212,175,55,0.38)'};padding:10px 14px;border-radius:12px;">
+          <div style="font-size:0.7rem;font-weight:700;color:${isAdmin ? '#6EE7B7' : '#FFD700'};margin-bottom:3px;">${isAdmin ? 'REEL Executive Team' : 'You'}${t ? ` &bull; ${t}` : ''}</div>
+          <div style="font-size:0.84rem;line-height:1.45;color:#fff;overflow-wrap:anywhere;">${escMsgHtml(item.text || '').replace(/\n/g, '<br/>')}</div>
+        </div>`;
+    }).join('');
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+  }
+
+  function mountLiveClientThread(savedMeta) {
+    if (!savedMeta || !savedMeta.threadId || !window.db) return;
+    if (activeThreadUnsub) { activeThreadUnsub(); activeThreadUnsub = null; }
+    let prevAdminCount = Number(savedMeta.lastAdminCount || 0);
+    let initialSnap = true;
+
+    activeThreadUnsub = window.db.collection('messages').doc(savedMeta.threadId).onSnapshot((doc) => {
+      if (!doc.exists) return;
+      const data = doc.data();
+      const thread = Array.isArray(data.thread) ? data.thread : [];
+      const adminMsgs = thread.filter(m => m.sender === 'admin');
+      if (!initialSnap && adminMsgs.length > prevAdminCount) {
+        playClientReplyChime();
+      }
+      if (adminMsgs.length > prevAdminCount) {
+        prevAdminCount = adminMsgs.length;
+        savedMeta.lastAdminCount = prevAdminCount;
+        try { localStorage.setItem(CONTACT_THREAD_STORAGE_KEY, JSON.stringify(savedMeta)); } catch (_) {}
+      }
+      initialSnap = false;
+      renderClientThreadMessages(data, savedMeta);
+    }, () => {});
+
+    const newBtn = document.getElementById('live-client-new-btn');
+    if (newBtn && !newBtn.dataset.wired) {
+      newBtn.dataset.wired = '1';
+      newBtn.addEventListener('click', () => {
+        if (activeThreadUnsub) { activeThreadUnsub(); activeThreadUnsub = null; }
+        localStorage.removeItem(CONTACT_THREAD_STORAGE_KEY);
+        const wrap = document.getElementById('live-client-thread');
+        if (wrap) wrap.style.display = 'none';
+        if (successMsg) successMsg.style.display = 'none';
+      });
+    }
+
+    const replyForm = document.getElementById('live-client-reply-form');
+    if (replyForm && !replyForm.dataset.wired) {
+      replyForm.dataset.wired = '1';
+      replyForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        let meta = null;
+        try { meta = JSON.parse(localStorage.getItem(CONTACT_THREAD_STORAGE_KEY) || 'null'); } catch (_) {}
+        if (!meta || !meta.threadId || !window.db) return;
+        const inp = document.getElementById('live-client-reply-input');
+        const btn = document.getElementById('live-client-reply-submit');
+        const text = inp ? inp.value.trim() : '';
+        if (!text) return;
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+        try {
+          const ref = window.db.collection('messages').doc(meta.threadId);
+          const snap = await ref.get();
+          const cur = snap.exists ? snap.data() : {};
+          const existing = Array.isArray(cur.thread) && cur.thread.length
+            ? cur.thread
+            : [{ sender: 'client', senderName: cur.name || meta.name || 'Visitor', text: cur.message || '', timestamp: cur.createdAtMs || Date.now() }];
+          existing.push({
+            sender: 'client',
+            senderName: meta.name || cur.name || 'Visitor',
+            text,
+            timestamp: Date.now()
+          });
+          await ref.update({ thread: existing, status: 'unread', updatedAt: Date.now() });
+          if (inp) inp.value = '';
+        } catch (err) {
+          console.warn('Could not send follow-up:', err);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send'; }
+        }
+      });
+    }
+  }
+
+  function initClientLiveReplyWatcher() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(CONTACT_THREAD_STORAGE_KEY) || 'null'); } catch (_) {}
+    if (!saved || !saved.threadId) return;
+
+    const isContactPage = !!document.getElementById('live-client-thread');
+    if (isContactPage) {
+      const waitDb = (n = 20) => {
+        if (window.db) mountLiveClientThread(saved);
+        else if (n > 0) setTimeout(() => waitDb(n - 1), 200);
+      };
+      waitDb();
+      return;
+    }
+
+    // Cross-page lightweight watcher so replies follow the visitor around the site
+    const checkUpdates = async () => {
+      try {
+        let cur = null;
+        try { cur = JSON.parse(localStorage.getItem(CONTACT_THREAD_STORAGE_KEY) || 'null'); } catch (_) {}
+        if (!cur || !cur.threadId) return;
+        const res = await fetch(`${FS_MESSAGES_REST}/${encodeURIComponent(cur.threadId)}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        const arrVals = json?.fields?.thread?.arrayValue?.values || [];
+        const adminReplies = arrVals
+          .map(v => v.mapValue?.fields || {})
+          .filter(f => f.sender?.stringValue === 'admin');
+        const prevCount = Number(cur.lastAdminCount || 0);
+        if (adminReplies.length > prevCount) {
+          const latest = adminReplies[adminReplies.length - 1];
+          cur.lastAdminCount = adminReplies.length;
+          localStorage.setItem(CONTACT_THREAD_STORAGE_KEY, JSON.stringify(cur));
+          playClientReplyChime();
+          showFloatingReplyAlert(latest.senderName?.stringValue || 'REEL Executive Team', latest.text?.stringValue || 'New message from REEL.');
+        }
+      } catch (_) {}
+    };
+    setTimeout(checkUpdates, 1200);
+    setInterval(checkUpdates, 9000);
+  }
+  initClientLiveReplyWatcher();
 
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       // Basic validation
@@ -601,15 +786,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!isValid) return;
 
-      // Collect form data
       const name = document.getElementById('cf-name')?.value.trim() || '';
       const email = document.getElementById('cf-email')?.value.trim() || '';
       const phone = document.getElementById('cf-phone')?.value.trim() || 'N/A';
       const subject = document.getElementById('cf-subject')?.value.trim() || 'General Inquiry';
       const message = document.getElementById('cf-msg')?.value.trim() || '';
+      const nowMs = Date.now();
 
-      // Build WhatsApp message
-      const text =
+      const waText =
         `👋 *New Inquiry — REEL Website*\n\n` +
         `*Name:* ${name}\n` +
         `*Email:* ${email}\n` +
@@ -617,31 +801,93 @@ document.addEventListener('DOMContentLoaded', () => {
         `*Subject:* ${subject}\n\n` +
         `*Message:*\n${message}\n\n` +
         `---\n_Sent from reelholding.com.ng_`;
+      const whatsappURL = `https://wa.me/2348067029444?text=${encodeURIComponent(waText)}`;
 
-      const whatsappURL = `https://wa.me/2348067029444?text=${encodeURIComponent(text)}`;
-
-      // Show success state on button
       const originalHTML = submitBtn.innerHTML;
-      submitBtn.innerHTML = '<span>✅ Opening WhatsApp...</span>';
-      submitBtn.style.background = 'linear-gradient(135deg, #25D366, #128C7E)';
+      submitBtn.innerHTML = '<span>Sending Live...</span>';
       submitBtn.disabled = true;
 
-      if (successMsg) {
-        successMsg.style.display = 'block';
-        successMsg.innerHTML = '✅ Opening WhatsApp! Complete the send to reach our team instantly.';
-      }
+      try {
+        let docId = null;
+        const threadEntry = { sender: 'client', senderName: name, text: message, timestamp: nowMs };
 
-      // Open WhatsApp
-      window.open(whatsappURL, '_blank');
+        if (window.db) {
+          const ref = await window.db.collection('messages').add({
+            name,
+            email,
+            phone,
+            subject,
+            message,
+            date: new Date(nowMs).toLocaleString(),
+            createdAtMs: nowMs,
+            updatedAt: nowMs,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            status: 'unread',
+            thread: [threadEntry]
+          });
+          docId = ref.id;
+        } else {
+          const res = await fetch(FS_MESSAGES_REST, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fields: {
+                name: { stringValue: name },
+                email: { stringValue: email },
+                phone: { stringValue: phone },
+                subject: { stringValue: subject },
+                message: { stringValue: message },
+                date: { stringValue: new Date(nowMs).toLocaleString() },
+                createdAtMs: { integerValue: String(nowMs) },
+                updatedAt: { integerValue: String(nowMs) },
+                status: { stringValue: 'unread' },
+                thread: {
+                  arrayValue: {
+                    values: [{
+                      mapValue: {
+                        fields: {
+                          sender: { stringValue: 'client' },
+                          senderName: { stringValue: name },
+                          text: { stringValue: message },
+                          timestamp: { integerValue: String(nowMs) }
+                        }
+                      }
+                    }]
+                  }
+                }
+              }
+            })
+          });
+          if (res.ok) {
+            const created = await res.json();
+            if (created && created.name) docId = created.name.split('/').pop();
+          }
+        }
 
-      // Reset after 4 seconds
-      setTimeout(() => {
+        if (docId) {
+          const savedMeta = { threadId: docId, name, email, phone, subject, lastAdminCount: 0 };
+          try { localStorage.setItem(CONTACT_THREAD_STORAGE_KEY, JSON.stringify(savedMeta)); } catch (_) {}
+          if (window.db) mountLiveClientThread(savedMeta);
+        }
+
+        submitBtn.innerHTML = '<span>&#9989; Sent to REEL Executive Desk</span>';
+        submitBtn.style.background = 'linear-gradient(135deg, #10B981, #059669)';
+        if (successMsg) {
+          successMsg.style.display = 'block';
+          successMsg.innerHTML = `&#9989; Message delivered live! Our team has been notified &mdash; replies will appear right below in real time. <a href="${whatsappURL}" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;margin-left:8px;">Also Send on WhatsApp &nearr;</a>`;
+        }
+        contactForm.reset();
+        setTimeout(() => {
+          submitBtn.innerHTML = originalHTML;
+          submitBtn.disabled = false;
+          submitBtn.style.background = '';
+        }, 3000);
+      } catch (err) {
+        console.warn('Could not save contact message:', err);
         submitBtn.innerHTML = originalHTML;
         submitBtn.disabled = false;
-        submitBtn.style.background = '';
-        contactForm.reset();
-        if (successMsg) successMsg.style.display = 'none';
-      }, 4000);
+        window.open(whatsappURL, '_blank');
+      }
     });
   }
 
@@ -1300,31 +1546,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Give Firebase a tiny moment to init if scripts loaded out of order
   setTimeout(renderDynamicContent, 100);
 
-  // 14.b CONTACT FORM INTERCEPTION (Save to Firebase)
-  const firebaseContactForm = document.getElementById('contact-form');
-  if (firebaseContactForm) {
-    firebaseContactForm.addEventListener('submit', async (e) => {
-      // We don't preventDefault if it's Web3Forms, but we can hook in to save to Firebase before it finishes
-      const name = document.getElementById('cf-name').value;
-      const email = document.getElementById('cf-email').value;
-      const phone = document.getElementById('cf-phone').value;
-      const subject = document.getElementById('cf-subject').value;
-      const msg = document.getElementById('cf-msg').value;
-
-      if (name && email && msg) {
-        if (window.db) {
-          try {
-            await window.db.collection('messages').add({
-              name, email, phone, subject, message: msg,
-              date: new Date().toLocaleString(),
-              timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-              status: 'unread'
-            });
-          } catch (err) { console.warn("Could not save message to Firebase:", err); }
-        }
-      }
-    });
-  }
+  // 14.b CONTACT FORM (Handled cleanly in Section 11 above)
 
   // 15. SHOPPING CART LOGIC
   let cart = [];

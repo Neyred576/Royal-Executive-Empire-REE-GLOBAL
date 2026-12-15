@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>REEL Tech Hub | REEL Admin Office</title>
+  <link rel="icon" type="image/png" href="/Images/BG/reel_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/office.css?v=5" />
+  <link rel="manifest" href="/manifest.json" />
+</head>
+<body id="admin-dashboard" class="auth-pending" data-page="tech-hub">
+  <div class="office-shell">
+    <aside class="office-sidebar" id="office-sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="office-main">
+      <header class="office-topbar" id="office-topbar"></header>
+
+      <div class="office-content">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Division 01 &bull; Hardware &amp; Enterprise IT</div>
+            <h1 class="page-title">REEL Tech Hub Manager</h1>
+            <p class="page-subtitle">Upload hardware, business laptops, smartphones, workstations, and manage stock status.</p>
+          </div>
+          <div class="page-actions">
+            <a href="https://reeltech.reelholding.com.ng" target="_blank" rel="noopener noreferrer" class="btn-outline">View Live Tech Hub &nearr;</a>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="glass-card">
+            <div class="card-head-row">
+              <h2 class="card-title" id="tech-card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Add New Tech Hub Product
+              </h2>
+            </div>
+
+            <form id="form-tech-product">
+              <div class="form-group">
+                <label>Product Name *</label>
+                <input type="text" id="tech-prod-name" placeholder="e.g. Apple iPhone 15 Pro Max (256GB) / Dell Latitude 5420" required />
+              </div>
+              <div class="form-group">
+                <label>Category *</label>
+                <select id="tech-prod-cat" required>
+                  <option value="Mobile Phones">Mobile Phones</option>
+                  <option value="Laptops">Business &amp; Executive Laptops</option>
+                  <option value="Workstations">Tower &amp; Mobile Workstations</option>
+                  <option value="Servers & Network">Enterprise Servers &amp; Network</option>
+                  <option value="Monitors & Smart Office">Monitors &amp; Smart Office</option>
+                  <option value="Accessories">Executive Accessories</option>
+                </select>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label>Price (&#8358;) *</label>
+                  <input type="text" id="tech-prod-price" placeholder="e.g. ₦1,850,000" required />
+                </div>
+                <div class="form-group">
+                  <label>Original / Strike Price (&#8358;)</label>
+                  <input type="text" id="tech-prod-orig-price" placeholder="e.g. ₦1,980,000" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Stock / Inventory Status *</label>
+                <select id="tech-prod-status" required>
+                  <option value="IN STOCK">IN STOCK (Ready to Ship)</option>
+                  <option value="SOLD">SOLD (Out of Stock)</option>
+                  <option value="PRE-ORDER">PRE-ORDER</option>
+                  <option value="COMING SOON">COMING SOON (In Development / Launching Soon)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Key Specifications (Highlights) *</label>
+                <input type="text" id="tech-prod-specs" placeholder="e.g. A17 Pro Bionic • 256GB • 6.7 OLED • Grade A+ Titanium" required />
+              </div>
+              <div class="form-group">
+                <label>Product Image File (Manual Upload) *</label>
+                <input type="file" id="tech-prod-img" accept="image/*" multiple class="file-drop" required />
+              </div>
+              <div class="form-group" style="padding:14px; background:rgba(212,175,55,0.04); border-radius:10px; border:1px solid var(--border);">
+                <label style="color:var(--gold-bright); display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                  <span>Image Display Mode (Aspect Ratio &amp; Fit)</span>
+                  <span id="tech-preview-mode-tag" style="background:var(--amber-soft);color:var(--gold-bright);padding:2px 8px;border-radius:6px;font-size:0.68rem;">1:1 Square</span>
+                </label>
+                <select id="tech-prod-image-fit">
+                  <option value="1-1" selected>1:1 Square · 3000&times;3000 px Product/Poster (Fit, No Crop)</option>
+                  <option value="1-1-crop">1:1 Square · 3000&times;3000 px Product/Poster (Fill / Crop)</option>
+                  <option value="16-9">16:9 Widescreen (Fit) — landscape ratio, no crop</option>
+                  <option value="16-9-crop">16:9 Widescreen (Fill / Crop) — widescreen banner</option>
+                  <option value="4-3">4:3 Standard (Fit) — classic photo, no crop</option>
+                  <option value="4-3-crop">4:3 Standard (Fill / Crop) — classic photo cropped</option>
+                  <option value="contain">Fit in Frame (Contain) — 100% visible, no crop</option>
+                  <option value="cover">Fill Frame (Cover) — classic card fill</option>
+                </select>
+                <div id="tech-preview-box" style="display:none; background:#0B0B0B; border:1px dashed var(--border-strong); border-radius:8px; padding:12px; margin-top:10px;">
+                  <div id="tech-preview-frame" style="width:100%; max-width:320px; margin:0 auto; background:#000; border-radius:6px; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                    <img id="tech-preview-img" src="" alt="Preview" style="display:block; width:100%; max-height:260px; object-fit:contain;" />
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Product Description</label>
+                <textarea id="tech-prod-desc" rows="3" placeholder="Detailed corporate hardware notes, warranty terms, and fleet provisioning details..."></textarea>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <button type="submit" id="btn-save-tech-prod" class="btn-submit">Publish to Tech Hub Catalog</button>
+                <button type="button" id="btn-cancel-tech" class="btn-ghost" style="display:none; white-space:nowrap;" onclick="window.cancelTechEdit()">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="glass-card-flat">
+            <div class="card-head-row">
+              <h2 class="card-title">Live Tech Hub Catalog</h2>
+              <span id="tech-catalog-count" class="division-pass-count">0 Items</span>
+            </div>
+            <div class="list-toolbar">
+              <input type="text" id="tech-search" class="list-search" placeholder="Search products or category..." />
+              <select id="tech-filter-status" class="list-filter-select">
+                <option value="ALL">All Status</option>
+                <option value="IN STOCK">In Stock</option>
+                <option value="SOLD">Sold</option>
+                <option value="PRE-ORDER">Pre-Order</option>
+                <option value="COMING SOON">Coming Soon</option>
+              </select>
+            </div>
+            <div id="tech-products-list" class="admin-list">
+              <div class="empty-state"><p>Loading Tech Hub catalog...</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-init.js"></script>
+  <script src="js/office-core.js?v=5"></script>
+  <script src="/js/pwa.js"></script>
+  <script>
+    let techProducts = [];
+
+    const updateTechPreview = window.bindImageFitPreview({
+      fileInputId: 'tech-prod-img',
+      fitSelectId: 'tech-prod-image-fit',
+      previewBoxId: 'tech-preview-box',
+      previewFrameId: 'tech-preview-frame',
+      previewImgId: 'tech-preview-img',
+      modeTagId: 'tech-preview-mode-tag'
+    });
+
+    function renderTechList() {
+      const q = document.getElementById('tech-search')?.value || '';
+      const st = document.getElementById('tech-filter-status')?.value || 'ALL';
+      const cnt = document.getElementById('tech-catalog-count');
+      if (cnt) cnt.textContent = `${techProducts.length} Items`;
+
+      window.renderEntityList({
+        arr: techProducts,
+        containerId: 'tech-products-list',
+        type: 'tech_product',
+        col: 'tech_products',
+        searchQuery: q,
+        statusFilter: st,
+        statusOptions: ['IN STOCK', 'PRE-ORDER', 'SOLD'],
+        onAfterDelete: renderTechList,
+        onAfterToggle: renderTechList,
+        onDuplicate: (itemData) => {
+          document.getElementById('tech-prod-name').value = `${itemData.name || itemData.title || ''} (Copy)`;
+          const catEl = document.getElementById('tech-prod-cat');
+          if (catEl) catEl.value = itemData.category || itemData.cat || '';
+          document.getElementById('tech-prod-price').value = itemData.price || '';
+          document.getElementById('tech-prod-orig-price').value = itemData.originalPrice || '';
+          document.getElementById('tech-prod-status').value = itemData.status || 'IN STOCK';
+          document.getElementById('tech-prod-specs').value = itemData.specs || '';
+          document.getElementById('tech-prod-desc').value = itemData.description || itemData.desc || '';
+          const form = document.getElementById('form-tech-product');
+          delete form.dataset.editId;
+          form.dataset.editImage = itemData.image || '';
+          form.dataset.editImages = JSON.stringify(itemData.images || (itemData.image ? [itemData.image] : []));
+          if (itemData.image) {
+            document.getElementById('tech-preview-img').src = window.formatAdminImg(itemData.image);
+            document.getElementById('tech-preview-box').style.display = 'block';
+            document.getElementById('tech-prod-img').removeAttribute('required');
+          }
+          document.getElementById('btn-cancel-tech').style.display = '';
+          document.getElementById('btn-save-tech-prod').textContent = 'Publish Cloned Product';
+          window.showToast('Cloned', 'Adjust details and click Publish.');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        onEdit: (itemData, id) => {
+          document.getElementById('tech-prod-name').value = itemData.name || itemData.title || '';
+          const catEl = document.getElementById('tech-prod-cat');
+          if (catEl) catEl.value = itemData.category || itemData.cat || '';
+          document.getElementById('tech-prod-price').value = itemData.price || '';
+          document.getElementById('tech-prod-orig-price').value = itemData.originalPrice || '';
+          document.getElementById('tech-prod-status').value = itemData.status || 'IN STOCK';
+          document.getElementById('tech-prod-specs').value = itemData.specs || '';
+          document.getElementById('tech-prod-desc').value = itemData.description || itemData.desc || '';
+          const fitEl = document.getElementById('tech-prod-image-fit');
+          if (fitEl) { fitEl.value = itemData.imageFit || 'contain'; updateTechPreview(); }
+          if (itemData.image) {
+            document.getElementById('tech-preview-img').src = window.formatAdminImg(itemData.image);
+            document.getElementById('tech-preview-box').style.display = 'block';
+          }
+          const imgInput = document.getElementById('tech-prod-img');
+          if (imgInput) imgInput.removeAttribute('required');
+          document.getElementById('btn-cancel-tech').style.display = '';
+          const form = document.getElementById('form-tech-product');
+          form.dataset.editId = id;
+          form.dataset.editImage = itemData.image || '';
+          form.dataset.editImages = JSON.stringify(itemData.images || (itemData.image ? [itemData.image] : []));
+          document.getElementById('btn-save-tech-prod').textContent = 'Update Product';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+
+    window.cancelTechEdit = function () {
+      const form = document.getElementById('form-tech-product');
+      if (form) { delete form.dataset.editId; delete form.dataset.editImage; delete form.dataset.editImages; form.reset(); }
+      const cfg = window.getReelImageSettings();
+      const fitEl = document.getElementById('tech-prod-image-fit');
+      if (fitEl) fitEl.value = cfg.defaultFit;
+      document.getElementById('tech-prod-img').setAttribute('required', 'required');
+      document.getElementById('btn-save-tech-prod').textContent = 'Publish to Tech Hub Catalog';
+      document.getElementById('tech-preview-box').style.display = 'none';
+      document.getElementById('btn-cancel-tech').style.display = 'none';
+    };
+
+    document.getElementById('tech-search').addEventListener('input', renderTechList);
+    document.getElementById('tech-filter-status').addEventListener('change', renderTechList);
+
+    const cfgInit = window.getReelImageSettings();
+    const fitInit = document.getElementById('tech-prod-image-fit');
+    if (fitInit) { fitInit.value = cfgInit.defaultFit; updateTechPreview(); }
+
+    document.getElementById('form-tech-product').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const files = Array.from(document.getElementById('tech-prod-img').files);
+      const editId = form.dataset.editId;
+      if (files.length === 0 && !editId && !form.dataset.editImage) { window.showToast('No Image', 'Please select a product image.', 'delete'); return; }
+      if (files.length > 5) { window.showToast('Error', 'Maximum 5 images allowed.', 'delete'); return; }
+
+      const btn = document.getElementById('btn-save-tech-prod');
+      const oldText = btn.textContent;
+      btn.textContent = files.length ? 'Uploading Image...' : 'Saving...';
+      btn.disabled = true;
+
+      try {
+        let imageUrls = [];
+        if (files.length > 0) {
+          for (const f of files) {
+            const url = await window.uploadOrCompressImage(f);
+            if (url) imageUrls.push(url);
+          }
+        } else if (form.dataset.editId || form.dataset.editImage || form.dataset.editImages) {
+          if (form.dataset.editImages) { try { imageUrls = JSON.parse(form.dataset.editImages); } catch (_) {} }
+          if (imageUrls.length === 0 && form.dataset.editImage) imageUrls.push(form.dataset.editImage);
+        }
+
+        btn.textContent = 'Saving...';
+        const payload = {
+          name: document.getElementById('tech-prod-name').value.trim(),
+          category: document.getElementById('tech-prod-cat').value.trim(),
+          price: document.getElementById('tech-prod-price').value.trim(),
+          originalPrice: document.getElementById('tech-prod-orig-price').value.trim(),
+          status: document.getElementById('tech-prod-status').value,
+          specs: document.getElementById('tech-prod-specs').value.trim(),
+          description: document.getElementById('tech-prod-desc').value.trim(),
+          image: imageUrls[0] || '',
+          images: imageUrls,
+          imageFit: document.getElementById('tech-prod-image-fit').value || '1-1',
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        if (editId) {
+          await window.db.collection('tech_products').doc(editId).update(payload);
+          const idx = techProducts.findIndex((p) => p.id === editId);
+          if (idx !== -1) techProducts[idx] = { id: editId, ...payload };
+        } else {
+          const docRef = await window.db.collection('tech_products').add(payload);
+          techProducts.unshift({ id: docRef.id, ...payload });
+        }
+
+        window.showToast('Success!', editId ? 'Product updated!' : 'Product added to REEL TECH HUB!');
+        window.cancelTechEdit();
+        renderTechList();
+        window.refreshSidebarBadges();
+      } catch (err) {
+        console.error(err);
+        window.showToast('Error', err.message || 'Failed to save product.', 'delete');
+        btn.textContent = oldText;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.initOfficePage(async () => {
+      const snap = await window.db.collection('tech_products').orderBy('timestamp', 'desc').get();
+      techProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderTechList();
+    });
+  </script>
+</body>
+</html>

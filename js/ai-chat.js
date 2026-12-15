@@ -91,8 +91,10 @@ SMART ASSISTANT RULES:
   let activeAbortController = null;
   let activeStreamPartial = '';
   let unsubscribeChat = null;
+  let restPollTimer = null;
   let liveCatalogContext = '';
   let catalogLoadPromise = null;
+  let escalationNotifiedSessionId = null;
 
   function init() {
     injectPreconnects();
@@ -101,6 +103,7 @@ SMART ASSISTANT RULES:
     restoreOrCreateSession();
     bindEvents();
     scheduleBackgroundPreload();
+    attachFirebaseListener();
   }
 
   function injectPreconnects() {
@@ -1020,6 +1023,9 @@ SMART ASSISTANT RULES:
       lower.includes('speak to management') ||
       lower.includes('contact me directly');
 
+    // Sync visitor message to Admin Office immediately (do not wait for Gemini stream to finish)
+    saveChatToFirestore(explicitHumanRequest, 'Client inquiry', explicitHumanRequest ? 'escalated' : 'active');
+
     showTyping(true);
 
     // Wait briefly (max 400ms) for preloaded catalog if still finishing
@@ -1226,8 +1232,64 @@ SMART ASSISTANT RULES:
     throw new Error('Empty response from Gemini API');
   }
 
+  function playClientAdminReplyChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(784, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch (_) {}
+  }
+
+  function msgKey(m) {
+    return `${m.sender || ''}|${Number(m.timestamp) || 0}|${String(m.text || '')}`;
+  }
+
+  function mergeIncomingMessages(remoteMsgs) {
+    if (!Array.isArray(remoteMsgs) || remoteMsgs.length === 0) return false;
+    const localKeys = new Set(chatHistory.map(msgKey));
+    let addedAdmin = false;
+    let changed = false;
+
+    remoteMsgs.forEach((rm) => {
+      if (!rm || !rm.text) return;
+      const key = msgKey(rm);
+      if (!localKeys.has(key)) {
+        localKeys.add(key);
+        chatHistory.push(rm);
+        changed = true;
+        if (rm.sender === 'admin') addedAdmin = true;
+      }
+    });
+
+    if (changed) {
+      chatHistory.sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+      renderMessages();
+      if (addedAdmin) {
+        playClientAdminReplyChime();
+        const w = document.getElementById('reel-ai-chat-window');
+        if (w && !w.classList.contains('is-open')) w.classList.add('is-open');
+      }
+    }
+    return changed;
+  }
+
   async function saveChatToFirestore(isEscalated = false, reason = '', statusOverride = '') {
     if (!currentSession) return;
+
+    const shouldNotify = isEscalated && escalationNotifiedSessionId !== currentSession.id;
+    if (shouldNotify) escalationNotifiedSessionId = currentSession.id;
 
     const payload = {
       id: currentSession.id,
@@ -1250,13 +1312,23 @@ SMART ASSISTANT RULES:
 
     try {
       if (window.db) {
-        if (isEscalated) {
+        if (shouldNotify) {
           await window.db.collection('notifications').add({
             title: `🚨 AI Inquiry: ${payload.clientName}`,
             message: `Topic: ${reason || 'Consultation'}${payload.clientEmail ? ` | Email: ${payload.clientEmail}` : ''}${payload.clientPhone ? ` | Phone: ${payload.clientPhone}` : ''}`,
             timestamp: Date.now(),
             type: 'escalation'
           });
+        }
+        // Pull latest remote admin messages before overwriting array so concurrent executive replies are never lost
+        const docSnap = await window.db.collection('chats').doc(currentSession.id).get().catch(() => null);
+        if (docSnap && docSnap.exists) {
+          const remote = docSnap.data();
+          if (Array.isArray(remote.messages)) {
+            const adminMsgs = remote.messages.filter(m => m && m.sender === 'admin');
+            if (adminMsgs.length) mergeIncomingMessages(adminMsgs);
+            payload.messages = chatHistory;
+          }
         }
         await window.db.collection('chats').doc(currentSession.id).set(payload, { merge: true });
       } else {
@@ -1291,7 +1363,7 @@ SMART ASSISTANT RULES:
           body: JSON.stringify({ fields })
         });
 
-        if (isEscalated) {
+        if (shouldNotify) {
           await fetch(`${FIRESTORE_BASE}/notifications`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1311,19 +1383,49 @@ SMART ASSISTANT RULES:
     }
   }
 
-  function attachFirebaseListener() {
-    if (!window.db || !currentSession) return;
-    if (unsubscribeChat) unsubscribeChat();
+  function attachFirebaseListener(retry = 8) {
+    if (!currentSession) return;
+    if (unsubscribeChat) { unsubscribeChat(); unsubscribeChat = null; }
+    if (restPollTimer) { clearInterval(restPollTimer); restPollTimer = null; }
 
-    unsubscribeChat = window.db.collection('chats').doc(currentSession.id).onSnapshot(doc => {
-      if (doc.exists) {
-        const data = doc.data();
-        if (Array.isArray(data.messages) && data.messages.length > chatHistory.length) {
-          chatHistory = data.messages;
-          renderMessages();
+    if (window.db) {
+      unsubscribeChat = window.db.collection('chats').doc(currentSession.id).onSnapshot(doc => {
+        if (doc.exists) {
+          const data = doc.data();
+          if (Array.isArray(data.messages)) {
+            mergeIncomingMessages(data.messages);
+          }
         }
-      }
-    }, () => {});
+      }, () => {});
+      return;
+    }
+
+    if (retry > 0) {
+      setTimeout(() => attachFirebaseListener(retry - 1), 250);
+      return;
+    }
+
+    // Fast REST fallback for pages without Firebase Compat SDK so executive replies appear live everywhere
+    const pollRestChat = async () => {
+      if (!currentSession) return;
+      try {
+        const res = await fetch(`${FIRESTORE_BASE}/chats/${encodeURIComponent(currentSession.id)}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const vals = json?.fields?.messages?.arrayValue?.values || [];
+        const parsed = vals.map(v => {
+          const f = v.mapValue?.fields || {};
+          return {
+            sender: f.sender?.stringValue || 'ai',
+            text: f.text?.stringValue || '',
+            timestamp: Number(f.timestamp?.integerValue || f.timestamp?.doubleValue || 0)
+          };
+        });
+        mergeIncomingMessages(parsed);
+      } catch (_) {}
+    };
+    pollRestChat();
+    restPollTimer = setInterval(pollRestChat, 2500);
   }
 
   function formatMarkdown(text) {

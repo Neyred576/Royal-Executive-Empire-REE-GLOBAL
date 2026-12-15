@@ -1,4 +1,4 @@
-const CACHE_NAME = 'reel-cache-v5';
+const CACHE_NAME = 'reel-cache-v14';
 const urlsToCache = [
   '/',
   '/index.html',
