@@ -75,6 +75,20 @@
 
         <!-- TAB 3: CUSTOMER REVIEWS -->
         <section id="sec-reviews" class="admin-section">
+          <div class="glass-card" style="margin-bottom:18px;padding:18px 20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h2 class="card-title" style="margin-bottom:2px;">Google Reviews Live Sync (Curator Feed)</h2>
+                <div style="font-size:0.78rem;color:var(--text-muted);" id="admin-google-sync-summary">Syncing Google Maps reviews from Curator.io feed...</div>
+              </div>
+              <a id="admin-google-preview-link" href="https://www.google.com/maps?cid=6171138839302432306" target="_blank" rel="noopener noreferrer" class="btn-outline" style="font-size:0.76rem;padding:7px 12px;">Open REEL on Google &nearr;</a>
+            </div>
+            <form onsubmit="saveGoogleReviewsSettings(event)" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <input type="text" id="adm-google-review-url" class="list-search" placeholder="Direct Google Review Link (e.g. https://g.page/r/.../review) or ChIJ... Place ID" style="flex:1;min-width:240px;" />
+              <button type="submit" id="adm-google-save-btn" class="btn-primary" style="padding:8px 16px;white-space:nowrap;">Save Google Review Link</button>
+            </form>
+          </div>
+
           <div class="glass-card-flat">
             <div class="card-head-row">
               <h2 class="card-title">Review Registry</h2>
@@ -678,7 +692,53 @@
       window.renderAdminReviews();
     });
 
+    window.saveGoogleReviewsSettings = async (e) => {
+      e.preventDefault();
+      const raw = (document.getElementById('adm-google-review-url')?.value || '').trim();
+      const btn = document.getElementById('adm-google-save-btn');
+      if (!raw) { window.showToast('Empty', 'Enter a Google review URL or ChIJ Place ID.', 'delete'); return; }
+      const isPlaceId = /^ChIJ[A-Za-z0-9_-]{10,}$/.test(raw);
+      const reviewUrl = isPlaceId ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(raw)}` : raw;
+      const placeId = isPlaceId ? raw : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+      try {
+        await window.db.collection('site_settings').doc('google_reviews').set({
+          reviewUrl,
+          placeId,
+          curatorFeedId: 'fb3c85cf-5914-4019-a8d4-24de4b5a6e81',
+          updatedAt: Date.now()
+        }, { merge: true });
+        const linkEl = document.getElementById('admin-google-preview-link');
+        if (linkEl) linkEl.href = reviewUrl;
+        window.showToast('Saved!', 'Website & REEL AI now use this Google Review link.');
+      } catch (err) {
+        window.showToast('Error', err.message || 'Could not save setting.', 'delete');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Google Review Link'; }
+      }
+    };
+
     window.initOfficePage(async () => {
+      // Load Curator Google Reviews count & saved link setting
+      fetch('https://api.curator.io/v1/feeds/fb3c85cf-5914-4019-a8d4-24de4b5a6e81/posts?limit=15')
+        .then(r => r.ok ? r.json() : null)
+        .then(j => {
+          const el = document.getElementById('admin-google-sync-summary');
+          const count = Array.isArray(j?.posts) ? j.posts.length : 0;
+          if (el) el.textContent = count > 0
+            ? `Active: ${count} live Google Reviews pulled automatically onto the website via Curator.io.`
+            : 'Curator feed connected (waiting for posts).';
+        }).catch(() => {});
+
+      window.db.collection('site_settings').doc('google_reviews').get().then(doc => {
+        if (doc.exists) {
+          const d = doc.data() || {};
+          const inp = document.getElementById('adm-google-review-url');
+          const linkEl = document.getElementById('admin-google-preview-link');
+          if (inp) inp.value = d.placeId || d.reviewUrl || '';
+          if (linkEl && d.reviewUrl) linkEl.href = d.reviewUrl;
+        }
+      }).catch(() => {});
       if (Array.isArray(window.liveMessagesCache) && window.liveMessagesCache.length > 0) {
         window.adminMessagesList = window.liveMessagesCache;
         window.renderAdminMessages(window.adminMessagesList);

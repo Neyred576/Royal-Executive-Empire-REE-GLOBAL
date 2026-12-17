@@ -17,10 +17,12 @@
   })();
 
   const PRIMARY_MODEL = 'gemini-3.1-flash-lite';
-  const FALLBACK_MODEL = 'gemini-3.8-flash';
+  const FALLBACK_MODEL = 'gemini-2.5-flash';
   const FIRESTORE_BASE =
     'https://firestore.googleapis.com/v1/projects/royal-executive-empire-ree/databases/(default)/documents';
-  const CATALOG_CACHE_KEY = 'reel_ai_catalog_cache_v3';
+  const CURATOR_POSTS_API = 'https://api.curator.io/v1/feeds/fb3c85cf-5914-4019-a8d4-24de4b5a6e81/posts?limit=10';
+  const DEFAULT_GOOGLE_REVIEW_URL = 'https://www.google.com/maps?cid=6171138839302432306';
+  const CATALOG_CACHE_KEY = 'reel_ai_catalog_cache_v4';
   const CATALOG_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
   const REEL_BASE_KNOWLEDGE = `You are REEL AI, the official executive assistant for Royalty Executive Empire Limited (REEL), headquartered in Lagos, Nigeria with an international branch office in Abu Dhabi, UAE.
@@ -95,6 +97,27 @@ SMART ASSISTANT RULES:
   let liveCatalogContext = '';
   let catalogLoadPromise = null;
   let escalationNotifiedSessionId = null;
+  let activeGoogleReviewUrl = DEFAULT_GOOGLE_REVIEW_URL;
+  let reviewPromptShownInSession = false;
+
+  function loadGoogleReviewUrlSetting() {
+    const applyCfg = (url, placeId) => {
+      if (url && String(url).trim()) activeGoogleReviewUrl = String(url).trim();
+      else if (placeId && String(placeId).trim().startsWith('ChIJ')) {
+        activeGoogleReviewUrl = `https://search.google.com/local/writereview?placeid=${encodeURIComponent(String(placeId).trim())}`;
+      }
+    };
+    if (window.db) {
+      window.db.collection('site_settings').doc('google_reviews').get()
+        .then(d => { if (d.exists) applyCfg(d.data()?.reviewUrl, d.data()?.placeId); })
+        .catch(() => {});
+    } else {
+      fetch(`${FIRESTORE_BASE}/site_settings/google_reviews`)
+        .then(r => r.ok ? r.json() : null)
+        .then(j => { if (j?.fields) applyCfg(j.fields.reviewUrl?.stringValue, j.fields.placeId?.stringValue); })
+        .catch(() => {});
+    }
+  }
 
   function init() {
     injectPreconnects();
@@ -103,6 +126,7 @@ SMART ASSISTANT RULES:
     restoreOrCreateSession();
     bindEvents();
     scheduleBackgroundPreload();
+    loadGoogleReviewUrlSetting();
     attachFirebaseListener();
   }
 
@@ -509,6 +533,85 @@ SMART ASSISTANT RULES:
         cursor: not-allowed;
       }
 
+      /* Inline Post-Help Google Review Card */
+      .reel-review-prompt-card {
+        align-self: stretch;
+        background: linear-gradient(155deg, rgba(212, 175, 55, 0.16), rgba(14, 14, 18, 0.96));
+        border: 1px solid rgba(212, 175, 55, 0.42);
+        border-radius: 14px;
+        padding: 13px 14px;
+        color: #fff;
+        font-size: 0.8rem;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        animation: reelMsgIn 0.25s ease;
+      }
+      .reel-review-stars {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .reel-review-star-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        color: rgba(255, 255, 255, 0.45);
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .reel-review-star-btn.is-active {
+        background: rgba(212, 175, 55, 0.22);
+        border-color: #FFD700;
+        color: #FFD700;
+      }
+      .reel-review-card-input, .reel-review-card-textarea {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(212, 175, 55, 0.24);
+        border-radius: 8px;
+        padding: 7px 10px;
+        color: #fff;
+        font-family: inherit;
+        font-size: 0.78rem;
+        outline: none;
+      }
+      .reel-review-card-input:focus, .reel-review-card-textarea:focus {
+        border-color: #FFD700;
+      }
+      .reel-review-card-actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .reel-review-submit-btn {
+        flex: 1;
+        min-width: 145px;
+        padding: 8px 12px;
+        border-radius: 9px;
+        border: none;
+        background: linear-gradient(135deg, #FFD700 0%, #D4AF37 100%);
+        color: #0B0B0B;
+        font-weight: 700;
+        font-size: 0.75rem;
+        cursor: pointer;
+      }
+      .reel-review-google-btn {
+        padding: 8px 11px;
+        border-radius: 9px;
+        border: 1px solid rgba(212, 175, 55, 0.38);
+        background: rgba(255, 255, 255, 0.05);
+        color: #FFD700;
+        font-weight: 600;
+        font-size: 0.74rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+      }
+
       /* Mobile responsiveness */
       @media (max-width: 600px) {
         .reel-ai-trigger {
@@ -603,6 +706,7 @@ SMART ASSISTANT RULES:
               <button type="button" class="reel-ai-chip" data-prompt="What products and services does REEL Tech Hub offer?">💻 Tech Hub</button>
               <button type="button" class="reel-ai-chip" data-prompt="What services, hours, and location does REEL Global Palace have?">✨ Global Palace</button>
               <button type="button" class="reel-ai-chip" data-prompt="How can I contact or visit REEL?">📞 Contact REEL</button>
+              <button type="button" class="reel-ai-chip" id="reel-ai-review-chip" style="border-color:rgba(255,215,0,0.45);color:#FFD700;">⭐ Leave a Review</button>
             </div>
 
             <!-- Input Bar -->
@@ -748,6 +852,10 @@ SMART ASSISTANT RULES:
 
     document.querySelectorAll('.reel-ai-chip').forEach(chip => {
       chip.addEventListener('click', () => {
+        if (chip.id === 'reel-ai-review-chip') {
+          showInlineReviewPrompt(true);
+          return;
+        }
         const prompt = chip.getAttribute('data-prompt');
         if (prompt && inputEl) {
           inputEl.value = prompt;
@@ -808,9 +916,18 @@ SMART ASSISTANT RULES:
       fetchCol('properties', 15),
       fetchCol('tech_products', 20),
       fetchCol('palace_services', 20),
-      fetchCol('blogs', 10)
-    ]).then(([cars, props, tech, palace, blogs]) => {
+      fetchCol('blogs', 10),
+      fetch(CURATOR_POSTS_API).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]).then(([cars, props, tech, palace, blogs, curatorFeed]) => {
       const sections = [];
+
+      if (curatorFeed && Array.isArray(curatorFeed.posts) && curatorFeed.posts.length) {
+        const revs = curatorFeed.posts.slice(0, 5).map(p => {
+          const rObj = Array.isArray(p.data) ? p.data.find(d => d.name === 'rating') : null;
+          return `- ${p.user_full_name || 'Client'} (${rObj ? rObj.value : 5}★ on Google): "${(p.text || '').trim()}"`;
+        }).join('\n');
+        sections.push(`Verified Google Reviews (5.0★ rated on Google Maps — link: ${activeGoogleReviewUrl}):\n${revs}`);
+      }
 
       if (cars.length) {
         const list = cars.map(f => {
@@ -894,9 +1011,133 @@ SMART ASSISTANT RULES:
     const container = document.getElementById('reel-ai-messages-list');
     if (!container) return;
 
+    const existingReviewCard = document.getElementById('reel-ai-review-card');
     container.innerHTML = chatHistory.map((m, idx) => renderSingleBubble(m, idx)).join('');
+    if (existingReviewCard) container.appendChild(existingReviewCard);
     container.scrollTop = container.scrollHeight;
     persistMessagesLocal();
+  }
+
+  function showInlineReviewPrompt(force = false) {
+    if (!force && reviewPromptShownInSession) return;
+    const container = document.getElementById('reel-ai-messages-list');
+    if (!container) return;
+    if (document.getElementById('reel-ai-review-card')) {
+      document.getElementById('reel-ai-review-card').scrollIntoView({ behavior: 'smooth', block: 'end' });
+      return;
+    }
+    reviewPromptShownInSession = true;
+    let selectedStars = 5;
+
+    const card = document.createElement('div');
+    card.id = 'reel-ai-review-card';
+    card.className = 'reel-review-prompt-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="color:#FFD700;font-size:0.84rem;">How was REEL's assistance today?</strong>
+        <button type="button" id="reel-rev-dismiss" style="background:none;border:none;color:rgba(255,255,255,0.55);cursor:pointer;font-size:1rem;">&times;</button>
+      </div>
+      <div class="reel-review-stars" id="reel-ai-star-row">
+        ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="reel-review-star-btn is-active" data-star="${n}">&#9733;</button>`).join('')}
+        <span id="reel-ai-star-label" style="font-size:0.72rem;color:#FFD700;margin-left:4px;font-weight:600;">5 / 5</span>
+      </div>
+      <input type="text" id="reel-ai-rev-name" class="reel-review-card-input" placeholder="Your Name (e.g. Chinedu O.)" value="${escapeHtml(currentSession?.clientName && currentSession.clientName !== 'Website Visitor' ? currentSession.clientName : '')}" />
+      <textarea id="reel-ai-rev-text" class="reel-review-card-textarea" rows="2" placeholder="Share a quick word about your REEL experience..."></textarea>
+      <div id="reel-ai-rev-status" style="display:none;font-size:0.74rem;color:#6EE7B7;"></div>
+      <div class="reel-review-card-actions">
+        <button type="button" id="reel-ai-rev-submit" class="reel-review-submit-btn">Save &amp; Post on Google &rarr;</button>
+        <a href="${escapeHtml(activeGoogleReviewUrl)}" id="reel-ai-rev-google-direct" target="_blank" rel="noopener noreferrer" class="reel-review-google-btn">Google &nearr;</a>
+      </div>
+    `;
+
+    card.querySelector('#reel-rev-dismiss').addEventListener('click', () => card.remove());
+    const starBtns = card.querySelectorAll('.reel-review-star-btn');
+    const starLbl = card.querySelector('#reel-ai-star-label');
+    starBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedStars = Number(btn.dataset.star) || 5;
+        starBtns.forEach(b => b.classList.toggle('is-active', Number(b.dataset.star) <= selectedStars));
+        if (starLbl) starLbl.textContent = `${selectedStars} / 5`;
+      });
+    });
+
+    card.querySelector('#reel-ai-rev-submit').addEventListener('click', async () => {
+      const nameVal = (card.querySelector('#reel-ai-rev-name').value || '').trim() || 'REEL Client';
+      const textVal = (card.querySelector('#reel-ai-rev-text').value || '').trim();
+      const statusEl = card.querySelector('#reel-ai-rev-status');
+      const submitBtn = card.querySelector('#reel-ai-rev-submit');
+      if (!textVal) {
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#FCA5A5';
+        statusEl.textContent = 'Please type a brief review first, or click Google ↗.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
+      const nowIso = new Date().toISOString();
+      const createdAt = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      try {
+        if (window.db) {
+          await window.db.collection('reviews').add({
+            name: nameVal,
+            role: 'REEL AI Verified Visitor',
+            division: currentSession?.division && currentSession.division !== 'General' ? currentSession.division : 'General Empire Holding',
+            rating: selectedStars,
+            review: textVal,
+            status: 'pending',
+            featured: false,
+            source: 'reel-ai',
+            createdAt,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } else {
+          await fetch(`${FIRESTORE_BASE}/reviews`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fields: {
+                name: { stringValue: nameVal },
+                role: { stringValue: 'REEL AI Verified Visitor' },
+                division: { stringValue: 'General Empire Holding' },
+                rating: { integerValue: String(selectedStars) },
+                review: { stringValue: textVal },
+                status: { stringValue: 'pending' },
+                featured: { booleanValue: false },
+                source: { stringValue: 'reel-ai' },
+                createdAt: { stringValue: createdAt },
+                timestamp: { timestampValue: nowIso }
+              }
+            })
+          });
+        }
+
+        if (selectedStars >= 4 && navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(textVal).catch(() => {});
+        }
+
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#6EE7B7';
+        statusEl.innerHTML = selectedStars >= 4
+          ? 'Saved! Your review text is copied — opening REEL on Google so you can paste &amp; post.'
+          : 'Thank you! Your feedback has been saved for REEL leadership.';
+        submitBtn.textContent = selectedStars >= 4 ? 'Opened Google Reviews ✓' : 'Feedback Saved ✓';
+
+        if (selectedStars >= 4) {
+          window.open(activeGoogleReviewUrl, '_blank', 'noopener,noreferrer');
+        }
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Save & Post on Google →';
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#FCA5A5';
+        statusEl.textContent = 'Could not save right now — click Google ↗ to review directly.';
+      }
+    });
+
+    container.appendChild(card);
+    container.scrollTop = container.scrollHeight;
   }
 
   function renderSingleBubble(m, idx) {
@@ -1069,6 +1310,12 @@ SMART ASSISTANT RULES:
       renderMessages();
 
       saveChatToFirestore(isEscalated, escalationReason);
+
+      const userTurnCount = chatHistory.filter(m => m.sender === 'user').length;
+      const closingCue = /\b(thanks|thank you|appreciate|awesome|helpful|great help|perfect|god bless|cheers)\b/i.test(text);
+      if (closingCue && userTurnCount >= 2 && !isEscalated) {
+        setTimeout(() => showInlineReviewPrompt(false), 600);
+      }
     } catch (err) {
       showTyping(false);
       if (err && err.name === 'AbortError') {
@@ -1394,6 +1641,9 @@ SMART ASSISTANT RULES:
           const data = doc.data();
           if (Array.isArray(data.messages)) {
             mergeIncomingMessages(data.messages);
+          }
+          if (data.status === 'resolved' && chatHistory.some(m => m.sender === 'user')) {
+            setTimeout(() => showInlineReviewPrompt(false), 450);
           }
         }
       }, () => {});

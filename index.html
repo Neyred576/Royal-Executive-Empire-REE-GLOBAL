@@ -1833,6 +1833,82 @@
 
       }
 
+      .reviews-cta-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .review-google-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.86rem;
+        text-decoration: none;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(212, 175, 55, 0.38);
+        color: #FFD700;
+        transition: all 0.25s ease;
+      }
+      .review-google-cta:hover {
+        background: rgba(212, 175, 55, 0.14);
+        border-color: #FFD700;
+        transform: translateY(-2px);
+      }
+      .review-card-google {
+        border-color: rgba(212, 175, 55, 0.32);
+        background: linear-gradient(155deg, rgba(212, 175, 55, 0.07), rgba(14, 14, 16, 0.96));
+      }
+      .review-badge-google {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .review-author-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        display: block;
+      }
+      .review-source-link {
+        margin-left: auto;
+        font-size: 0.74rem;
+        color: #D4AF37;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .review-source-link:hover {
+        text-decoration: underline;
+        color: #FFD700;
+      }
+      /* Seamless Black & Gold styling if Curator fallback widget loads */
+      #curator-feed-default-feed-layout .crt-post {
+        background: #111114 !important;
+        border: 1px solid rgba(212, 175, 55, 0.25) !important;
+        border-radius: 14px !important;
+        color: #fff !important;
+      }
+      #curator-feed-default-feed-layout .crt-post-text,
+      #curator-feed-default-feed-layout .crt-post-fullname {
+        color: #f5f5f5 !important;
+      }
+      #curator-feed-default-feed-layout .crt-post-username,
+      #curator-feed-default-feed-layout .crt-post-date {
+        color: #D4AF37 !important;
+      }
+
       @media (max-width: 768px) {
 
         .reviews-action-bar {
@@ -1923,13 +1999,20 @@
 
 
 
-        <button type="button" class="btn-primary review-open-modal-btn" onclick="openReviewModal()">
+        <div class="reviews-cta-group">
+          <a href="https://www.google.com/maps?cid=6171138839302432306" id="btn-google-review-cta" target="_blank" rel="noopener noreferrer" class="review-google-cta">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.98 2.31-2.08 3.02l3.36 2.61c1.96-1.81 3.09-4.47 3.09-7.63 0-.73-.07-1.44-.19-2.12H12z"/><path fill="#4285F4" d="M12 22c2.8 0 5.15-.93 6.87-2.51l-3.36-2.61c-.93.62-2.12.99-3.51.99-2.7 0-4.99-1.82-5.81-4.27H2.72v2.68C4.43 19.67 7.94 22 12 22z"/><path fill="#FBBC05" d="M6.19 13.6a6.03 6.03 0 0 1 0-3.2V7.72H2.72a9.99 9.99 0 0 0 0 8.56l3.47-2.68z"/><path fill="#34A853" d="M12 6.13c1.52 0 2.88.52 3.95 1.55l2.96-2.96C17.14 3.05 14.8 2 12 2 7.94 2 4.43 4.33 2.72 7.72l3.47 2.68C7.01 7.95 9.3 6.13 12 6.13z"/></svg>
+            <span>Review Us on Google</span>
+          </a>
 
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <button type="button" class="btn-primary review-open-modal-btn" onclick="openReviewModal()">
 
-          <span>Share Your Review</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
 
-        </button>
+            <span>Share Your Review</span>
+
+          </button>
+        </div>
 
       </div>
 
@@ -1941,7 +2024,9 @@
 
         <div class="reviews-filter-track" id="reviews-filter-track">
 
-          <button type="button" class="review-filter-btn active" data-div="all">All Divisions</button>
+          <button type="button" class="review-filter-btn active" data-div="all">All Reviews</button>
+
+          <button type="button" class="review-filter-btn" data-div="google">Google Reviews</button>
 
           <button type="button" class="review-filter-btn" data-div="tech">REEL Tech Hub</button>
 
@@ -1964,6 +2049,9 @@
         <!-- Loaded dynamically by main.js -->
 
       </div>
+
+      <!-- Curator Google Reviews Official Embed Fallback Container -->
+      <div id="curator-feed-default-feed-layout" style="display:none;margin-top:24px;"><a href="https://curator.io" target="_blank" rel="noopener noreferrer" class="crt-logo crt-tag">Powered by Curator.io</a></div>
 
     </div>
 
@@ -2406,10 +2494,10 @@
 
 
 
-  <script src="js/main.js?v=39"></script>
+  <script src="js/main.js?v=41"></script>
 
-  <!-- REEL AI -->
-  <script src="/js/ai-chat.js?v=5"></script>
+<!-- REEL AI -->
+<script src="/js/ai-chat.js?v=6"></script>
 
 
 
@@ -2830,9 +2918,14 @@ document.addEventListener('keydown', function(e) {
 
       <h3 style="font-size:1.4rem;color:#fff;margin-bottom:8px;font-family:'Cormorant Garamond', serif;">Endorsement Received</h3>
 
-      <p style="color:rgba(255,255,255,0.7);font-size:0.88rem;line-height:1.6;margin-bottom:20px;">Thank you for sharing your experience. Your endorsement has been securely recorded to REEL's client registry.</p>
+      <p id="rev-success-copy-note" style="color:rgba(255,255,255,0.7);font-size:0.88rem;line-height:1.6;margin-bottom:18px;">Thank you for sharing your experience. Your endorsement has been securely recorded to REEL's client registry.</p>
 
-      <button type="button" onclick="closeReviewModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);color:#fff;font-weight:600;font-size:0.85rem;padding:10px 24px;border-radius:24px;cursor:pointer;">Close</button>
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+        <a id="rev-google-post-btn" href="https://www.google.com/maps?cid=6171138839302432306" target="_blank" rel="noopener noreferrer" style="display:none;width:100%;max-width:300px;background:linear-gradient(135deg,#FFD700 0%,#D4AF37 50%,#8B6914 100%);color:#0B0B0B;font-weight:700;font-size:0.86rem;padding:11px 18px;border-radius:30px;text-decoration:none;justify-content:center;align-items:center;gap:8px;">
+          <span>Also Post on Google Reviews &rarr;</span>
+        </a>
+        <button type="button" onclick="closeReviewModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(212,175,55,0.3);color:#fff;font-weight:600;font-size:0.85rem;padding:10px 24px;border-radius:24px;cursor:pointer;">Close</button>
+      </div>
 
     </div>
 
@@ -3042,7 +3135,22 @@ async function handleReviewSubmit(e) {
 
     if (form) form.style.display = 'none';
 
-    if (successView) successView.style.display = 'block';
+    if (successView) {
+      var gBtn = document.getElementById('rev-google-post-btn');
+      var gNote = document.getElementById('rev-success-copy-note');
+      if (gBtn) {
+        gBtn.href = window.reelGoogleReviewUrl || 'https://www.google.com/maps?cid=6171138839302432306';
+        gBtn.style.display = rating >= 4 ? 'inline-flex' : 'none';
+      }
+      if (rating >= 4 && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(review).then(function() {
+          if (gNote) gNote.innerHTML = 'Thank you! Your review text has been <strong style="color:#FFD700;">copied</strong> so you can paste &amp; post it on REEL\'s Google Reviews in 1 click.';
+        }).catch(function() {});
+      } else if (gNote) {
+        gNote.textContent = 'Thank you for sharing your experience. Your endorsement has been securely recorded to REEL\'s client registry.';
+      }
+      successView.style.display = 'block';
+    }
 
   } catch (err) {
 

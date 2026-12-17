@@ -1407,14 +1407,21 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // --- REVIEWS & TESTIMONIALS SECTION ---
+    // --- REVIEWS & TESTIMONIALS SECTION (Firestore + Live Curator Google Reviews) ---
     const reviewsGrid = document.getElementById('dynamic-reviews-grid');
     if (reviewsGrid) {
-      // No default/seed reviews — only real client reviews from Firestore are shown
+      const CURATOR_FEED_ID = 'fb3c85cf-5914-4019-a8d4-24de4b5a6e81';
+      const CURATOR_POSTS_API = `https://api.curator.io/v1/feeds/${CURATOR_FEED_ID}/posts?limit=15`;
+      const CURATOR_CACHE_KEY = 'reel_curator_google_reviews_v1';
+      const DEFAULT_GOOGLE_REVIEW_URL = 'https://www.google.com/maps?cid=6171138839302432306';
+      window.reelGoogleReviewUrl = DEFAULT_GOOGLE_REVIEW_URL;
+
+      const escReview = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
       const getDivKey = (div) => {
         if (!div) return 'all';
         const d = String(div).toLowerCase();
+        if (d.includes('google')) return 'google';
         if (d.includes('tech')) return 'tech';
         if (d.includes('auto')) return 'auto';
         if (d.includes('prop')) return 'properties';
@@ -1424,6 +1431,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let activeFilter = 'all';
       let allReviewsList = [];
+
+      const updateReviewsSchema = (list) => {
+        if (!list || !list.length) return;
+        const avg = (list.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / list.length).toFixed(1);
+        let schemaEl = document.getElementById('reel-dynamic-reviews-schema');
+        if (!schemaEl) {
+          schemaEl = document.createElement('script');
+          schemaEl.type = 'application/ld+json';
+          schemaEl.id = 'reel-dynamic-reviews-schema';
+          document.head.appendChild(schemaEl);
+        }
+        schemaEl.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'Royalty Executive Empire Limited (REEL)',
+          url: 'https://reelholding.com.ng/',
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: avg,
+            reviewCount: String(list.length),
+            bestRating: '5',
+            worstRating: '1'
+          },
+          review: list.slice(0, 8).map(r => ({
+            '@type': 'Review',
+            author: { '@type': 'Person', name: r.name || 'Client' },
+            reviewRating: { '@type': 'Rating', ratingValue: String(r.rating || 5), bestRating: '5' },
+            reviewBody: r.review || ''
+          }))
+        });
+      };
 
       const renderReviews = (filter = 'all') => {
         activeFilter = filter;
@@ -1436,7 +1474,7 @@ document.addEventListener('DOMContentLoaded', () => {
           reviewsGrid.innerHTML = `
             <div style="grid-column:1/-1;text-align:center;padding:48px 24px;background:rgba(255,255,255,0.02);border:1px dashed rgba(212,175,55,0.25);border-radius:16px;">
               <div style="font-size:2rem;margin-bottom:12px;">⭐</div>
-              <p style="color:rgba(255,255,255,0.75);font-size:1rem;font-weight:600;margin-bottom:6px;">No Reviews Yet</p>
+              <p style="color:rgba(255,255,255,0.75);font-size:1rem;font-weight:600;margin-bottom:6px;">No Reviews Yet in This Category</p>
               <p style="color:rgba(255,255,255,0.45);font-size:0.88rem;margin-bottom:18px;">Be the first to share your experience with REEL.</p>
               <button type="button" class="btn-primary" onclick="openReviewModal()" style="padding:10px 24px;font-size:0.85rem;">Share Your Experience</button>
             </div>
@@ -1453,36 +1491,117 @@ document.addEventListener('DOMContentLoaded', () => {
             .slice(0, 2)
             .join('')
             .toUpperCase() || 'RE';
+          const isGoogle = item.source === 'google';
+          const avatarHtml = item.avatar
+            ? `<img src="${escReview(item.avatar)}" alt="${escReview(item.name)}" loading="lazy" onerror="this.remove();" />`
+            : initials;
+          const badgeHtml = isGoogle
+            ? `<span class="review-badge-google">
+                <svg viewBox="0 0 24 24" width="12" height="12"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.98 2.31-2.08 3.02l3.36 2.61c1.96-1.81 3.09-4.47 3.09-7.63 0-.73-.07-1.44-.19-2.12H12z"/><path fill="#4285F4" d="M12 22c2.8 0 5.15-.93 6.87-2.51l-3.36-2.61c-.93.62-2.12.99-3.51.99-2.7 0-4.99-1.82-5.81-4.27H2.72v2.68C4.43 19.67 7.94 22 12 22z"/><path fill="#FBBC05" d="M6.19 13.6a6.03 6.03 0 0 1 0-3.2V7.72H2.72a9.99 9.99 0 0 0 0 8.56l3.47-2.68z"/><path fill="#34A853" d="M12 6.13c1.52 0 2.88.52 3.95 1.55l2.96-2.96C17.14 3.05 14.8 2 12 2 7.94 2 4.43 4.33 2.72 7.72l3.47 2.68C7.01 7.95 9.3 6.13 12 6.13z"/></svg>
+                Google Review
+              </span>`
+            : `<span class="review-badge-verified">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified Client
+              </span>`;
 
           return `
-            <div class="review-card" data-division="${item.divKey}">
+            <div class="review-card ${isGoogle ? 'review-card-google' : ''}" data-division="${escReview(item.divKey)}">
               <div class="review-card-top">
                 <div class="review-card-stars">${stars}</div>
-                <span class="review-badge-verified">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  Verified Client
-                </span>
+                ${badgeHtml}
               </div>
-              <div class="review-card-division">${item.division || 'Royalty Executive Empire'}</div>
-              <div class="review-card-body">&ldquo;${item.review}&rdquo;</div>
+              <div class="review-card-division">${escReview(item.division || 'Royalty Executive Empire')}</div>
+              <div class="review-card-body">&ldquo;${escReview(item.review)}&rdquo;</div>
               <div class="review-card-footer">
-                <div class="review-author-avatar">${initials}</div>
+                <div class="review-author-avatar">${avatarHtml}</div>
                 <div class="review-author-info">
-                  <div class="review-author-name">${item.name}</div>
-                  <div class="review-author-role">${item.role || 'Executive Client'}</div>
+                  <div class="review-author-name">${escReview(item.name)}</div>
+                  <div class="review-author-role">${escReview(item.role || (isGoogle ? 'Google Local Guide / Client' : 'Executive Client'))}</div>
                 </div>
+                ${isGoogle && item.sourceUrl ? `<a href="${escReview(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="review-source-link">Google &nearr;</a>` : ''}
               </div>
             </div>
           `;
         }).join('');
       };
 
-      const fetchFirestoreReviews = async () => {
+      const fetchCuratorGoogleReviews = async () => {
         try {
-          let firestoreReviews = [];
-          if (window.db) {
-            const snap = await window.db.collection('reviews').get();
-            snap.forEach(doc => {
+          const res = await fetch(CURATOR_POSTS_API, { cache: 'no-store' });
+          if (!res.ok) throw new Error('Curator HTTP ' + res.status);
+          const json = await res.json();
+          const posts = Array.isArray(json.posts) ? json.posts : [];
+          const mapped = posts
+            .filter(p => p && (p.text || '').trim())
+            .map(p => {
+              const ratingItem = Array.isArray(p.data) ? p.data.find(d => d.name === 'rating') : null;
+              const dateLabel = p.source_created_at
+                ? new Date(p.source_created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                : 'Google Maps';
+              return {
+                id: 'google_' + p.id,
+                name: p.user_full_name || p.user_screen_name || 'Google Reviewer',
+                role: `Google Maps · ${dateLabel}`,
+                division: 'Google Reviews · Verified',
+                divKey: 'google',
+                rating: Number(ratingItem ? ratingItem.value : 5) || 5,
+                review: (p.text || '').trim(),
+                avatar: p.user_image || '',
+                sourceUrl: p.url || window.reelGoogleReviewUrl,
+                source: 'google',
+                verified: true,
+                featured: true,
+                sortTs: p.source_created_at ? new Date(p.source_created_at).getTime() : 0
+              };
+            });
+          if (mapped.length > 0) {
+            try { localStorage.setItem(CURATOR_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: mapped })); } catch (_) {}
+            return mapped;
+          }
+        } catch (err) {
+          console.warn('Curator API fetch fallback:', err);
+        }
+        try {
+          const cached = JSON.parse(localStorage.getItem(CURATOR_CACHE_KEY) || 'null');
+          if (cached && Array.isArray(cached.items)) return cached.items;
+        } catch (_) {}
+        return [];
+      };
+
+      const mountCuratorEmbedFallback = () => {
+        const box = document.getElementById('curator-feed-default-feed-layout');
+        if (!box || box.dataset.mounted) return;
+        box.dataset.mounted = '1';
+        box.style.display = 'block';
+        const s = document.createElement('script');
+        s.async = true;
+        s.charset = 'UTF-8';
+        s.src = `https://cdn.curator.io/published/${CURATOR_FEED_ID}.js`;
+        document.body.appendChild(s);
+      };
+
+      const fetchAllReviews = async () => {
+        try {
+          const [fsSnap, gSettingsDoc, googleReviews] = await Promise.all([
+            window.db ? window.db.collection('reviews').get().catch(() => null) : Promise.resolve(null),
+            window.db ? window.db.collection('site_settings').doc('google_reviews').get().catch(() => null) : Promise.resolve(null),
+            fetchCuratorGoogleReviews()
+          ]);
+
+          if (gSettingsDoc && gSettingsDoc.exists) {
+            const gs = gSettingsDoc.data() || {};
+            if (gs.reviewUrl) window.reelGoogleReviewUrl = gs.reviewUrl;
+            else if (gs.placeId && gs.placeId.startsWith('ChIJ')) {
+              window.reelGoogleReviewUrl = `https://search.google.com/local/writereview?placeid=${encodeURIComponent(gs.placeId)}`;
+            }
+            const cta = document.getElementById('btn-google-review-cta');
+            if (cta && window.reelGoogleReviewUrl) cta.href = window.reelGoogleReviewUrl;
+          }
+
+          const firestoreReviews = [];
+          if (fsSnap) {
+            fsSnap.forEach(doc => {
               const data = doc.data();
               if (data.status === 'approved') {
                 firestoreReviews.push({
@@ -1493,23 +1612,29 @@ document.addEventListener('DOMContentLoaded', () => {
                   divKey: getDivKey(data.division),
                   rating: Number(data.rating) || 5,
                   review: data.review || '',
+                  source: 'website',
                   verified: true,
-                  featured: !!data.featured
+                  featured: !!data.featured,
+                  sortTs: data.timestamp && data.timestamp.seconds ? data.timestamp.seconds * 1000 : 0
                 });
               }
             });
           }
 
-          if (firestoreReviews.length > 0) {
-            firestoreReviews.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-            allReviewsList = [...firestoreReviews];
+          firestoreReviews.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.sortTs - a.sortTs));
+          googleReviews.sort((a, b) => b.sortTs - a.sortTs);
+
+          allReviewsList = [...googleReviews, ...firestoreReviews];
+
+          if (googleReviews.length === 0 && firestoreReviews.length === 0) {
+            mountCuratorEmbedFallback();
           }
 
           const totalCount = allReviewsList.length;
           const countEl = document.getElementById('dynamic-aggregate-count');
           if (countEl) {
             countEl.textContent = totalCount > 0
-              ? `${totalCount} Verified Client ${totalCount === 1 ? 'Endorsement' : 'Endorsements'}`
+              ? `${totalCount} Verified ${totalCount === 1 ? 'Review' : 'Reviews'}${googleReviews.length ? ` (${googleReviews.length} from Google)` : ''}`
               : 'Verified Executive Endorsements';
           }
 
@@ -1519,9 +1644,10 @@ document.addEventListener('DOMContentLoaded', () => {
             scoreEl.textContent = avg;
           }
 
+          updateReviewsSchema(allReviewsList);
           renderReviews(activeFilter);
         } catch (err) {
-          console.warn("Reviews fetch fallback to default:", err);
+          console.warn('Reviews fetch fallback:', err);
           renderReviews(activeFilter);
         }
       };
@@ -1536,10 +1662,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
-      window.reloadReelReviews = fetchFirestoreReviews;
+      window.reloadReelReviews = fetchAllReviews;
 
       renderReviews('all');
-      fetchFirestoreReviews();
+      fetchAllReviews();
     }
   };
 
