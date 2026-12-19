@@ -253,6 +253,31 @@ body.auth-pending .office-shell {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+.sb-return-site-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--gold-dim);
+  border: 1px solid var(--border);
+  color: var(--gold-bright);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.sb-return-site-btn:hover {
+  background: rgba(212, 175, 55, 0.24);
+  color: #fff;
+}
+.sb-return-site-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
 .logout-btn {
   display: flex;
   align-items: center;
@@ -674,6 +699,30 @@ body.auth-pending .office-shell {
 .btn-backup:hover {
   background: rgba(212, 175, 55, 0.24);
   color: #fff;
+}
+
+.btn-main-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.btn-main-site svg {
+  color: var(--gold-bright);
+}
+.btn-main-site:hover {
+  background: var(--gold-dim);
+  border-color: var(--amber);
+  color: var(--gold-bright);
 }
 
 .ceo-pill {

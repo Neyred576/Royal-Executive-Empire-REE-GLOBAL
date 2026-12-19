@@ -49,7 +49,8 @@
     { label: 'Messages', sub: 'Inbox', href: 'inbox.html#messages' },
     { label: 'Customer Reviews', sub: 'Inbox', href: 'inbox.html#reviews' },
     { label: 'REEL AI Consultations', sub: 'Inbox', href: 'inbox.html#chats' },
-    { label: 'Receipt & Invoice Generator', sub: 'Finance', href: 'finance.html' }
+    { label: 'Receipt & Invoice Generator', sub: 'Finance', href: 'finance.html' },
+    { label: 'Return to Main Website', sub: 'Public Site', href: '../index.html' }
   ];
 
   // ── Real-Time Audio Chime & Interactive Toasts ──
@@ -569,6 +570,10 @@
             <div><span class="sb-mini-val" id="sb-count-prop-mini">0</span><span class="sb-mini-lbl">Estates</span></div>
             <div><span class="sb-mini-val" id="sb-count-inbox-mini">0</span><span class="sb-mini-lbl">Inbox</span></div>
           </div>
+          <a href="../index.html" class="sb-return-site-btn" title="Return to REEL Main Website">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+            Return to Main Website
+          </a>
           <a href="#" id="logout-btn" class="logout-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             Secure Logout
@@ -625,6 +630,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Backup (.JSON)
           </button>
+          <a href="../index.html" class="btn-main-site" title="Return to REEL Main Website">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Main Website
+          </a>
           <div class="ceo-pill">
             <div class="ceo-avatar">RE</div>
             <div>

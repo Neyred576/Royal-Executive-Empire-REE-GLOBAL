@@ -182,6 +182,18 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+  function escNotif(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function isPublicNotification(data) {
+    if (!data) return false;
+    if (data.type === 'escalation' || data.audience === 'admin' || data.adminOnly === true) return false;
+    const title = String(data.title || '').trim();
+    if (/^🚨/u.test(title) || /ai inquiry/i.test(title)) return false;
+    return true;
+  }
+
   // Fetch from Firestore
   function initNotifications() {
     if (!window.db) {
@@ -189,29 +201,33 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    // 1. Initial Load of History
-    window.db.collection('notifications').orderBy('timestamp', 'desc').limit(20).get()
+    // 1. Initial Load of History (public broadcasts only — never internal AI escalations)
+    window.db.collection('notifications').orderBy('timestamp', 'desc').limit(40).get()
       .then(snap => {
-        if (snap.empty) {
-          notifList.innerHTML = `<div style="text-align:center; padding:20px; color:rgba(255,255,255,0.5); font-size:12px;">No notifications yet.</div>`;
-          return;
-        }
-        
-        let html = '';
+        const publicDocs = [];
         snap.forEach(doc => {
           const data = doc.data();
-          const date = new Date(data.timestamp).toLocaleString();
-          html += `
-            <div style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.05);">
-              <strong style="display:block; color:#fff; font-size:13px; margin-bottom:4px;">${data.title}</strong>
-              <div style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:4px;">${data.message}</div>
-              <div style="color:#D4AF37; font-size:10px;">${date}</div>
-            </div>
-          `;
+          if (isPublicNotification(data)) publicDocs.push(data);
         });
-        notifList.innerHTML = html;
+
+        if (publicDocs.length === 0) {
+          notifList.innerHTML = `<div style="text-align:center; padding:20px; color:rgba(255,255,255,0.5); font-size:12px;">No notifications yet.</div>`;
+        } else {
+          let html = '';
+          publicDocs.slice(0, 20).forEach(data => {
+            const date = new Date(data.timestamp).toLocaleString();
+            html += `
+              <div style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.05);">
+                <strong style="display:block; color:#fff; font-size:13px; margin-bottom:4px;">${escNotif(data.title)}</strong>
+                <div style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:4px;">${escNotif(data.message)}</div>
+                <div style="color:#D4AF37; font-size:10px;">${escNotif(date)}</div>
+              </div>
+            `;
+          });
+          notifList.innerHTML = html;
+        }
         
-        // Setup listener for NEW notifications ONLY
+        // Setup listener for NEW public notifications ONLY
         const now = Date.now();
         window.db.collection('notifications')
           .where('timestamp', '>', now)
@@ -219,6 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
             snapshot.docChanges().forEach(change => {
               if (change.type === 'added') {
                 const data = change.doc.data();
+                if (!isPublicNotification(data)) return;
                 
                 // Show native push notification
                 if (Notification.permission === 'granted') {
@@ -239,11 +256,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const date = new Date(data.timestamp).toLocaleString();
                 const newHtml = `
                   <div style="padding:10px; border-bottom:1px solid rgba(255,255,255,0.05); background:rgba(212,175,55,0.05);">
-                    <strong style="display:block; color:#fff; font-size:13px; margin-bottom:4px;">${data.title}</strong>
-                    <div style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:4px;">${data.message}</div>
-                    <div style="color:#D4AF37; font-size:10px;">${date}</div>
+                    <strong style="display:block; color:#fff; font-size:13px; margin-bottom:4px;">${escNotif(data.title)}</strong>
+                    <div style="color:rgba(255,255,255,0.7); font-size:12px; margin-bottom:4px;">${escNotif(data.message)}</div>
+                    <div style="color:#D4AF37; font-size:10px;">${escNotif(date)}</div>
                   </div>
                 `;
+                if (notifList.textContent.trim() === 'No notifications yet.') {
+                  notifList.innerHTML = '';
+                }
                 notifList.insertAdjacentHTML('afterbegin', newHtml);
               }
             });

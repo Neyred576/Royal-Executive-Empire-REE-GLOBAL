@@ -75,8 +75,13 @@ service cloud.firestore {
     }
     match /notifications/{docId} {
       allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Internal Admin-only notifications (REEL AI escalations / alerts)
+    match /admin_notifications/{docId} {
+      allow read, update, delete: if isAdmin();
       allow create: if request.resource.data.type == 'escalation';
-      allow update, delete: if isAdmin();
     }
 
     // REEL AI chat sessions:

@@ -786,14 +786,18 @@
         });
       });
 
-      // Live Broadcast History
-      window.db.collection('notifications').orderBy('timestamp', 'desc').limit(15).onSnapshot((snap) => {
+      // Live Broadcast History (public broadcasts only; AI inquiries stay in Inbox & Topbar Alerts)
+      window.db.collection('notifications').orderBy('timestamp', 'desc').limit(30).onSnapshot((snap) => {
         const el = document.getElementById('bc-history-list');
-        if (snap.empty) {
+        const docs = snap.docs.filter(doc => {
+          const d = doc.data();
+          return d && d.type !== 'escalation' && d.audience !== 'admin' && !/^🚨/u.test(String(d.title || ''));
+        });
+        if (docs.length === 0) {
           el.innerHTML = '<div class="bc-empty">No broadcast history found</div>';
           return;
         }
-        el.innerHTML = snap.docs.map(doc => {
+        el.innerHTML = docs.slice(0, 15).map(doc => {
           const d = doc.data();
           return `<div class="admin-list-item" style="justify-content:space-between;margin-bottom:8px;">
             <div style="min-width:0;flex:1;">

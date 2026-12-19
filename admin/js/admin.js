@@ -786,14 +786,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
-      // Listen to notification history
-      window.db.collection('notifications').orderBy('timestamp', 'desc').limit(15).onSnapshot(snap => {
-        if (snap.empty) {
+      // Listen to notification history (public broadcasts only)
+      window.db.collection('notifications').orderBy('timestamp', 'desc').limit(30).onSnapshot(snap => {
+        const docs = snap.docs.filter(doc => {
+          const d = doc.data();
+          return d && d.type !== 'escalation' && d.audience !== 'admin' && !/^🚨/u.test(String(d.title || ''));
+        });
+        if (docs.length === 0) {
           bcHistoryList.innerHTML = `<div class="bc-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path></svg>No broadcast history found</div>`;
           return;
         }
         let hHtml = '';
-        snap.forEach(doc => {
+        docs.slice(0, 15).forEach(doc => {
           const d = doc.data();
           hHtml += `
             <div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:8px; margin-bottom:10px;">
