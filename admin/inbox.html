@@ -283,6 +283,7 @@
         const stBadge = st === 'resolved' ? 'badge-available' : (st === 'replied' ? 'badge-comingsoon' : 'badge-underoffer');
         const stLabel = st === 'resolved' ? 'Resolved' : (st === 'replied' ? 'Replied' : 'Unread');
         const divBadge = m.division ? `<span style="background:rgba(212,175,55,0.14);color:var(--gold-bright);border:1px solid var(--border);font-size:0.62rem;padding:1px 6px;border-radius:4px;font-weight:700;flex-shrink:0;">${window.escapeHtml(m.division)}</span>` : '';
+        const srcBadge = m.source === 'blog-post' ? `<span style="background:rgba(56,189,248,0.14);color:#7DD3FC;border:1px solid rgba(56,189,248,0.35);font-size:0.6rem;padding:1px 6px;border-radius:4px;font-weight:700;flex-shrink:0;">Blog</span>` : '';
         return `
           <div onclick="selectAdminMessage('${m.id}')" style="padding:12px;border-radius:10px;border:1px solid ${isSel ? 'var(--amber)' : 'var(--border-subtle)'};background:${isSel ? 'var(--amber-soft)' : 'rgba(255,255,255,0.025)'};cursor:pointer;transition:border-color 0.2s;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
@@ -294,6 +295,7 @@
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
               <div style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;">
+                ${srcBadge}
                 ${divBadge}
                 <span style="font-size:0.72rem;color:var(--gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${window.escapeHtml(m.subject || 'General Inquiry')}</span>
               </div>
@@ -742,6 +744,18 @@
       if (Array.isArray(window.liveMessagesCache) && window.liveMessagesCache.length > 0) {
         window.adminMessagesList = window.liveMessagesCache;
         window.renderAdminMessages(window.adminMessagesList);
+      } else if (window.db) {
+        window.db.collection('messages').get().then(snap => {
+          const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (Number(b.updatedAt || b.createdAtMs || 0) - Number(a.updatedAt || a.createdAtMs || 0)));
+          if (fetched.length > 0) {
+            window.adminMessagesList = fetched;
+            window.renderAdminMessages(fetched);
+          }
+        }).catch(err => {
+          console.warn('Direct messages load error:', err);
+          window.showToast('Messages Sync Notice', err.message || 'Check Firestore rules for messages collection.', 'delete');
+        });
       }
       if (Array.isArray(window.liveChatsCache) && window.liveChatsCache.length > 0) {
         window.adminChatsList = window.liveChatsCache;

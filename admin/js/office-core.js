@@ -50,7 +50,7 @@
     { label: 'Customer Reviews', sub: 'Inbox', href: 'inbox.html#reviews' },
     { label: 'REEL AI Consultations', sub: 'Inbox', href: 'inbox.html#chats' },
     { label: 'Receipt & Invoice Generator', sub: 'Finance', href: 'finance.html' },
-    { label: 'Return to Main Website', sub: 'Public Site', href: '../index.html' }
+    { label: 'Main Website', sub: 'Public Site (New Tab)', href: '../index.html', newTab: true }
   ];
 
   // ── Real-Time Audio Chime & Interactive Toasts ──
@@ -109,6 +109,10 @@
   window.formatAdminImg = (src) => {
     if (!src) return '';
     const s = String(src).trim();
+    const ibbMatch = s.match(/^https?:\/\/i\.ibb\.co\/(.+)$/i);
+    if (ibbMatch) {
+      return `https://wsrv.nl/?url=${encodeURIComponent('i.ibb.co/' + ibbMatch[1])}&w=800&output=webp`;
+    }
     if (s.startsWith('http://') || s.startsWith('https://') || s.startsWith('data:') || s.startsWith('blob:')) return s;
     if (s.startsWith('/Images/')) return '..' + s;
     if (s.startsWith('Images/')) return '../' + s;
@@ -570,9 +574,9 @@
             <div><span class="sb-mini-val" id="sb-count-prop-mini">0</span><span class="sb-mini-lbl">Estates</span></div>
             <div><span class="sb-mini-val" id="sb-count-inbox-mini">0</span><span class="sb-mini-lbl">Inbox</span></div>
           </div>
-          <a href="../index.html" class="sb-return-site-btn" title="Return to REEL Main Website">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
-            Return to Main Website
+          <a href="../index.html" target="_blank" rel="noopener noreferrer" class="sb-return-site-btn" title="Open REEL Main Website in New Tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Main Website
           </a>
           <a href="#" id="logout-btn" class="logout-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -630,7 +634,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Backup (.JSON)
           </button>
-          <a href="../index.html" class="btn-main-site" title="Return to REEL Main Website">
+          <a href="../index.html" target="_blank" rel="noopener noreferrer" class="btn-main-site" title="Open REEL Main Website in New Tab">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
             Main Website
           </a>
@@ -654,7 +658,7 @@
       const renderJump = (val) => {
         const q = (val || '').trim().toLowerCase();
         const matches = QUICK_DESTINATIONS.filter(d => !q || d.label.toLowerCase().includes(q) || d.sub.toLowerCase().includes(q)).slice(0, 7);
-        qsResults.innerHTML = matches.map(m => `<a href="${m.href}" class="quick-jump-item"><span>${m.label}</span><small>${m.sub}</small></a>`).join('');
+        qsResults.innerHTML = matches.map(m => `<a href="${m.href}"${m.newTab ? ' target="_blank" rel="noopener noreferrer"' : ''} class="quick-jump-item"><span>${m.label}</span><small>${m.sub}</small></a>`).join('');
         qsResults.classList.toggle('open', matches.length > 0);
       };
       qsInput.addEventListener('focus', () => renderJump(qsInput.value));

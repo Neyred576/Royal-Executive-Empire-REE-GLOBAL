@@ -1047,6 +1047,16 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (e) { console.error("Error fetching portfolio:", e); }
     }
 
+    const normalizeHpMediaUrl = (url, fallback = 'Images/BG/logo%20bg.png') => {
+      const raw = (url || '').trim();
+      if (!raw) return fallback;
+      const ibbMatch = raw.match(/^https?:\/\/i\.ibb\.co\/(.+)$/i);
+      if (ibbMatch) {
+        return `https://wsrv.nl/?url=${encodeURIComponent('i.ibb.co/' + ibbMatch[1])}&w=900&output=webp`;
+      }
+      return raw;
+    };
+
     // --- BLOG PAGE ---
     const blogContainer = document.getElementById('dynamic-blog-container');
     if (blogContainer) {
@@ -1065,7 +1075,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const plainText = b.content ? b.content.replace(/<[^>]+>/g, '') : '';
             blogContainer.innerHTML += `
               <article class="reveal-up" style="background: var(--w08); border: 1px solid var(--gold-border); border-radius: var(--radius-xl); overflow: hidden; margin-bottom: 40px; transition: all 0.3s;" onmouseover="this.style.boxShadow='var(--gold-glow-sm)'" onmouseout="this.style.boxShadow='none'">
-                <div style="height: 350px; background: url('${b.image}') ${b.imagePos || 'center center'}/cover;"></div>
+                <div style="height: 350px; background: url('${normalizeHpMediaUrl(b.image)}') ${b.imagePos || 'center center'}/cover;"></div>
                 <div style="padding: 40px;">
                   <div style="display:flex; gap:16px; margin-bottom: 16px; font-size: 0.85rem; color: var(--gold-300); text-transform: uppercase; letter-spacing: 1px;">
                     <span>${b.category}</span>
@@ -1099,7 +1109,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const cat = b.category || 'Insights';
           const title = b.title || 'Executive Insight';
           const date = b.date || 'REEL';
-          const img = b.image || 'Images/BG/logo%20bg.png';
+          const img = normalizeHpMediaUrl(b.image, 'Images/BG/logo%20bg.png');
           hpBlogSlider.innerHTML += `
             <a href="/article/${slugify(title)}/" class="hp-blog-card">
               <div class="hp-blog-img-wrap">
@@ -1463,12 +1473,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       };
 
+      const MAX_VISIBLE_REVIEWS = 3;
+
       const renderReviews = (filter = 'all') => {
         activeFilter = filter;
-        const filtered = allReviewsList.filter(item => {
-          if (filter === 'all') return true;
-          return item.divKey === filter;
-        });
+        const filtered = allReviewsList
+          .filter(item => {
+            if (filter === 'all') return true;
+            return item.divKey === filter;
+          })
+          .slice(0, MAX_VISIBLE_REVIEWS);
 
         if (filtered.length === 0) {
           reviewsGrid.innerHTML = `
@@ -1624,7 +1638,8 @@ document.addEventListener('DOMContentLoaded', () => {
           firestoreReviews.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.sortTs - a.sortTs));
           googleReviews.sort((a, b) => b.sortTs - a.sortTs);
 
-          allReviewsList = [...googleReviews, ...firestoreReviews];
+          allReviewsList = [...googleReviews, ...firestoreReviews]
+            .sort((a, b) => (b.sortTs || 0) - (a.sortTs || 0) || (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
           if (googleReviews.length === 0 && firestoreReviews.length === 0) {
             mountCuratorEmbedFallback();

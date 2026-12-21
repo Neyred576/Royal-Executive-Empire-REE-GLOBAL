@@ -110,10 +110,10 @@
                   <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
                     <label style="margin:0;">Content Editor</label>
                     <div style="display:flex; align-items:center; gap:10px;">
-                      <span id="word-count-display" style="font-size:0.72rem; color:var(--text-faint);">0 words</span>
+                      <span id="word-count-display" style="font-size:0.72rem; color:var(--text-faint);">0 words (Min 1,000 &bull; Max Unlimited)</span>
                       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;font-size:0.7rem;color:var(--text-muted);">
                         <input type="checkbox" id="word-limit-toggle" checked style="accent-color:var(--amber);" />
-                        1000-word limit
+                        Minimum 1,000 words
                       </label>
                     </div>
                   </div>
@@ -361,20 +361,25 @@
     window.addEventListener('hashchange', syncHashTab);
     syncHashTab();
 
-    // ── Quill & Word Limit (Fixed to count Quill plain text!) ──
-    const WORD_LIMIT = 1000;
+    // ── Quill & Word Count (Minimum 1,000 words, Maximum Unlimited) ──
+    const MIN_WORD_COUNT = 1000;
     const countWords = (txt) => (txt || '').trim().split(/\s+/).filter(Boolean).length;
     function updateBlogWordCount() {
       const text = blogQuill ? blogQuill.getText().trim() : (document.getElementById('blog-content').value || '');
       const words = countWords(text);
       const chars = text.length;
-      const limitOn = document.getElementById('word-limit-toggle').checked;
+      const minOn = document.getElementById('word-limit-toggle').checked;
       const qlInfo = document.getElementById('ql-word-info');
       const hdrInfo = document.getElementById('word-count-display');
-      if (qlInfo) qlInfo.textContent = `${words} words · ${chars} characters`;
+      if (qlInfo) qlInfo.textContent = `${words.toLocaleString()} words · ${chars.toLocaleString()} characters · Unlimited max`;
       if (hdrInfo) {
-        hdrInfo.textContent = limitOn ? `${words} / ${WORD_LIMIT} words` : `${words} words (No limit)`;
-        hdrInfo.style.color = (limitOn && words > WORD_LIMIT) ? 'var(--danger)' : 'var(--text-faint)';
+        if (minOn) {
+          hdrInfo.textContent = `${words.toLocaleString()} words (Min ${MIN_WORD_COUNT.toLocaleString()} • Unlimited)`;
+          hdrInfo.style.color = words < MIN_WORD_COUNT ? 'var(--danger)' : 'var(--emerald-light, #34D399)';
+        } else {
+          hdrInfo.textContent = `${words.toLocaleString()} words (Unlimited)`;
+          hdrInfo.style.color = 'var(--text-faint)';
+        }
       }
       return words;
     }
@@ -540,8 +545,8 @@
     document.getElementById('form-blog').addEventListener('submit', async (e) => {
       e.preventDefault();
       const words = updateBlogWordCount();
-      if (document.getElementById('word-limit-toggle').checked && words > WORD_LIMIT) {
-        window.showToast('Limit Exceeded', `Blog content cannot exceed ${WORD_LIMIT} words.`, 'delete');
+      if (document.getElementById('word-limit-toggle').checked && words < MIN_WORD_COUNT) {
+        window.showToast('Minimum Word Count', `Blog content must be at least ${MIN_WORD_COUNT.toLocaleString()} words (currently ${words.toLocaleString()}). Uncheck "Minimum 1,000 words" to publish shorter updates.`, 'delete');
         return;
       }
 

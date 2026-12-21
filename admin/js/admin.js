@@ -84,8 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const qlInfo = document.getElementById('ql-word-info');
         const headerInfo = document.getElementById('word-count-display');
 
-        if (qlInfo) qlInfo.textContent = `${words} words · ${chars} characters`;
-        if (headerInfo) headerInfo.textContent = `${words} words`;
+        if (qlInfo) qlInfo.textContent = `${words.toLocaleString()} words · ${chars.toLocaleString()} characters · Unlimited`;
+        if (headerInfo) headerInfo.textContent = `${words.toLocaleString()} words (Min 1,000 • Unlimited)`;
       });
     }
 

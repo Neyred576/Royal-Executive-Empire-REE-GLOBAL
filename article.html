@@ -6,7 +6,7 @@
   <title>Article | REEL &mdash; Royalty Executive Empire Limited</title>
   <link rel="icon" type="image/png" href="/Images/BG/reel_logo.png" />
   <meta name="description" content="Read insights, company news, and partner spotlights from Royalty Executive Empire Limited (REEL)." />
-  <meta name="author" content="Onosedeba Israel Ose" />
+  <meta name="author" content="REEL Admin" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" id="canonical-link" href="https://reelholding.com.ng/blog.html" />
   <meta property="og:type" content="article" />
@@ -248,12 +248,252 @@
       transform: scale(1.03);
     }
 
-    /* ── 02. FOCUSED CENTERED READING MODE ── */
+    /* ── 02. EDITORIAL READING MODE + STICKY SIDEBAR ── */
     .sovereign-reader-layout {
-      max-width: 840px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 60px 20px 90px;
+      padding: 60px 24px 90px;
       position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 40px;
+      align-items: start;
+    }
+    .sovereign-reader-main {
+      min-width: 0;
+    }
+
+    /* Sticky Article Sidebar */
+    .article-sidebar {
+      position: sticky;
+      top: 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .sidebar-widget {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+    .sidebar-widget-title {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      color: #fff;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-widget-title::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+    .sidebar-recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sidebar-recent-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      padding: 6px;
+      margin: -6px;
+      border-radius: 10px;
+      transition: background 0.2s ease;
+    }
+    .sidebar-recent-item:hover {
+      background: rgba(212, 175, 55, 0.08);
+    }
+    .sidebar-recent-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      background: #0a0a0c;
+      flex-shrink: 0;
+    }
+    .sidebar-recent-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .sidebar-recent-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 4px;
+      transition: color 0.2s;
+    }
+    .sidebar-recent-item:hover .sidebar-recent-title {
+      color: var(--gold);
+    }
+    .sidebar-recent-date {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+    .sidebar-cat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-cat-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .sidebar-cat-link:hover {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+    }
+    .sidebar-cat-count {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .sidebar-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sidebar-tag-link {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .sidebar-tag-link:hover {
+      background: var(--gold-gradient);
+      color: #0b0b0b;
+      border-color: transparent;
+    }
+
+    /* Post-Article Consultation Contact Form */
+    .article-contact-card {
+      background: linear-gradient(155deg, rgba(24, 23, 20, 0.92) 0%, rgba(12, 12, 16, 0.98) 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin: 40px 0;
+      box-shadow: var(--gold-glow);
+    }
+    .article-contact-card h3 {
+      font-family: var(--font-heading);
+      font-size: 1.7rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .article-contact-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+    .article-cf-field {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .article-cf-input,
+    .article-cf-textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 12px;
+      padding: 13px 42px 13px 16px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .article-cf-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .article-cf-input::placeholder,
+    .article-cf-textarea::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+    .article-cf-input:focus,
+    .article-cf-textarea:focus {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.06);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+    }
+    .article-cf-icon {
+      position: absolute;
+      right: 15px;
+      top: 14px;
+      color: rgba(212, 175, 55, 0.72);
+      pointer-events: none;
+    }
+    .article-cf-submit {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: var(--gold-gradient);
+      color: #0b0b0b;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
+    }
+    .article-cf-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.45);
+    }
+    .article-cf-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .article-cf-status {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
     }
 
     /* Floating Vertical Share Rail (Pinned in Corner above REEL AI button) */
@@ -714,6 +954,10 @@
     @keyframes skeletonLoading { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 
     /* Responsive adjustments */
+    @media (max-width: 1040px) {
+      .sovereign-reader-layout { grid-template-columns: 1fr; }
+      .article-sidebar { position: static; }
+    }
     @media (max-width: 980px) {
       .floating-share-rail { display: none; }
       .sovereign-hero-grid { grid-template-columns: 1fr; }
@@ -721,6 +965,7 @@
       .feature-matrix-grid { grid-template-columns: 1fr; }
       .division-cta-banner { flex-direction: column; text-align: center; }
       .article-prev-next-nav { grid-template-columns: 1fr; }
+      .article-contact-card { padding: 24px 20px; }
     }
   </style>
 
@@ -865,8 +1110,8 @@
 </footer>
 
 <!-- FIREBASE SCRIPTS -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="/js/firebase-init.js"></script>
 
 <script>
@@ -894,8 +1139,13 @@
 
   // Normalize asset paths so /article/<slug>/ routes never request relative Images/... or broken spaces
   function normalizeMediaUrl(url, fallback = '/Images/BG/reel_logo.png') {
-    const raw = (url || '').trim();
+    let raw = (url || '').trim();
     if (!raw) return fallback;
+    if (/^\/\/images\//i.test(raw)) raw = raw.slice(1);
+    const ibbMatch = raw.match(/^https?:\/\/i\.ibb\.co\/(.+)$/i);
+    if (ibbMatch) {
+      return `https://wsrv.nl/?url=${encodeURIComponent('i.ibb.co/' + ibbMatch[1])}&w=1200&output=webp`;
+    }
     if (/^(https?:)?\/\//i.test(raw) || raw.startsWith('data:') || raw.startsWith('blob:')) return raw;
     return raw.startsWith('/') ? raw : '/' + raw.replace(/^\.?\//, '');
   }
@@ -1145,6 +1395,328 @@
     }
   }
 
+  function renderArticleSidebar(allBlogs, currentId) {
+    if (!Array.isArray(allBlogs) || !allBlogs.length) return '';
+    const recentPosts = allBlogs.filter(b => b.id !== currentId).slice(0, 4);
+    const catNames = ['REEL Properties', 'REEL Auto', 'REEL Tech Hub', 'REEL Global Palace', 'Partners', 'Company News'];
+
+    const catHtml = catNames.map(cat => {
+      const count = allBlogs.filter(b => (b.category || '').toLowerCase().includes(cat.toLowerCase().replace('reel ', '')) || (b.category || '').toLowerCase() === cat.toLowerCase()).length;
+      return `<li><a href="/blog.html#cat=${encodeURIComponent(cat)}" class="sidebar-cat-link"><span>${escapeHtmlAttr(cat)}</span><span class="sidebar-cat-count">${count}</span></a></li>`;
+    }).join('');
+
+    const tagSet = new Set();
+    allBlogs.forEach(b => {
+      String(b.tags || '').split(/[,#]+/).map(t => t.trim()).filter(t => t.length >= 2).forEach(t => tagSet.add(t));
+      (String(b.content || '').match(/#[A-Za-z0-9_]{2,28}/g) || []).forEach(t => tagSet.add(t.slice(1)));
+    });
+    const tags = Array.from(tagSet).slice(0, 12);
+    const finalTags = tags.length >= 4 ? tags : ['Lagos', 'Ibeju-Lekki', 'Abu Dhabi', 'Luxury Auto', 'Real Estate', 'Tech Hub', 'Diaspora', 'REEL Global Palace'];
+
+    return `
+      <aside class="article-sidebar" aria-label="Article Sidebar">
+        <div class="sidebar-widget">
+          <h4 class="sidebar-widget-title">Recent Posts</h4>
+          <div class="sidebar-recent-list">
+            ${recentPosts.map(item => {
+              const rImg = normalizeMediaUrl(item.image);
+              return `
+                <a href="/article/${slugify(item.title)}/" class="sidebar-recent-item">
+                  <img src="${escapeHtmlAttr(rImg)}" alt="${escapeHtmlAttr(item.title)}" class="sidebar-recent-thumb" loading="lazy" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
+                  <div class="sidebar-recent-info">
+                    <div class="sidebar-recent-title">${item.title}</div>
+                    <div class="sidebar-recent-date">${escapeHtmlAttr(item.date || 'Recent')}</div>
+                  </div>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="sidebar-widget">
+          <h4 class="sidebar-widget-title">Post Categories</h4>
+          <ul class="sidebar-cat-list">
+            <li><a href="/blog.html" class="sidebar-cat-link"><span>All Dispatches</span><span class="sidebar-cat-count">${allBlogs.length}</span></a></li>
+            ${catHtml}
+          </ul>
+        </div>
+
+        <div class="sidebar-widget">
+          <h4 class="sidebar-widget-title">Popular Tags</h4>
+          <div class="sidebar-tags-wrap">
+            ${finalTags.map(t => `<a href="/blog.html#tag=${encodeURIComponent(t)}" class="sidebar-tag-link">${escapeHtmlAttr(t)}</a>`).join('')}
+          </div>
+        </div>
+      </aside>
+    `;
+  }
+
+  function renderArticleContactSection(articleTitle, category) {
+    return `
+      <section class="article-contact-card" aria-label="Contact REEL about this post">
+        <h3>How REEL Can Help</h3>
+        <p class="article-contact-sub">Have a question about <strong>${escapeHtmlAttr(articleTitle)}</strong> or need a tailored consultation? Send us a quick message below.</p>
+        <form id="article-contact-form" data-article-title="${escapeHtmlAttr(articleTitle)}" data-article-category="${escapeHtmlAttr(category || 'Market Insights')}">
+          <div class="article-cf-field">
+            <input type="text" id="art-cf-name" class="article-cf-input" placeholder="Your Name*" required />
+            <span class="article-cf-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+          </div>
+          <div class="article-cf-field">
+            <input type="email" id="art-cf-email" class="article-cf-input" placeholder="Your Email*" required />
+            <span class="article-cf-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </span>
+          </div>
+          <div class="article-cf-field">
+            <textarea id="art-cf-msg" class="article-cf-textarea" placeholder="Type Your Message*" required></textarea>
+            <span class="article-cf-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+          </div>
+          <button type="submit" id="art-cf-submit" class="article-cf-submit">Submit Message</button>
+          <div id="art-cf-status" class="article-cf-status"></div>
+        </form>
+        <div id="art-live-thread" style="display:none;margin-top:20px;background:rgba(12,12,14,0.94);border:1px solid rgba(212,175,55,0.4);border-radius:14px;overflow:hidden;">
+          <div style="padding:12px 16px;background:linear-gradient(135deg,rgba(212,175,55,0.16),rgba(14,14,18,0.96));border-bottom:1px solid rgba(212,175,55,0.22);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 8px #34D399;"></span>
+              <strong style="font-size:0.86rem;color:#FFD700;">Live Conversation with REEL Team</strong>
+            </div>
+            <button type="button" id="art-live-new-btn" style="background:rgba(255,255,255,0.06);border:1px solid rgba(212,175,55,0.3);color:#E4C772;font-size:0.72rem;font-weight:600;padding:5px 10px;border-radius:8px;cursor:pointer;">New Message</button>
+          </div>
+          <div id="art-live-messages-body" style="padding:14px;max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;"></div>
+          <form id="art-live-reply-form" style="padding:10px 12px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.45);display:flex;gap:8px;align-items:center;">
+            <input type="text" id="art-live-reply-input" placeholder="Send a follow-up message in real time..." required style="flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(212,175,55,0.28);border-radius:9px;padding:9px 12px;color:#fff;font-size:0.84rem;outline:none;" />
+            <button type="submit" id="art-live-reply-submit" style="background:linear-gradient(135deg,#D4AF37,#F4D03F);color:#0B0B0B;border:none;border-radius:9px;padding:9px 15px;font-weight:700;font-size:0.8rem;cursor:pointer;white-space:nowrap;">Send</button>
+          </form>
+        </div>
+      </section>
+    `;
+  }
+
+  let activeArticleThreadUnsub = null;
+  let activeArticleRestPoll = null;
+  const ARTICLE_THREAD_KEY = 'reel_contact_live_thread_v1';
+
+  function mountArticleLiveThread(meta) {
+    const wrap = document.getElementById('art-live-thread');
+    const body = document.getElementById('art-live-messages-body');
+    const replyForm = document.getElementById('art-live-reply-form');
+    const newBtn = document.getElementById('art-live-new-btn');
+    if (!wrap || !body || !meta || !meta.threadId) return;
+
+    if (activeArticleThreadUnsub) { try { activeArticleThreadUnsub(); } catch (_) {} activeArticleThreadUnsub = null; }
+    if (activeArticleRestPoll) { clearInterval(activeArticleRestPoll); activeArticleRestPoll = null; }
+
+    wrap.style.display = 'block';
+
+    const renderThread = (data) => {
+      const items = Array.isArray(data?.thread) && data.thread.length
+        ? data.thread
+        : [{ sender: 'client', senderName: meta.name || 'You', text: data?.message || meta.initialMessage || '', timestamp: Date.now() }];
+      body.innerHTML = items.map(item => {
+        const isClient = item.sender !== 'admin';
+        const t = item.timestamp ? new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        return `
+          <div style="align-self:${isClient ? 'flex-end' : 'flex-start'};max-width:85%;background:${isClient ? 'rgba(212,175,55,0.16)' : 'rgba(16,185,129,0.14)'};border:1px solid ${isClient ? 'rgba(212,175,55,0.4)' : 'rgba(52,211,153,0.4)'};padding:10px 13px;border-radius:12px;">
+            <div style="font-size:0.7rem;color:${isClient ? '#FFD700' : '#6EE7B7'};font-weight:700;margin-bottom:3px;">
+              ${isClient ? escapeHtmlAttr(item.senderName || meta.name || 'You') : 'REEL Executive Team'}${t ? ` &bull; ${t}` : ''}
+            </div>
+            <div style="font-size:0.84rem;color:#fff;line-height:1.45;overflow-wrap:anywhere;">${escapeHtmlAttr(item.text || '').replace(/\n/g, '<br/>')}</div>
+          </div>
+        `;
+      }).join('');
+      if (items.every(i => i.sender !== 'admin')) {
+        body.insertAdjacentHTML('beforeend', '<div style="font-size:0.74rem;color:rgba(255,255,255,0.52);text-align:center;padding-top:4px;">Delivered to Live Client Messages — executive replies will appear right here in real time.</div>');
+      }
+      body.scrollTop = body.scrollHeight;
+    };
+
+    renderThread({ thread: [{ sender: 'client', senderName: meta.name, text: meta.initialMessage || '', timestamp: Date.now() }] });
+
+    if (window.db) {
+      activeArticleThreadUnsub = window.db.collection('messages').doc(meta.threadId).onSnapshot((doc) => {
+        if (doc.exists) renderThread(doc.data());
+      }, () => {});
+    }
+
+    if (newBtn && !newBtn.dataset.wired) {
+      newBtn.dataset.wired = '1';
+      newBtn.addEventListener('click', () => {
+        if (activeArticleThreadUnsub) { try { activeArticleThreadUnsub(); } catch (_) {} activeArticleThreadUnsub = null; }
+        localStorage.removeItem(ARTICLE_THREAD_KEY);
+        wrap.style.display = 'none';
+        const st = document.getElementById('art-cf-status');
+        if (st) st.style.display = 'none';
+      });
+    }
+
+    if (replyForm && !replyForm.dataset.wired) {
+      replyForm.dataset.wired = '1';
+      replyForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const inp = document.getElementById('art-live-reply-input');
+        const btn = document.getElementById('art-live-reply-submit');
+        const txt = (inp?.value || '').trim();
+        if (!txt || !window.db) return;
+        if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+        try {
+          const ref = window.db.collection('messages').doc(meta.threadId);
+          const snap = await ref.get();
+          const cur = snap.exists ? snap.data() : {};
+          const existing = Array.isArray(cur.thread) && cur.thread.length
+            ? cur.thread
+            : [{ sender: 'client', senderName: cur.name || meta.name || 'Visitor', text: cur.message || '', timestamp: cur.createdAtMs || Date.now() }];
+          existing.push({ sender: 'client', senderName: meta.name || cur.name || 'Visitor', text: txt, timestamp: Date.now() });
+          await ref.update({ thread: existing, status: 'unread', updatedAt: Date.now() });
+          if (inp) inp.value = '';
+        } catch (err) {
+          console.warn('Could not send follow-up:', err);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Send'; }
+        }
+      });
+    }
+  }
+
+  function wireArticleContactForm() {
+    const form = document.getElementById('article-contact-form');
+    if (!form) return;
+
+    const saveViaRest = async (docPayload) => {
+      const restRes = await fetch('https://firestore.googleapis.com/v1/projects/royal-executive-empire-ree/databases/(default)/documents/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fields: {
+            name: { stringValue: docPayload.name },
+            email: { stringValue: docPayload.email },
+            phone: { stringValue: '' },
+            subject: { stringValue: docPayload.subject },
+            division: { stringValue: docPayload.division },
+            message: { stringValue: docPayload.message },
+            date: { stringValue: docPayload.date },
+            createdAtMs: { integerValue: String(docPayload.createdAtMs) },
+            updatedAt: { integerValue: String(docPayload.updatedAt) },
+            status: { stringValue: 'unread' },
+            source: { stringValue: 'blog-post' },
+            thread: {
+              arrayValue: {
+                values: [{
+                  mapValue: {
+                    fields: {
+                      sender: { stringValue: 'client' },
+                      senderName: { stringValue: docPayload.name },
+                      text: { stringValue: docPayload.message },
+                      timestamp: { integerValue: String(docPayload.createdAtMs) }
+                    }
+                  }
+                }]
+              }
+            }
+          }
+        })
+      });
+      if (!restRes.ok) throw new Error('HTTP ' + restRes.status);
+      const created = await restRes.json();
+      return created?.name ? created.name.split('/').pop() : null;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = (document.getElementById('art-cf-name')?.value || '').trim();
+      const email = (document.getElementById('art-cf-email')?.value || '').trim();
+      const message = (document.getElementById('art-cf-msg')?.value || '').trim();
+      const statusEl = document.getElementById('art-cf-status');
+      const submitBtn = document.getElementById('art-cf-submit');
+      if (!name || !email || !message) {
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.background = 'rgba(239, 68, 68, 0.14)';
+          statusEl.style.border = '1px solid rgba(248, 113, 113, 0.45)';
+          statusEl.style.color = '#FCA5A5';
+          statusEl.textContent = 'Please fill in your name, email, and message.';
+        }
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      if (statusEl) statusEl.style.display = 'none';
+
+      const artTitle = form.getAttribute('data-article-title') || 'Blog Dispatch';
+      const division = form.getAttribute('data-article-category') || 'Market Insights';
+      const subject = `Blog Inquiry (${division}): ${artTitle}`;
+      const nowMs = Date.now();
+      const threadEntry = {
+        sender: 'client',
+        senderName: name,
+        text: message,
+        timestamp: nowMs
+      };
+      const docPayload = {
+        name,
+        email,
+        phone: '',
+        subject,
+        division,
+        message,
+        date: new Date(nowMs).toLocaleString(),
+        createdAtMs: nowMs,
+        updatedAt: nowMs,
+        status: 'unread',
+        source: 'blog-post',
+        thread: [threadEntry]
+      };
+
+      try {
+        let docId = null;
+        if (window.db) {
+          try {
+            const ref = await window.db.collection('messages').add({
+              ...docPayload,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            docId = ref.id;
+          } catch (sdkErr) {
+            console.warn('Firestore SDK write fallback to REST:', sdkErr);
+            docId = await saveViaRest(docPayload);
+          }
+        } else {
+          docId = await saveViaRest(docPayload);
+        }
+
+        if (docId) {
+          const savedMeta = { threadId: docId, name, email, phone: '', subject, initialMessage: message, lastAdminCount: 0 };
+          try { localStorage.setItem(ARTICLE_THREAD_KEY, JSON.stringify(savedMeta)); } catch (_) {}
+          mountArticleLiveThread(savedMeta);
+        }
+
+        form.reset();
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.background = 'rgba(16, 185, 129, 0.14)';
+          statusEl.style.border = '1px solid rgba(52, 211, 153, 0.45)';
+          statusEl.style.color = '#6EE7B7';
+          statusEl.textContent = 'Sent live to REEL Admin Inbox! Replies from our team will appear below in real time.';
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.background = 'rgba(239, 68, 68, 0.14)';
+          statusEl.style.border = '1px solid rgba(248, 113, 113, 0.45)';
+          statusEl.style.color = '#FCA5A5';
+          statusEl.innerHTML = 'Could not send directly right now. Please message us on <a href="https://wa.me/2348067029444" target="_blank" rel="noopener" style="color:#FFD700;text-decoration:underline;">WhatsApp (+234 806 702 9444)</a>.';
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Message';
+      }
+    });
+  }
+
   // Main Loader
   function loadArticle() {
     if ('scrollRestoration' in history) {
@@ -1214,13 +1786,13 @@
 
                 <!-- Byline -->
                 <div class="sovereign-byline-row">
-                  <img src="/Images/Prince%20Ose/About/DSC_4985%20copy.webp" alt="Israel Ose" class="author-avatar" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
+                  <img src="/Images/BG/reel_logo.png" alt="REEL Admin" class="author-avatar" style="object-fit:contain;padding:4px;background:#0c0c10;" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
                   <div class="author-meta">
                     <span class="author-name">
-                      Israel Ose
+                      REEL Admin
                       <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" class="verified-seal"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                     </span>
-                    <span class="author-role">Founder &amp; CEO &bull; Royalty Executive Empire Limited</span>
+                    <span class="author-role">Editorial Desk &bull; Royalty Executive Empire Limited</span>
                   </div>
                 </div>
               </div>
@@ -1234,8 +1806,9 @@
           </div>
         </section>
 
-        <!-- Focused Centered Reader Layout -->
+        <!-- Editorial Reader Layout + Sticky Right Sidebar -->
         <div class="sovereign-reader-layout">
+          <div class="sovereign-reader-main">
           <!-- Floating Vertical Share Rail (Left) -->
           <div class="floating-share-rail" aria-label="Quick Share">
             <a href="https://api.whatsapp.com/send?text=${pageTitle}%20${pageUrl}" target="_blank" rel="noopener" class="btn-share-icon" title="Share on WhatsApp">
@@ -1262,15 +1835,18 @@
 
           <!-- Author Signature Bio -->
           <div class="author-signature-card">
-            <img src="/Images/Prince%20Ose/About/DSC_4985%20copy.webp" alt="Israel Ose" class="signature-avatar" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
+            <img src="/Images/BG/reel_logo.png" alt="REEL Admin" class="signature-avatar" style="object-fit:contain;padding:8px;background:#0c0c10;" onerror="this.onerror=null; this.src='/Images/BG/reel_logo.png';" />
             <div class="signature-info">
-              <h4>Israel Ose</h4>
-              <div class="signature-role">Founder &amp; CEO &bull; Royalty Executive Empire Limited</div>
+              <h4>REEL Admin</h4>
+              <div class="signature-role">Editorial Desk &bull; Royalty Executive Empire Limited</div>
               <div class="signature-bio">
-                Founder &amp; CEO of Royalty Executive Empire Limited (REEL), leading operations across REEL Tech Hub, REEL Auto Centre, REEL Properties, and REEL Global Palace.
+                Official editorial and corporate communications desk of Royalty Executive Empire Limited (REEL), sharing verified updates and market insights across REEL Tech Hub, REEL Auto Centre, REEL Properties, and REEL Global Palace.
               </div>
             </div>
           </div>
+
+          <!-- Post-Article Consultation Contact Form -->
+          ${renderArticleContactSection(b.title, b.category)}
 
           <!-- Bottom Share Bar -->
           <div class="journal-share-bar">
@@ -1293,11 +1869,16 @@
 
           <!-- Prev / Next Navigation -->
           ${renderPrevNextNav(allBlogs, currentId)}
+          </div>
+
+          <!-- Sticky Sidebar (Recent Posts, Categories, Popular Tags) -->
+          ${renderArticleSidebar(allBlogs, currentId)}
         </div>
 
         <!-- Full-Width Bottom Related Gallery -->
         ${renderRelatedGallery(allBlogs, currentId)}
       `;
+      wireArticleContactForm();
     };
 
     const executeLoad = async () => {
