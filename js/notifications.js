@@ -131,8 +131,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   
   // Handle Permissions & FCM Token
+  const hasNotificationApi = typeof window !== 'undefined' && 'Notification' in window;
   if (enableBtn) {
-    if (Notification.permission === 'granted') {
+    if (!hasNotificationApi) {
+      enableBtn.style.display = 'none';
+    } else if (Notification.permission === 'granted') {
       enableBtn.style.display = 'none';
       // If already granted, ensure token is refreshed/saved silently
       if(typeof firebase !== 'undefined' && firebase.messaging) {
@@ -155,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     enableBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (!hasNotificationApi) return;
       Notification.requestPermission().then(perm => {
         if (perm === 'granted') {
           enableBtn.style.display = 'none';
@@ -238,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!isPublicNotification(data)) return;
                 
                 // Show native push notification
-                if (Notification.permission === 'granted') {
+                if (hasNotificationApi && Notification.permission === 'granted') {
                   new Notification(data.title, {
                     body: data.message,
                     icon: '/Images/icons/icon-192x192.png'

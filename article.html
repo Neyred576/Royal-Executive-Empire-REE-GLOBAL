@@ -1115,7 +1115,8 @@
 <script src="/js/firebase-init.js"></script>
 
 <script>
-  document.getElementById('footer-year').textContent = new Date().getFullYear();
+  const fyEl = document.getElementById('footer-year');
+  if (fyEl) fyEl.textContent = new Date().getFullYear();
 
   // Reading progress tracker & scrolled navbar backdrop
   window.addEventListener('scroll', () => {

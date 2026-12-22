@@ -768,6 +768,28 @@ document.addEventListener('DOMContentLoaded', () => {
   initClientLiveReplyWatcher();
 
   if (contactForm) {
+    // Prefill Subject / Message from query params (e.g. contact.html?subject=...)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const preSubject = (params.get('subject') || '').trim();
+      const preMsg = (params.get('message') || '').trim();
+      const subjectSelect = document.getElementById('cf-subject');
+      if (preSubject && subjectSelect) {
+        const match = Array.from(subjectSelect.options).find(o => o.value.toLowerCase() === preSubject.toLowerCase() || o.textContent.toLowerCase() === preSubject.toLowerCase());
+        if (match) {
+          subjectSelect.value = match.value;
+        } else {
+          const customOpt = document.createElement('option');
+          customOpt.value = preSubject;
+          customOpt.textContent = preSubject;
+          subjectSelect.appendChild(customOpt);
+          subjectSelect.value = preSubject;
+        }
+      }
+      const msgEl = document.getElementById('cf-msg');
+      if (preMsg && msgEl && !msgEl.value) msgEl.value = preMsg;
+    } catch (_) {}
+
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -1143,7 +1165,7 @@ document.addEventListener('DOMContentLoaded', () => {
           title: "Corporate Branding That Commands Respect & High-Ticket Deals",
           category: "Branding & Marketing",
           date: "Nov 2026",
-          image: "Images/uploads/blogs_36YR70VQ0QhMQ7CexSAo.webp"
+          image: "Images/uploads/blogs_36YR70VQ0QhMQ7CexSAo.png"
         },
         {
           title: "Smart Office, Smarter Leader: The Executive Tech Hardware Playbook",
@@ -1835,7 +1857,7 @@ document.addEventListener('DOMContentLoaded', () => {
           // Clear cart after order is initiated
           cart = [];
           try { localStorage.removeItem('ree_cart'); } catch (e) { }
-          renderCartPage();
+          if (typeof renderCartPage === 'function') renderCartPage();
           updateCartCount();
         } catch (err) { console.warn("Could not save order to Firebase:", err); }
       }

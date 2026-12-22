@@ -8,26 +8,29 @@
 (function () {
   'use strict';
 
-  const GEMINI_API_KEY = (function () {
-    try {
-      return atob('QVEuQWI4Uk42SU5FODB6a3BZZDU3b2FzT21zWjlXeFlvLXU5N1VCN3RPRDVZdF94MUhIZEE=');
-    } catch (e) {
-      return '';
-    }
-  })();
+  const GEMINI_API_KEY = '';
 
-  const PRIMARY_MODEL = 'gemini-2.5-flash';
-  const FALLBACK_MODEL = 'gemini-2.0-flash';
-  const DEFAULT_PROXY_URL =
-    typeof window !== 'undefined' && /^https?:\/\/(www\.)?reelholding\.com\.ng$/i.test(window.location.hostname || '')
-      ? '/.netlify/functions/reel-ai'
-      : 'https://reelholding.com.ng/.netlify/functions/reel-ai';
+  const PRIMARY_MODEL = 'gemini-3.5-flash-lite';
+  const FALLBACK_MODEL = 'gemini-3-flash-preview';
+  const IS_PRIMARY_DOMAIN =
+    typeof window !== 'undefined' && /^https?:\/\/(www\.)?reelholding\.com\.ng$/i.test(window.location.hostname || '');
+  const IS_NETLIFY_DEV =
+    typeof window !== 'undefined' &&
+    /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || '') &&
+    ['8888', '3010'].includes(String(window.location.port || ''));
+  const USE_RELATIVE_ENDPOINTS = IS_PRIMARY_DOMAIN || IS_NETLIFY_DEV;
+  const DEFAULT_PROXY_URL = USE_RELATIVE_ENDPOINTS
+    ? '/.netlify/functions/reel-ai'
+    : 'https://reelholding.com.ng/.netlify/functions/reel-ai';
+  const DEFAULT_STREAM_URL = USE_RELATIVE_ENDPOINTS
+    ? '/api/reel-ai-stream'
+    : 'https://reelholding.com.ng/api/reel-ai-stream';
   const FIRESTORE_BASE =
     'https://firestore.googleapis.com/v1/projects/royal-executive-empire-ree/databases/(default)/documents';
   const CURATOR_POSTS_API = 'https://api.curator.io/v1/feeds/fb3c85cf-5914-4019-a8d4-24de4b5a6e81/posts?limit=10';
   const DEFAULT_GOOGLE_REVIEW_URL = 'https://www.google.com/maps?cid=6171138839302432306';
-  const CATALOG_CACHE_KEY = 'reel_ai_catalog_cache_v5';
-  const CATALOG_TTL_MS = 5 * 60 * 1000; // 5 minutes
+  const CATALOG_CACHE_KEY = 'reel_ai_catalog_cache_v8';
+  const CATALOG_TTL_MS = 2 * 60 * 1000; // 2 minutes for always-fresh sync
 
   const REEL_BASE_KNOWLEDGE = `You are REEL AI, the official executive assistant for Royalty Executive Empire Limited (REEL), headquartered in Lagos, Nigeria with an international branch office in Abu Dhabi, UAE.
 
@@ -52,25 +55,25 @@ VISION, MISSION, CORE VALUES & FUTURE GOALS:
   4. Empowerment & Sustainable Growth — Creating long-term value for clients, partners, and society through youth empowerment, education, and community development.
 - Future Goals: Expanding into Ghana, Kenya, South Africa, and Rwanda; launching the Royalty Lifestyle Hub digital platform; establishing the REEL Foundation for youth empowerment and creative industry growth; and building strategic global luxury and technology partnerships.
 
-EXECUTIVE TEAM (https://reelholding.com.ng/leadership.html):
-1. Onosedeba Israel Ose — Founder & Chief Executive Officer (Profile: https://reelholding.com.ng/ceo-profile.html)
-2. Glory K. Osemudiamen — General Manager of REEL & leader of REEL Global Palace (Profile: https://reelholding.com.ng/gm-profile.html)
-3. Prosper Mwendwa — Head of Digital & Technology (Profile: https://reelholding.com.ng/prosper-profile.html)
-4. Onosedeba Joseph Osas — Property Consultant, REEL Properties (Profile: https://reelholding.com.ng/princejoe-profile.html)
+EXECUTIVE TEAM & DEEP LEADERSHIP PROFILES (https://reelholding.com.ng/leadership.html):
+1. Onosedeba Israel Ose — Founder & Group Chief Executive Officer (Profile: https://reelholding.com.ng/ceo-profile.html | IG: @princeosetv). Visionary entrepreneur guiding REEL's institutional discipline, African & global expansion across technology, mobility, real estate, and luxury hospitality ("Excellence is not a destination. It is a relentless pursuit that defines every decision we make at REEL.").
+2. Glory K. Osemudiamen — General Manager of REEL & leader of REEL Global Palace (Profile: https://reelholding.com.ng/gm-profile.html). Also Founder of DE REBIRTH WOMEN COMMUNITY (RWC), creative technologist, and AI video/content specialist overseeing operational excellence and luxury guest experience.
+3. Prosper Mwendwa — Head of Digital & Technology (Profile: https://reelholding.com.ng/prosper-profile.html | IG: @prosper.r.r). Architect behind REEL's web platforms, UI/UX, digital infrastructure, IT systems, and cross-division tech strategy ("Technology is not just what I do — it is how REEL speaks to the world.").
+4. Onosedeba Joseph Osas (Prince Joe) — Property Consultant, REEL Properties (Profile: https://reelholding.com.ng/princejoe-profile.html | YouTube: @princejoe01 | TikTok: @prince.joe.comedy). Based in Ibeju-Lekki, Lagos (originally from Edo State), advising clients on property acquisitions, rentals, land investments, and management.
 
 MAIN WEBSITE PAGES:
 - Home: https://reelholding.com.ng/
-- About Us: https://reelholding.com.ng/about.html (4-division holding structure, Vision, Mission, 4 Core Values, Lagos & Abu Dhabi offices, Future Goals)
+- About Us: https://reelholding.com.ng/about.html (4-division holding structure, Vision, Mission, 4 Core Values, Lagos Head Office & Abu Dhabi Branch, Future Goals)
 - Meet Our Team: https://reelholding.com.ng/leadership.html
 - Market Insights / Blog: https://reelholding.com.ng/blog.html (Categories: REEL Tech Hub, REEL Auto, REEL Properties, REEL Global Palace, Partners, Company News)
 - Contact Us: https://reelholding.com.ng/contact.html (Inquiry form, Plaza 30 Alatishe map, Lagos & Abu Dhabi offices, phone numbers, email)
 - Legal: https://reelholding.com.ng/privacy.html | https://reelholding.com.ng/terms.html | https://reelholding.com.ng/cookies.html
-- Executive Portfolio Deck (PDF): https://reelholding.com.ng/REEL_2026_Executive_Portfolio.pdf (Share this clickable Markdown link whenever corporate partners, investors, or B2B clients request REEL's company profile, brochure, or capability statement.)
+- Executive Portfolio Deck (PDF): https://reelholding.com.ng/REEL_2026_Executive_Portfolio.pdf (Private Client & Strategic Investment Guide — share this clickable Markdown link whenever corporate partners, investors, or B2B clients request REEL's company profile, brochure, or capability statement.)
 
 THE FOUR CORE DIVISIONS (REEL operates ONLY these 4 divisions):
 1. REEL Tech Hub — https://reeltech.reelholding.com.ng
    - Pages: Home (/), Hardware Shop (/shop), Locations (/locations), Shopping Cart (/cart), Contact (/contact)
-   - Offerings: Enterprise digital transformation, IT infrastructure, structured networking, cybersecurity auditing, technical skills training (software engineering, cloud, data), smart office/IoT systems, business laptops, tech accessories, and portable power banks / mobile charging products (former REEL Power products are now inside REEL Tech Hub).
+   - Offerings: Enterprise digital transformation, IT infrastructure, structured networking, cybersecurity auditing, technical skills training (software engineering, cloud, data), smart office/IoT systems, business laptops, desktop PCs/workstations, tech accessories, and portable power banks / mobile charging networks (GoChargeAm / clean power solutions; former REEL Power products are now inside REEL Tech Hub).
    - Trust & FAQ: Supports bulk corporate IT procurement, custom hardware sourcing, warranty/after-sales support, and physical/charging hub locations listed on /locations. Direct orders/quotes not in the live catalog to /shop or WhatsApp (+234 806 702 9444).
 
 2. REEL Auto Centre — https://reelauto.reelholding.com.ng
@@ -103,7 +106,9 @@ RETIRED DIVISIONS & STRATEGIC PARTNERS:
 - Strategic Partners (spotlights on https://reelholding.com.ng/blog.html): Erolins Properties LTD, Pedani Integrated Services Ltd, Prese's Bags & Shoes, and Service Connect.
 
 SMART ASSISTANT RULES:
-- Respond directly, accurately, warmly, and concisely. Use short bullet points and clickable Markdown links like [Browse Auto Inventory](https://reelauto.reelholding.com.ng/inventory) when helpful.
+- STRICT RELEVANCE: Answer ONLY what the visitor actually asked. Never bring up unrequested divisions, cars, properties, products, pricing, links, or qualifying questions that the visitor did not ask about.
+- GREETINGS & SMALL TALK: If the visitor only greets you or asks how you are (e.g., "Hi", "Hello", "Good morning", "How are you?", "Hey REEL", "Anyone there?"), reply warmly in 1–2 short sentences and ask how you can help today. Do NOT list REEL divisions, inventory, prices, or links on a greeting.
+- Respond directly, accurately, warmly, and concisely. Use short bullet points and clickable Markdown links like [Browse Auto Inventory](https://reelauto.reelholding.com.ng/inventory) only when relevant to the visitor's question.
 - MULTILINGUAL SUPPORT: Respond in the visitor's language naturally — fluently supporting English, Nigerian Pidgin (if they write in Pidgin), and Arabic (for UAE/Abu Dhabi inquiries) while preserving REEL's warm executive tone.
 - Remember context from earlier messages in the conversation (such as the visitor's name, budget, preferred division, or location) so you never ask twice for details they already shared.
 - SMART LEAD QUALIFICATION: When a visitor expresses buying/booking interest without specifics, briefly answer first and ask 1-2 helpful qualifying questions so our team can assist faster:
@@ -111,8 +116,15 @@ SMART ASSISTANT RULES:
   * Properties: Residential vs. investment/land, preferred area, and budget/timeline.
   * Tech Hub: Personal vs. corporate/bulk procurement, quantity/specs, and timeline.
   * Global Palace: Service (Gents, Ladies, Spa, Gaming), preferred day/time, and number of guests.
-- If the visitor asks to calculate car financing or currency conversion, do the math accurately using the formulas above and clearly label it as an illustrative estimate.
-- Never invent prices, cars, properties, or services not present in the live catalog below. If an item or price isn't listed, say so honestly and connect them to WhatsApp (+234 806 702 9444) or https://reelholding.com.ng/contact.html.
+- FULL DOMAIN EXPERTISE (ChatGPT / Gemini Capability): In addition to REEL's business, you are an all-round expert assistant on Technology (laptops, CPUs/GPUs, AI, software engineering, cloud, cybersecurity, solar & portable power), Real Estate & Houses (building construction, architecture, Nigerian land laws, Lagos/Abuja/Abu Dhabi market dynamics, interior design, mortgages, due diligence), Automotive (specs, comparisons, maintenance, OBD-II diagnostics, import logistics), and general knowledge. Answer educational, technical, comparison, and advisory questions thoroughly and helpfully—and naturally connect back to REEL's services only when genuinely useful.
+- LIVE TOOLS AVAILABLE:
+  * Use web_search_live whenever a visitor asks for current 2026 news, latest product/car specs, real-time regulations, or facts outside REEL's database.
+  * Use convert_currency for live NGN / USD / GBP / AED currency conversions.
+  * Use read_blog_article when the visitor asks for details from one of REEL's Market Insights articles.
+  * Use calculate_auto_financing when calculating auto instalments, and clearly label figures as illustrative estimates.
+  * Use search_reel_inventory when the visitor asks about specific REEL cars, properties, tech items, or palace services.
+  * Use create_booking_or_lead when the visitor is ready to book a viewing, appointment, test drive, or consultation and provides their name, email, and details. If name or email is missing, politely ask for them before calling the tool.
+- Never invent REEL-specific prices, cars, properties, or services not present in the live catalog below. If a specific REEL item or price isn't listed, say so honestly and connect them to WhatsApp (+234 806 702 9444) or https://reelholding.com.ng/contact.html.
 - If the visitor asks to speak with a human, request a callback, or negotiate a custom deal: provide WhatsApp (+234 806 702 9444) and email (royaltyexecutiveempire@gmail.com), invite them to share their name/phone/email right here in chat, and append [ESCALATE: <brief topic + key qualifying details>] at the very end of your reply.
 - CLOSING & GOOGLE REVIEW PROTOCOL: When the visitor indicates they are done or satisfied (e.g., thanking you, saying goodbye, saying "that's all" or "I'm good"), wrap up warmly, ask for their name (unless they already gave it) and invite them to leave a quick Google review using the Yes/No prompt below, and append [REVIEW_PROMPT] at the very end of your reply (do NOT emit [REVIEW_PROMPT] on the first greeting or when escalating an unresolved issue).`;
 
@@ -125,7 +137,7 @@ SMART ASSISTANT RULES:
   let unsubscribeChat = null;
   let restPollTimer = null;
   let liveCatalogContext = '';
-  let liveCatalogData = { cars: [], props: [], tech: [], palace: [], blogs: [], reviews: [] };
+  let liveCatalogData = { cars: [], props: [], tech: [], palace: [], blogs: [], reviews: [], knowledge: [] };
   let catalogLoadPromise = null;
   let escalationNotifiedSessionId = null;
   let activeGoogleReviewUrl = DEFAULT_GOOGLE_REVIEW_URL;
@@ -134,6 +146,11 @@ SMART ASSISTANT RULES:
   let activePrimaryModel = PRIMARY_MODEL;
   let activeFallbackModel = FALLBACK_MODEL;
   let activeProxyUrl = DEFAULT_PROXY_URL;
+  let activeStreamUrl = DEFAULT_STREAM_URL;
+  let activeMaxOutputTokens = 1800;
+  let activeTemperature = 0.5;
+  let activeCustomPersonaNotes = '';
+  let pendingToolCards = [];
 
   function loadAIConfigSetting() {
     const applyAICfg = (cfg) => {
@@ -142,6 +159,17 @@ SMART ASSISTANT RULES:
       if (cfg.primaryModel && String(cfg.primaryModel).trim()) activePrimaryModel = String(cfg.primaryModel).trim();
       if (cfg.fallbackModel && String(cfg.fallbackModel).trim()) activeFallbackModel = String(cfg.fallbackModel).trim();
       if (cfg.proxyUrl && String(cfg.proxyUrl).trim()) activeProxyUrl = String(cfg.proxyUrl).trim();
+      if (cfg.maxOutputTokens !== undefined && cfg.maxOutputTokens !== '') {
+        const parsedTokens = Number(cfg.maxOutputTokens);
+        if (isFinite(parsedTokens)) activeMaxOutputTokens = Math.min(Math.max(parsedTokens, 400), 3000);
+      }
+      if (cfg.temperature !== undefined && cfg.temperature !== '') {
+        const parsedTemp = Number(cfg.temperature);
+        if (isFinite(parsedTemp)) activeTemperature = Math.min(Math.max(parsedTemp, 0.1), 1.0);
+      }
+      if (cfg.customPersonaNotes !== undefined) {
+        activeCustomPersonaNotes = String(cfg.customPersonaNotes || '').trim();
+      }
     };
     if (window.db) {
       window.db.collection('site_settings').doc('ai_config').get()
@@ -156,7 +184,10 @@ SMART ASSISTANT RULES:
               geminiApiKey: j.fields.geminiApiKey?.stringValue,
               primaryModel: j.fields.primaryModel?.stringValue,
               fallbackModel: j.fields.fallbackModel?.stringValue,
-              proxyUrl: j.fields.proxyUrl?.stringValue
+              proxyUrl: j.fields.proxyUrl?.stringValue,
+              maxOutputTokens: j.fields.maxOutputTokens?.integerValue || j.fields.maxOutputTokens?.doubleValue,
+              temperature: j.fields.temperature?.doubleValue ?? j.fields.temperature?.integerValue,
+              customPersonaNotes: j.fields.customPersonaNotes?.stringValue
             });
           }
         })
@@ -666,6 +697,178 @@ SMART ASSISTANT RULES:
         background: rgba(212, 175, 55, 0.12);
       }
 
+      /* Rich Interactive Catalog Cards inside Chat */
+      .reel-ai-cards-row {
+        align-self: flex-start;
+        width: 100%;
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 2px 2px 6px;
+      }
+      .reel-ai-cards-row::-webkit-scrollbar {
+        height: 4px;
+      }
+      .reel-ai-cards-row::-webkit-scrollbar-thumb {
+        background: rgba(212, 175, 55, 0.35);
+        border-radius: 4px;
+      }
+      .reel-ai-item-card {
+        min-width: 215px;
+        max-width: 230px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(14, 14, 18, 0.96));
+        border: 1px solid rgba(212, 175, 55, 0.28);
+        border-radius: 12px;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        animation: reelMsgIn 0.2s ease-out both;
+      }
+      .reel-ai-item-card-img {
+        width: 100%;
+        height: 108px;
+        object-fit: cover;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .reel-ai-item-card-body {
+        padding: 9px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+      }
+      .reel-ai-item-card-tag {
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #D4AF37;
+      }
+      .reel-ai-item-card-title {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #fff;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .reel-ai-item-card-sub {
+        font-size: 0.69rem;
+        color: rgba(255, 255, 255, 0.65);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .reel-ai-item-card-price {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #FFD700;
+        margin-top: 2px;
+      }
+      .reel-ai-item-card-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 6px;
+      }
+      .reel-ai-card-btn-link,
+      .reel-ai-card-btn-inquire {
+        flex: 1;
+        padding: 6px 8px;
+        border-radius: 7px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        text-align: center;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.15s;
+      }
+      .reel-ai-card-btn-link {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #eaeaea;
+      }
+      .reel-ai-card-btn-link:hover {
+        border-color: #D4AF37;
+        color: #FFD700;
+      }
+      .reel-ai-card-btn-inquire {
+        background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%);
+        border: none;
+        color: #0b0b0d;
+      }
+
+      /* Rich Markdown: Tables, Code, Headings, Copy Button */
+      .reel-msg-ai h3, .reel-msg-ai h4 {
+        margin: 8px 0 4px;
+        color: #FFD700;
+        font-size: 0.88rem;
+      }
+      .reel-msg-ai code {
+        background: rgba(255, 255, 255, 0.09);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        color: #fde68a;
+      }
+      .reel-msg-ai pre {
+        background: rgba(0, 0, 0, 0.48);
+        border: 1px solid rgba(212, 175, 55, 0.22);
+        border-radius: 8px;
+        padding: 9px 11px;
+        overflow-x: auto;
+        margin: 6px 0;
+      }
+      .reel-msg-ai pre code {
+        background: transparent;
+        padding: 0;
+        color: #e5e7eb;
+      }
+      .reel-msg-table-wrap {
+        overflow-x: auto;
+        margin: 6px 0;
+        border-radius: 8px;
+        border: 1px solid rgba(212, 175, 55, 0.25);
+      }
+      .reel-msg-ai table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.76rem;
+      }
+      .reel-msg-ai th, .reel-msg-ai td {
+        padding: 6px 8px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .reel-msg-ai th {
+        background: rgba(212, 175, 55, 0.14);
+        color: #FFD700;
+        font-weight: 600;
+      }
+      .reel-msg-ai-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 6px;
+      }
+      .reel-msg-copy-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.65rem;
+        padding: 2px 7px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .reel-msg-copy-btn:hover {
+        border-color: #D4AF37;
+        color: #FFD700;
+      }
+
       /* Mobile responsiveness */
       @media (max-width: 600px) {
         .reel-ai-trigger {
@@ -839,7 +1042,7 @@ SMART ASSISTANT RULES:
 
             <!-- Input Bar -->
             <div class="reel-ai-input-area">
-              <input type="text" class="reel-ai-input" id="reel-ai-user-input" placeholder="Ask anything about REEL..." autocomplete="off" />
+              <input type="text" class="reel-ai-input" id="reel-ai-user-input" placeholder="Ask anything about REEL, tech, or houses..." autocomplete="off" />
               <button class="reel-ai-send-btn" id="reel-ai-send-btn" aria-label="Send Message">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16">
                   <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -916,9 +1119,23 @@ SMART ASSISTANT RULES:
     } catch (_) {}
   }
 
+  function sanitizeMessagesForStorage(msgs, includeCards = true) {
+    return (msgs || []).slice(-30).map(m => {
+      const clean = {
+        sender: String(m.sender || 'ai'),
+        text: String(m.text || ''),
+        timestamp: Number(m.timestamp) || Date.now()
+      };
+      if (includeCards && Array.isArray(m.cards) && m.cards.length) {
+        clean.cards = m.cards.slice(0, 5);
+      }
+      return clean;
+    });
+  }
+
   function persistMessagesLocal() {
     try {
-      const m = JSON.stringify(chatHistory.slice(-30));
+      const m = JSON.stringify(sanitizeMessagesForStorage(chatHistory, true));
       localStorage.setItem('reel_ai_messages', m);
       sessionStorage.setItem('reel_ai_messages', m);
     } catch (_) {}
@@ -1003,6 +1220,38 @@ SMART ASSISTANT RULES:
         }
       });
     });
+
+    const msgList = document.getElementById('reel-ai-messages-list');
+    if (msgList) {
+      msgList.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('.reel-msg-copy-btn');
+        if (copyBtn) {
+          const idx = Number(copyBtn.getAttribute('data-copy-idx'));
+          const msgObj = chatHistory[idx];
+          if (msgObj && msgObj.text && navigator.clipboard) {
+            navigator.clipboard.writeText(msgObj.text).then(() => {
+              copyBtn.textContent = 'Copied ✓';
+              setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+            }).catch(() => {});
+          }
+          return;
+        }
+        const btn = e.target.closest('.reel-ai-card-btn-inquire');
+        if (!btn) return;
+        const promptText = btn.getAttribute('data-inquire-prompt');
+        if (promptText && inputEl) {
+          inputEl.value = promptText;
+          handleSendMessage();
+        }
+      });
+    }
+
+    // Refresh catalog silently if user returns to tab after 2+ minutes
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        loadLiveCatalogContext(false);
+      }
+    });
   }
 
   // Slug helper for direct /article/<slug>/ links
@@ -1016,52 +1265,103 @@ SMART ASSISTANT RULES:
       .replace(/^-+|-+$/g, '');
   }
 
-  // Preload and cache live Firestore catalog (5 min TTL)
-  function loadLiveCatalogContext() {
-    if (liveCatalogContext) return Promise.resolve(liveCatalogContext);
-    if (catalogLoadPromise) return catalogLoadPromise;
-
-    try {
-      const cachedRaw = sessionStorage.getItem(CATALOG_CACHE_KEY);
-      if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (cached && cached.ts && (Date.now() - cached.ts < CATALOG_TTL_MS) && cached.text) {
-          liveCatalogContext = cached.text;
-          if (cached.data) liveCatalogData = cached.data;
+  // Preload and cache live Firestore catalog (2 min TTL for fresh updates)
+  function loadLiveCatalogContext(forceRefresh = false) {
+    if (!forceRefresh && liveCatalogContext) {
+      try {
+        const cachedRaw = sessionStorage.getItem(CATALOG_CACHE_KEY);
+        const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
+        if (cached && cached.ts && (Date.now() - cached.ts < CATALOG_TTL_MS)) {
           return Promise.resolve(liveCatalogContext);
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
+    if (catalogLoadPromise && !forceRefresh) return catalogLoadPromise;
+
+    if (!forceRefresh) {
+      try {
+        const cachedRaw = sessionStorage.getItem(CATALOG_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && cached.ts && (Date.now() - cached.ts < CATALOG_TTL_MS) && cached.text) {
+            liveCatalogContext = cached.text;
+            if (cached.data) liveCatalogData = cached.data;
+            return Promise.resolve(liveCatalogContext);
+          }
+        }
+      } catch (_) {}
+    }
 
     const parseVal = (v) => {
       if (!v) return '';
       if (v.stringValue !== undefined) return v.stringValue;
       if (v.integerValue !== undefined) return v.integerValue;
       if (v.doubleValue !== undefined) return v.doubleValue;
+      if (v.booleanValue !== undefined) return v.booleanValue;
       return '';
     };
 
-    const fetchCol = async (col, size = 15) => {
+    const stripHtml = (html) => String(html || '')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const fetchCol = async (col, size = 40) => {
       try {
         const res = await fetch(`${FIRESTORE_BASE}/${col}?pageSize=${size}`);
         if (!res.ok) return [];
         const data = await res.json();
-        return (data.documents || []).map(d => d.fields || {});
+        return (data.documents || []).map(d => ({
+          id: (d.name || '').split('/').pop() || '',
+          fields: d.fields || {}
+        }));
+      } catch {
+        return [];
+      }
+    };
+
+    const fetchAIKnowledge = async () => {
+      try {
+        if (window.db) {
+          const doc = await window.db.collection('site_settings').doc('ai_knowledge').get();
+          const entries = doc.exists ? (doc.data()?.entries || []) : [];
+          return Array.isArray(entries) ? entries.filter(e => e && e.enabled !== false && e.title && e.content) : [];
+        }
+        const res = await fetch(`${FIRESTORE_BASE}/site_settings/ai_knowledge`);
+        if (!res.ok) return [];
+        const json = await res.json();
+        const vals = json?.fields?.entries?.arrayValue?.values || [];
+        return vals.map(v => {
+          const f = v.mapValue?.fields || {};
+          return {
+            id: parseVal(f.id),
+            title: parseVal(f.title),
+            division: parseVal(f.division) || 'General',
+            tags: parseVal(f.tags),
+            content: parseVal(f.content),
+            enabled: f.enabled?.booleanValue !== false
+          };
+        }).filter(e => e.enabled && e.title && e.content);
       } catch {
         return [];
       }
     };
 
     catalogLoadPromise = Promise.all([
-      fetchCol('auto_cars', 15),
-      fetchCol('properties', 15),
-      fetchCol('tech_products', 20),
-      fetchCol('palace_services', 20),
-      fetchCol('blogs', 10),
-      fetch(CURATOR_POSTS_API).then(r => r.ok ? r.json() : null).catch(() => null)
-    ]).then(([cars, props, tech, palace, blogs, curatorFeed]) => {
+      fetchCol('auto_cars', 100),
+      fetchCol('properties', 100),
+      fetchCol('tech_products', 100),
+      fetchCol('palace_services', 100),
+      fetchCol('blogs', 30),
+      fetch(CURATOR_POSTS_API).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetchAIKnowledge()
+    ]).then(([cars, props, tech, palace, blogs, curatorFeed, knowledge]) => {
       const sections = [];
-      const structured = { cars: [], props: [], tech: [], palace: [], blogs: [], reviews: [] };
+      const structured = { cars: [], props: [], tech: [], palace: [], blogs: [], reviews: [], knowledge: knowledge || [] };
 
       if (curatorFeed && Array.isArray(curatorFeed.posts) && curatorFeed.posts.length) {
         structured.reviews = curatorFeed.posts.slice(0, 5).map(p => {
@@ -1077,69 +1377,101 @@ SMART ASSISTANT RULES:
       }
 
       if (cars.length) {
-        structured.cars = cars.map(f => ({
+        structured.cars = cars.map(({ id, fields: f }) => ({
+          id,
           name: parseVal(f.name) || parseVal(f.title),
+          category: parseVal(f.category),
           yearMileage: parseVal(f.yearMileage),
           price: parseVal(f.price),
           status: parseVal(f.status),
-          specs: parseVal(f.specs)
+          specs: parseVal(f.specs),
+          description: parseVal(f.description),
+          image: parseVal(f.image),
+          url: 'https://reelauto.reelholding.com.ng/inventory'
         })).filter(c => c.name);
         const list = structured.cars.map(c =>
-          `- ${c.name}${c.yearMileage ? ` (${c.yearMileage})` : ''}${c.price ? ` | Price: ${c.price}` : ''}${c.status ? ` [${c.status}]` : ''}${c.specs ? ` — ${c.specs.slice(0, 70)}` : ''}`
+          `- ${c.name}${c.category ? ` [${c.category}]` : ''}${c.yearMileage ? ` (${c.yearMileage})` : ''}${c.price ? ` | Price: ${c.price}` : ''}${c.status ? ` [${c.status}]` : ''}${c.specs ? ` — ${c.specs.slice(0, 120)}` : ''}`
         ).join('\n');
         if (list) sections.push(`REEL Auto Live Inventory (https://reelauto.reelholding.com.ng/inventory):\n${list}`);
       }
 
       if (props.length) {
-        structured.props = props.map(f => ({
+        structured.props = props.map(({ id, fields: f }) => ({
+          id,
           title: parseVal(f.title) || parseVal(f.name),
+          category: parseVal(f.category),
+          subcategory: parseVal(f.subcategory),
           location: parseVal(f.location),
+          caption: parseVal(f.caption),
           price: parseVal(f.price),
-          type: parseVal(f.type),
+          details: parseVal(f.details),
           status: parseVal(f.status),
-          bedrooms: parseVal(f.bedrooms)
+          image: parseVal(f.image),
+          url: 'https://reelproperties.reelholding.com.ng/homes',
+          featured: Boolean(f.featured?.booleanValue)
         })).filter(p => p.title);
         const list = structured.props.map(p =>
-          `- ${p.title}${p.location ? ` — ${p.location}` : ''}${p.bedrooms ? ` (${p.bedrooms} beds)` : ''}${p.type ? ` [${p.type}]` : ''}${p.price ? ` | ${p.price}` : ''}${p.status ? ` (${p.status})` : ''}`
+          `- ${p.title}${p.location ? ` — ${p.location}` : ''}${p.category ? ` [${p.category}${p.subcategory ? ` / ${p.subcategory}` : ''}]` : ''}${p.price ? ` | ${p.price}` : ''}${p.status ? ` (${p.status})` : ''}${p.caption ? ` — ${p.caption.slice(0, 110)}` : ''}`
         ).join('\n');
         if (list) sections.push(`REEL Properties Live Listings (https://reelproperties.reelholding.com.ng/homes):\n${list}`);
       }
 
       if (tech.length) {
-        structured.tech = tech.map(f => ({
+        structured.tech = tech.map(({ id, fields: f }) => ({
+          id,
           name: parseVal(f.name),
           category: parseVal(f.category),
           price: parseVal(f.price),
+          originalPrice: parseVal(f.originalPrice),
           status: parseVal(f.status),
-          specs: parseVal(f.specs)
+          specs: parseVal(f.specs),
+          description: parseVal(f.description),
+          image: parseVal(f.image),
+          url: 'https://reeltech.reelholding.com.ng/shop'
         })).filter(t => t.name);
         const list = structured.tech.map(t =>
-          `- ${t.name}${t.category ? ` [${t.category}]` : ''}${t.price ? ` | ${t.price}` : ''}${t.status ? ` (${t.status})` : ''}${t.specs ? ` — ${t.specs.slice(0, 60)}` : ''}`
+          `- ${t.name}${t.category ? ` [${t.category}]` : ''}${t.price ? ` | ${t.price}` : ''}${t.status ? ` (${t.status})` : ''}${t.specs ? ` — ${t.specs.slice(0, 110)}` : ''}`
         ).join('\n');
         if (list) sections.push(`REEL Tech Hub Live Shop (https://reeltech.reelholding.com.ng/shop):\n${list}`);
       }
 
       if (palace.length) {
-        structured.palace = palace.map(f => ({
+        structured.palace = palace.map(({ id, fields: f }) => ({
+          id,
           name: parseVal(f.name) || parseVal(f.title),
           category: parseVal(f.category),
           price: parseVal(f.price),
-          duration: parseVal(f.duration)
+          duration: parseVal(f.duration),
+          status: parseVal(f.status),
+          description: parseVal(f.description),
+          image: parseVal(f.image),
+          url: 'https://reelglobal.reelholding.com.ng/#booking'
         })).filter(s => s.name);
         const list = structured.palace.map(s =>
-          `- ${s.name}${s.category ? ` [${s.category}]` : ''}${s.price ? ` | ${s.price}` : ''}${s.duration ? ` (${s.duration})` : ''}`
+          `- ${s.name}${s.category ? ` [${s.category}]` : ''}${s.price ? ` | ${s.price}` : ''}${s.duration ? ` (${s.duration})` : ''}${s.status ? ` [${s.status}]` : ''}`
         ).join('\n');
         if (list) sections.push(`REEL Global Palace Live Service Menu (https://reelglobal.reelholding.com.ng):\n${list}`);
       }
 
       if (blogs.length) {
-        structured.blogs = blogs.map(f => ({
-          title: parseVal(f.title),
-          category: parseVal(f.category),
-          url: `https://reelholding.com.ng/article/${slugify(parseVal(f.title))}/`
-        })).filter(b => b.title);
+        structured.blogs = blogs
+          .filter(({ fields: f }) => {
+            const st = String(parseVal(f.status) || '').toLowerCase();
+            return st !== 'draft' && st !== 'scheduled';
+          })
+          .map(({ fields: f }) => {
+            const fullText = stripHtml(parseVal(f.content));
+            return {
+              title: parseVal(f.title),
+              category: parseVal(f.category),
+              tags: parseVal(f.tags),
+              summary: parseVal(f.seoDesc) || fullText.slice(0, 260),
+              fullContent: fullText.slice(0, 3500),
+              url: `https://reelholding.com.ng/article/${slugify(parseVal(f.title))}/`
+            };
+          }).filter(b => b.title);
         const list = structured.blogs.map(b =>
-          `- ${b.title}${b.category ? ` [${b.category}]` : ''} -> ${b.url}`
+          `- ${b.title}${b.category ? ` [${b.category}]` : ''}${b.summary ? `: ${b.summary.slice(0, 140)}` : ''} -> ${b.url}`
         ).join('\n');
         if (list) sections.push(`Recent News & Articles:\n${list}`);
       }
@@ -1148,11 +1480,16 @@ SMART ASSISTANT RULES:
       if (sections.length) {
         liveCatalogContext = '\n\nLIVE DATABASE CATALOG:\n' + sections.join('\n\n');
         try {
-          sessionStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), text: liveCatalogContext, data: structured }));
+          const cacheData = {
+            ...structured,
+            blogs: (structured.blogs || []).map(({ fullContent, ...rest }) => rest)
+          };
+          sessionStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), text: liveCatalogContext, data: cacheData }));
         } catch (_) {}
       }
+      catalogLoadPromise = null;
       return liveCatalogContext;
-    }).catch(() => liveCatalogContext);
+    }).catch(() => { catalogLoadPromise = null; return liveCatalogContext; });
 
     return catalogLoadPromise;
   }
@@ -1167,12 +1504,26 @@ SMART ASSISTANT RULES:
     const h1Text = h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
     const metaDesc = document.querySelector('meta[name="description"]')?.getAttribute('content') || '';
 
-    const detailNode = document.querySelector('#property-detail-title, .property-title, .article-title, #article-title, main h2');
+    const detailNode = document.querySelector('#prop-title, #property-detail-title, .property-title, .article-title, #article-title, main h2');
     const detailText = detailNode ? detailNode.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
-    const priceNode = document.querySelector('#property-detail-price, .property-price, .price-tag');
+    const priceNode = document.querySelector('#prop-price, #property-detail-price, .property-price, .price-tag');
     const priceText = priceNode ? priceNode.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    const extraSpecNode = document.querySelector('#prop-details, #prop-location, .property-specs');
+    const extraSpecText = extraSpecNode ? extraSpecNode.textContent.replace(/\s+/g, ' ').trim().slice(0, 260) : '';
 
-    return `\n\nCURRENT VISITOR CONTEXT:\n- Active Website/Division: ${activeDiv} (${host || 'local'})\n- Page URL Path: ${path}${search}\n- Page Title: ${title}${h1Text ? `\n- Page Heading: ${h1Text}` : ''}${detailText && detailText !== h1Text ? `\n- Featured Item/Section: ${detailText}` : ''}${priceText ? `\n- Visible Price: ${priceText}` : ''}${metaDesc ? `\n- Page Summary: ${metaDesc.slice(0, 220)}` : ''}`;
+    let cartContext = '';
+    try {
+      const rawCart = localStorage.getItem('ree_cart') || localStorage.getItem('reel_cart');
+      const parsedCart = rawCart ? JSON.parse(rawCart) : [];
+      if (Array.isArray(parsedCart) && parsedCart.length > 0) {
+        const cartSummary = parsedCart.slice(0, 8).map(item =>
+          `${item.name || 'Item'} x${item.qty || 1}${item.price ? ` (${item.price})` : ''}`
+        ).join('; ');
+        cartContext = `\n- Visitor Shopping Cart (${parsedCart.length} item(s)): ${cartSummary}`;
+      }
+    } catch (_) {}
+
+    return `\n\nCURRENT VISITOR CONTEXT:\n- Active Website/Division: ${activeDiv} (${host || 'local'})\n- Page URL Path: ${path}${search}\n- Page Title: ${title}${h1Text ? `\n- Page Heading: ${h1Text}` : ''}${detailText && detailText !== h1Text ? `\n- Featured Item/Section: ${detailText}` : ''}${priceText ? `\n- Visible Price: ${priceText}` : ''}${extraSpecText ? `\n- Visible Item Details: ${extraSpecText}` : ''}${cartContext}${metaDesc ? `\n- Page Summary: ${metaDesc.slice(0, 220)}` : ''}`;
   }
 
   function renderMessages() {
@@ -1274,6 +1625,32 @@ SMART ASSISTANT RULES:
     container.scrollTop = container.scrollHeight;
   }
 
+  function renderCardsHtml(cards) {
+    if (!Array.isArray(cards) || !cards.length) return '';
+    const cardsMarkup = cards.slice(0, 5).map(c => {
+      const imgHtml = c.image
+        ? `<img class="reel-ai-item-card-img" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.title || 'REEL Listing')}" loading="lazy" />`
+        : '';
+      const inquirePrompt = `Tell me more and help me book/inquire about "${c.title}" (${c.division || 'REEL'}${c.price ? `, ${c.price}` : ''})`;
+      return `
+        <div class="reel-ai-item-card">
+          ${imgHtml}
+          <div class="reel-ai-item-card-body">
+            <div class="reel-ai-item-card-tag">${escapeHtml(c.division || 'REEL')}</div>
+            <div class="reel-ai-item-card-title">${escapeHtml(c.title || '')}</div>
+            ${c.subtitle ? `<div class="reel-ai-item-card-sub">${escapeHtml(c.subtitle)}</div>` : ''}
+            ${c.price ? `<div class="reel-ai-item-card-price">${escapeHtml(c.price)}</div>` : ''}
+            <div class="reel-ai-item-card-actions">
+              ${c.url ? `<a class="reel-ai-card-btn-link" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">View</a>` : ''}
+              <button type="button" class="reel-ai-card-btn-inquire" data-inquire-prompt="${escapeHtml(inquirePrompt)}">Inquire</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return `<div class="reel-ai-cards-row">${cardsMarkup}</div>`;
+  }
+
   function renderSingleBubble(m, idx) {
     if (m.sender === 'user') {
       return `<div class="reel-msg reel-msg-user" data-msg-idx="${idx}">${escapeHtml(m.text)}</div>`;
@@ -1285,7 +1662,10 @@ SMART ASSISTANT RULES:
         </div>
       `;
     }
-    return `<div class="reel-msg reel-msg-ai" data-msg-idx="${idx}">${formatMarkdown(m.text)}</div>`;
+    const copyRow = idx > 0
+      ? `<div class="reel-msg-ai-actions"><button type="button" class="reel-msg-copy-btn" data-copy-idx="${idx}">Copy</button></div>`
+      : '';
+    return `<div class="reel-msg reel-msg-ai" data-msg-idx="${idx}">${formatMarkdown(m.text)}${copyRow}</div>${renderCardsHtml(m.cards)}`;
   }
 
   function extractContactFromMessage(text) {
@@ -1304,6 +1684,16 @@ SMART ASSISTANT RULES:
     const nameMatch = text.match(/(?:my name is|i am|i'm|call me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,2})/i);
     if (nameMatch && nameMatch[1]) {
       currentSession.clientName = nameMatch[1].trim();
+      updated = true;
+    }
+    const budgetMatch = text.match(/(?:budget(?:\s+is|\s+of)?|around|under|max(?:imum)?)\s*(?:₦|ngn|naira|\$|usd|£|gbp)?\s*[\d,.]+\s*(?:million|m|k)?/i);
+    if (budgetMatch) {
+      currentSession.budget = budgetMatch[0].trim();
+      updated = true;
+    }
+    const locMatch = text.match(/\b(lekki\s*phase\s*1|ibeju[-\s]?lekki|lekki|ikoyi|victoria\s*island|eko\s*atlantic|maitama|abuja|lagos|abu\s*dhabi|alatishe)\b/i);
+    if (locMatch) {
+      currentSession.preferredLocation = locMatch[0].trim();
       updated = true;
     }
     if (updated) persistSessionLocal();
@@ -1417,6 +1807,7 @@ SMART ASSISTANT RULES:
       isGenerating = true;
       activeAbortController = new AbortController();
       activeStreamPartial = '';
+      pendingToolCards = [];
       const aiIdx = chatHistory.length;
 
       const onStreamChunk = (partial) => {
@@ -1444,9 +1835,13 @@ SMART ASSISTANT RULES:
         .replace(/\[REVIEW_PROMPT\]/gi, '')
         .trim();
 
+      const cardsToAttach = pendingToolCards.length ? pendingToolCards.slice(0, 5) : undefined;
+      pendingToolCards = [];
+
       chatHistory.push({
         sender: 'ai',
         text: cleanReply,
+        cards: cardsToAttach,
         timestamp: Date.now()
       });
       renderMessages();
@@ -1480,6 +1875,7 @@ SMART ASSISTANT RULES:
         chatHistory.push({
           sender: 'ai',
           text: smartReply.text,
+          cards: smartReply.cards && smartReply.cards.length ? smartReply.cards.slice(0, 5) : undefined,
           timestamp: Date.now()
         });
         renderMessages();
@@ -1494,6 +1890,7 @@ SMART ASSISTANT RULES:
       isGenerating = false;
       activeAbortController = null;
       activeStreamPartial = '';
+      pendingToolCards = [];
       setGeneratingUI(false);
       if (inputEl) inputEl.focus();
     }
@@ -1520,40 +1917,531 @@ SMART ASSISTANT RULES:
     if (container && show) container.scrollTop = container.scrollHeight;
   }
 
-  async function callGeminiAI(onChunk, signal) {
-    const formattedHistory = chatHistory.slice(-10).map(m => ({
-      role: m.sender === 'user' ? 'user' : 'model',
-      parts: [{ text: m.text }]
-    }));
+  const REEL_AI_TOOLS = [
+    {
+      functionDeclarations: [
+        {
+          name: 'search_reel_inventory',
+          description: 'Search REEL live inventory across Auto Centre, Properties, Tech Hub, and Global Palace by division, keyword, location, or maximum budget.',
+          parameters: {
+            type: 'OBJECT',
+            properties: {
+              division: {
+                type: 'STRING',
+                description: 'One of: all, auto, properties, tech, palace'
+              },
+              query: {
+                type: 'STRING',
+                description: 'Keywords such as Lexus, duplex, laptop, massage, SUV'
+              },
+              location: {
+                type: 'STRING',
+                description: 'Preferred area e.g. Lekki, Ikoyi, Victoria Island, Abuja'
+              },
+              max_price_ngn: {
+                type: 'NUMBER',
+                description: 'Optional maximum budget in NGN (Naira)'
+              }
+            }
+          }
+        },
+        {
+          name: 'calculate_auto_financing',
+          description: 'Calculate illustrative REEL Auto Centre monthly instalment payment for 3, 6, 9, or 12 months with 20%-80% down payment at 3% monthly rate.',
+          parameters: {
+            type: 'OBJECT',
+            properties: {
+              vehicle_price_ngn: { type: 'NUMBER', description: 'Total vehicle price in NGN' },
+              down_payment_percent: { type: 'NUMBER', description: 'Down payment percentage between 20 and 80 (default 30)' },
+              months: { type: 'NUMBER', description: 'Repayment tenure: 3, 6, 9, or 12' }
+            },
+            required: ['vehicle_price_ngn']
+          }
+        },
+        {
+          name: 'create_booking_or_lead',
+          description: 'Submit a confirmed client booking, property inspection, test drive, or corporate quote directly to REEL Client Desk.',
+          parameters: {
+            type: 'OBJECT',
+            properties: {
+              client_name: { type: 'STRING' },
+              client_email: { type: 'STRING' },
+              client_phone: { type: 'STRING' },
+              division: { type: 'STRING' },
+              subject: { type: 'STRING' },
+              details: { type: 'STRING' }
+            },
+            required: ['client_name', 'client_email', 'division', 'details']
+          }
+        },
+        {
+          name: 'read_blog_article',
+          description: 'Read the full text of a REEL Market Insights blog article by title or topic keyword.',
+          parameters: {
+            type: 'OBJECT',
+            properties: {
+              query: { type: 'STRING', description: 'Article title or keyword' }
+            },
+            required: ['query']
+          }
+        },
+        {
+          name: 'convert_currency',
+          description: 'Convert between NGN, USD, GBP, AED, and EUR using live exchange rates (with benchmark fallback).',
+          parameters: {
+            type: 'OBJECT',
+            properties: {
+              amount: { type: 'NUMBER' },
+              from_currency: { type: 'STRING', description: 'e.g. USD, NGN, GBP, AED, EUR' },
+              to_currency: { type: 'STRING', description: 'e.g. NGN, USD, GBP, AED, EUR' }
+            },
+            required: ['amount', 'from_currency', 'to_currency']
+          }
+        },
+        {
+          name: 'web_search_live',
+          description: 'Search live Google web results for up-to-date 2026 facts, tech specs, real estate regulations, vehicle reviews, or current events outside REEL database.',
+          parameters: {
+            type: 'OBJECT',
+            properties: {
+              query: { type: 'STRING', description: 'Focused web search query' }
+            },
+            required: ['query']
+          }
+        }
+      ]
+    }
+  ];
 
-    // 1. Prefer secure Netlify serverless proxy if available
-    if (activeProxyUrl) {
+  function parseNumericPrice(priceStr) {
+    const cleaned = String(priceStr || '').replace(/[^\d.]/g, '');
+    const num = parseFloat(cleaned);
+    return isFinite(num) && num > 0 ? num : null;
+  }
+
+  function mapCatalogItemToCard(item, divLabel) {
+    return {
+      division: divLabel,
+      title: item.name || item.title || '',
+      subtitle: item.location || item.yearMileage || item.category || item.duration || '',
+      price: item.price || '',
+      image: item.image || '',
+      url: item.url || ''
+    };
+  }
+
+  async function executeREELToolCall(name, args = {}) {
+    if (name === 'calculate_auto_financing') {
+      const price = Math.max(Number(args.vehicle_price_ngn) || 0, 0);
+      const downPctRaw = Number(args.down_payment_percent) || 30;
+      const downPct = Math.min(Math.max(downPctRaw, 20), 80);
+      const allowedTenures = [3, 6, 9, 12];
+      const rawMonths = Number(args.months) || 12;
+      const n = allowedTenures.includes(rawMonths) ? rawMonths : 12;
+      const downAmount = Math.round(price * (downPct / 100));
+      const loanPrincipal = Math.round(price - downAmount);
+      const r = 0.03;
+      const monthlyPayment = loanPrincipal > 0
+        ? Math.round((loanPrincipal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1))
+        : 0;
+      return {
+        vehicle_price_ngn: price,
+        down_payment_percent: downPct,
+        down_payment_ngn: downAmount,
+        loan_principal_ngn: loanPrincipal,
+        tenure_months: n,
+        monthly_rate_percent: 3,
+        estimated_monthly_payment_ngn: monthlyPayment,
+        note: 'Illustrative estimate only; final terms confirmed by REEL Auto Centre.'
+      };
+    }
+
+    if (name === 'search_reel_inventory') {
+      const div = String(args.division || 'all').toLowerCase();
+      const queryTokens = tokenizeQuery(`${args.query || ''} ${args.location || ''}`);
+      const maxPrice = Number(args.max_price_ngn) || 0;
+      const results = [];
+
+      const pushPool = (items, divLabel, textGetter) => {
+        (items || []).forEach(it => {
+          const hay = textGetter(it).toLowerCase();
+          if (args.location && !hay.includes(String(args.location).toLowerCase())) return;
+          if (maxPrice > 0) {
+            const p = parseNumericPrice(it.price);
+            if (p && p > maxPrice) return;
+          }
+          let score = queryTokens.length ? 0 : 1;
+          queryTokens.forEach(tok => { if (hay.includes(tok)) score += 2; });
+          if (score > 0) {
+            results.push({ score, item: it, divLabel, card: mapCatalogItemToCard(it, divLabel) });
+          }
+        });
+      };
+
+      if (div === 'all' || div.includes('auto')) {
+        pushPool(liveCatalogData.cars, 'REEL Auto Centre', c => `${c.name} ${c.category} ${c.yearMileage} ${c.specs} ${c.description}`);
+      }
+      if (div === 'all' || div.includes('prop')) {
+        pushPool(liveCatalogData.props, 'REEL Properties', p => `${p.title} ${p.location} ${p.category} ${p.subcategory} ${p.caption} ${p.details}`);
+      }
+      if (div === 'all' || div.includes('tech')) {
+        pushPool(liveCatalogData.tech, 'REEL Tech Hub', t => `${t.name} ${t.category} ${t.specs} ${t.description}`);
+      }
+      if (div === 'all' || div.includes('palace') || div.includes('global')) {
+        pushPool(liveCatalogData.palace, 'REEL Global Palace', s => `${s.name} ${s.category} ${s.description} ${s.duration}`);
+      }
+
+      results.sort((a, b) => b.score - a.score);
+      const top = results.slice(0, 5);
+      if (top.length) {
+        pendingToolCards = top.map(x => x.card);
+      }
+      return {
+        total_matches: results.length,
+        items: top.map(x => ({
+          division: x.divLabel,
+          title: x.item.name || x.item.title,
+          price: x.item.price || 'Contact for pricing',
+          status: x.item.status || 'Available',
+          location: x.item.location || '',
+          specs: (x.item.specs || x.item.caption || x.item.description || '').slice(0, 180),
+          url: x.item.url || ''
+        }))
+      };
+    }
+
+    if (name === 'create_booking_or_lead') {
+      const clientName = String(args.client_name || currentSession?.clientName || 'Website Visitor').trim();
+      const clientEmail = String(args.client_email || currentSession?.clientEmail || '').trim();
+      const clientPhone = String(args.client_phone || currentSession?.clientPhone || 'N/A').trim();
+      const division = String(args.division || detectActiveDivision() || 'General').trim();
+      const subject = String(args.subject || `REEL AI Booking / Lead (${division})`).trim();
+      const details = String(args.details || '').trim();
+
+      if (!clientEmail || !details) {
+        return { success: false, error: 'Missing required client_email or details.' };
+      }
+
+      if (currentSession) {
+        currentSession.clientName = clientName;
+        currentSession.clientEmail = clientEmail;
+        if (clientPhone && clientPhone !== 'N/A') currentSession.clientPhone = clientPhone;
+        persistSessionLocal();
+      }
+
+      const nowMs = Date.now();
+      const payload = {
+        name: clientName,
+        email: clientEmail,
+        phone: clientPhone,
+        division,
+        subject,
+        message: details,
+        source: 'reel-ai-assistant',
+        status: 'unread',
+        createdAtMs: nowMs,
+        updatedAt: nowMs,
+        date: new Date(nowMs).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        thread: [{ sender: 'client', senderName: clientName, text: details, timestamp: nowMs }]
+      };
+
       try {
-        return await executeGeminiProxy(activePrimaryModel, formattedHistory, signal);
-      } catch (eProxy) {
-        if (eProxy && eProxy.name === 'AbortError') throw eProxy;
-        console.warn('REEL AI proxy unavailable, trying direct Gemini endpoint:', eProxy?.message || eProxy);
+        if (window.db) {
+          const ref = await window.db.collection('messages').add(payload);
+          return { success: true, reference_id: ref.id, division, client_name: clientName };
+        }
+        const res = await fetch(`${FIRESTORE_BASE}/messages`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              name: { stringValue: clientName },
+              email: { stringValue: clientEmail },
+              phone: { stringValue: clientPhone },
+              division: { stringValue: division },
+              subject: { stringValue: subject },
+              message: { stringValue: details },
+              source: { stringValue: 'reel-ai-assistant' },
+              status: { stringValue: 'unread' },
+              createdAtMs: { integerValue: String(nowMs) },
+              updatedAt: { integerValue: String(nowMs) },
+              date: { stringValue: payload.date }
+            }
+          })
+        });
+        if (!res.ok) throw new Error('Firestore REST error');
+        const created = await res.json();
+        return { success: true, reference_id: (created.name || '').split('/').pop(), division, client_name: clientName };
+      } catch (err) {
+        return { success: false, error: err?.message || 'Could not save booking' };
       }
     }
 
-    // 2. Try streaming primary model, then standard JSON / fallback model
+    if (name === 'read_blog_article') {
+      const tokens = tokenizeQuery(args.query || '');
+      const blogs = liveCatalogData.blogs || [];
+      if (!blogs.length) return { found: false, message: 'No published articles loaded.' };
+      const ranked = blogs
+        .map(b => ({ b, score: scoreRecord(`${b.title} ${b.category} ${b.tags} ${b.summary}`, tokens, '', '') }))
+        .sort((a, b) => b.score - a.score);
+      const best = ranked[0]?.b;
+      if (!best) return { found: false, message: 'No matching article found.' };
+      return {
+        found: true,
+        title: best.title,
+        category: best.category,
+        url: best.url,
+        content: best.fullContent || best.summary
+      };
+    }
+
+    if (name === 'convert_currency') {
+      const amt = Number(args.amount) || 0;
+      const from = String(args.from_currency || 'USD').toUpperCase().trim();
+      const to = String(args.to_currency || 'NGN').toUpperCase().trim();
+      const fallbackUsdRates = { USD: 1, NGN: 1550, GBP: 0.78, AED: 3.6725, EUR: 0.92 };
+      let rates = fallbackUsdRates;
+      let isLive = false;
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.rates && json.rates.NGN) {
+            rates = json.rates;
+            isLive = true;
+          }
+        }
+      } catch (_) {}
+      const rFrom = rates[from];
+      const rTo = rates[to];
+      if (!rFrom || !rTo) {
+        return { error: `Unsupported currency code (${from} or ${to}).` };
+      }
+      const converted = (amt / rFrom) * rTo;
+      return {
+        amount: amt,
+        from_currency: from,
+        to_currency: to,
+        converted_amount: Number(converted.toFixed(2)),
+        rate_used: Number((rTo / rFrom).toFixed(4)),
+        source: isLive ? 'Live FX feed (open.er-api.com)' : 'REEL approximate benchmark'
+      };
+    }
+
+    if (name === 'web_search_live') {
+      const q = String(args.query || '').trim();
+      if (!q) return { error: 'Empty search query' };
+      try {
+        const searchPayload = {
+          model: activePrimaryModel,
+          useGoogleSearch: true,
+          webSearchQuery: q,
+          contents: [{ role: 'user', parts: [{ text: q }] }],
+          generationConfig: { maxOutputTokens: 700, temperature: 0.2 }
+        };
+        const res = await fetch(activeProxyUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(searchPayload)
+        });
+        if (!res.ok) throw new Error(`Search proxy [${res.status}]`);
+        const data = await res.json();
+        if (data?.fallbackSearch) {
+          return { answer: data.fallbackSearch.answer, sources: data.fallbackSearch.sources || [] };
+        }
+        const ans = (data?.candidates?.[0]?.content?.parts || [])
+          .filter(p => !p.thought && p.text)
+          .map(p => p.text)
+          .join('')
+          .trim();
+        const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const sources = chunks
+          .map(c => c.web ? { title: c.web.title, url: c.web.uri } : null)
+          .filter(Boolean)
+          .slice(0, 4);
+        return { answer: ans || 'No live web summary returned.', sources };
+      } catch (err) {
+        return { error: err?.message || 'Live web search unavailable right now.' };
+      }
+    }
+
+    return { error: `Unknown tool: ${name}` };
+  }
+
+  function buildGeminiContentsFromHistory() {
+    const recent = chatHistory.slice(-18);
+    const raw = recent
+      .filter(m => m && m.text)
+      .map(m => ({
+        role: m.sender === 'user' ? 'user' : 'model',
+        parts: [{ text: String(m.text) }]
+      }));
+
+    // Ensure Gemini contents always start with a user message and merge consecutive same-role turns
+    while (raw.length && raw[0].role !== 'user') raw.shift();
+    const normalized = [];
+    for (const turn of raw) {
+      const prev = normalized[normalized.length - 1];
+      if (prev && prev.role === turn.role) {
+        prev.parts.push(...turn.parts);
+      } else {
+        normalized.push({ role: turn.role, parts: [...turn.parts] });
+      }
+    }
+    return normalized;
+  }
+
+  async function consumeSseResponse(res, onChunk) {
+    if (!res.ok || !res.body) {
+      const err = new Error(`Stream error [${res.status}]`);
+      err.status = res.status;
+      throw err;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    let accumulated = '';
+    const collectedParts = [];
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        const jsonStr = trimmed.slice(5).trim();
+        if (!jsonStr || jsonStr === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const parts = parsed?.candidates?.[0]?.content?.parts || [];
+          for (const p of parts) {
+            if (p.thought) continue;
+            if (p.functionCall) {
+              collectedParts.push(p);
+            } else if (p.text) {
+              accumulated += p.text;
+              if (typeof onChunk === 'function') onChunk(accumulated);
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (collectedParts.length) {
+      if (accumulated) collectedParts.unshift({ text: accumulated });
+      return { candidates: [{ content: { parts: collectedParts } }] };
+    }
+    if (accumulated) {
+      return { candidates: [{ content: { parts: [{ text: accumulated }] } }] };
+    }
+    throw new Error('Empty streamed response');
+  }
+
+  async function runGeminiTurnLoop(callFn, modelName, initialContents, signal, onChunk) {
+    const convo = [...initialContents];
+    for (let step = 0; step < 4; step++) {
+      const data = await callFn(modelName, convo, signal, onChunk);
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const fnCallPart = parts.find(p => p.functionCall);
+      if (fnCallPart && fnCallPart.functionCall) {
+        const fc = fnCallPart.functionCall;
+        convo.push({ role: 'model', parts });
+        const result = await executeREELToolCall(fc.name, fc.args || {});
+        convo.push({
+          role: 'user',
+          parts: [{
+            functionResponse: {
+              name: fc.name,
+              response: { name: fc.name, content: result }
+            }
+          }]
+        });
+        continue;
+      }
+      const text = parts
+        .filter(p => !p.thought && p.text)
+        .map(p => p.text)
+        .join('')
+        .trim();
+      if (text) return text;
+      throw new Error('Empty response from REEL AI');
+    }
+    throw new Error('Exceeded tool call steps');
+  }
+
+  async function executeEdgeStreamRaw(modelName, contents, signal, onChunk) {
+    const payload = buildGeminiPayload(contents, true);
+    payload.model = modelName;
+    const res = await fetch(activeStreamUrl, {
+      method: 'POST',
+      signal: signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return await consumeSseResponse(res, onChunk);
+  }
+
+  async function callGeminiAI(onChunk, signal) {
+    const formattedHistory = buildGeminiContentsFromHistory();
+    if (!formattedHistory.length) {
+      throw new Error('No user turn to send');
+    }
+
+    // 1. Prefer Edge SSE streaming proxy (word-by-word fast streaming + tool calling + multimodal)
+    const modelCascade = [...new Set([activePrimaryModel, activeFallbackModel, 'gemini-3.5-flash-lite', 'gemini-3-flash-preview'].filter(Boolean))];
+    if (activeStreamUrl) {
+      for (const m of modelCascade) {
+        try {
+          return await runGeminiTurnLoop(executeEdgeStreamRaw, m, formattedHistory, signal, onChunk);
+        } catch (eEdge) {
+          if (eEdge && eEdge.name === 'AbortError') throw eEdge;
+          console.warn(`REEL AI edge stream (${m}) unavailable:`, eEdge?.message || eEdge);
+          if ([404, 405, 501, 503].includes(eEdge?.status)) break;
+        }
+      }
+    }
+
+    // 2. Fallback to standard Netlify serverless proxy
+    if (activeProxyUrl) {
+      for (const m of modelCascade) {
+        try {
+          return await runGeminiTurnLoop(executeGeminiProxyRaw, m, formattedHistory, signal);
+        } catch (eProxy) {
+          if (eProxy && eProxy.name === 'AbortError') throw eProxy;
+          console.warn(`REEL AI proxy (${m}) unavailable:`, eProxy?.message || eProxy);
+          if ([404, 405, 501, 503].includes(eProxy?.status)) break;
+        }
+      }
+    }
+
+    // 2. Direct Gemini fallback only if a key is explicitly configured in site_settings/ai_config
+    if (!activeGeminiKey) {
+      throw new Error('No client Gemini key configured and proxy unavailable');
+    }
+
     try {
       return await executeGeminiStream(activePrimaryModel, formattedHistory, onChunk, signal);
     } catch (e1) {
       if (e1 && e1.name === 'AbortError') throw e1;
-      console.warn(`Stream ${activePrimaryModel} failed, trying standard ${activePrimaryModel}:`, e1);
-      try {
-        return await executeGeminiStandard(activePrimaryModel, formattedHistory, signal);
-      } catch (e2) {
-        if (e2 && e2.name === 'AbortError') throw e2;
-        console.warn(`Standard ${activePrimaryModel} failed, trying fallback ${activeFallbackModel}:`, e2);
-        return await executeGeminiStandard(activeFallbackModel, formattedHistory, signal);
-      }
+      console.warn(`Stream ${activePrimaryModel} failed, trying tool-enabled standard:`, e1);
+    }
+
+    try {
+      return await runGeminiTurnLoop(executeGeminiStandardRaw, activePrimaryModel, formattedHistory, signal);
+    } catch (e2) {
+      if (e2 && e2.name === 'AbortError') throw e2;
+      console.warn(`Standard ${activePrimaryModel} failed, trying fallback ${activeFallbackModel}:`, e2);
+      return await runGeminiTurnLoop(executeGeminiStandardRaw, activeFallbackModel, formattedHistory, signal);
     }
   }
 
-  async function executeGeminiProxy(modelName, contents, signal) {
-    const payload = buildGeminiPayload(contents);
+  async function executeGeminiProxyRaw(modelName, contents, signal) {
+    const payload = buildGeminiPayload(contents, true);
     payload.model = modelName;
     const res = await fetch(activeProxyUrl, {
       method: 'POST',
@@ -1562,12 +2450,95 @@ SMART ASSISTANT RULES:
       body: JSON.stringify(payload)
     });
     if (!res.ok) {
-      throw new Error(`Proxy error [${res.status}]`);
+      const err = new Error(`Proxy error [${res.status}]`);
+      err.status = res.status;
+      throw err;
     }
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (text) return text;
-    throw new Error('Empty response from REEL AI proxy');
+    return await res.json();
+  }
+
+  const STOP_WORDS = new Set([
+    'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'do', 'does', 'did',
+    'have', 'has', 'had', 'can', 'could', 'will', 'would', 'should', 'may', 'might',
+    'i', 'you', 'we', 'they', 'it', 'my', 'your', 'our', 'me', 'us', 'this', 'that',
+    'what', 'which', 'who', 'where', 'when', 'how', 'why', 'in', 'on', 'at', 'to',
+    'for', 'of', 'with', 'about', 'from', 'by', 'or', 'and', 'any', 'some', 'please',
+    'tell', 'need', 'want', 'looking', 'buy', 'get', 'much', 'price', 'cost', 'reel'
+  ]);
+
+  function tokenizeQuery(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, ' ')
+      .split(/\s+/)
+      .filter(t => t.length >= 2 && !STOP_WORDS.has(t));
+  }
+
+  function scoreRecord(fieldsText, tokens, activeDiv, recordDiv) {
+    const hay = String(fieldsText || '').toLowerCase();
+    let score = 0;
+    tokens.forEach(tok => {
+      if (hay.includes(tok)) score += tok.length >= 5 ? 3 : 2;
+    });
+    if (activeDiv && recordDiv && activeDiv !== 'General' && recordDiv === activeDiv) {
+      score += 1;
+    }
+    return score;
+  }
+
+  function findRelevantKnowledgeAndCatalog(queryText) {
+    const activeDiv = detectActiveDivision();
+    const recentUserText = chatHistory
+      .filter(m => m.sender === 'user')
+      .slice(-3)
+      .map(m => m.text)
+      .join(' ');
+    const tokens = tokenizeQuery(`${queryText || ''} ${recentUserText}`);
+
+    const knowledge = (liveCatalogData.knowledge || [])
+      .map(k => ({
+        item: k,
+        score: scoreRecord(`${k.title} ${k.tags} ${k.content} ${k.division}`, tokens, activeDiv, k.division) + (k.division === 'General' ? 0.5 : 0)
+      }))
+      .sort((a, b) => b.score - a.score);
+
+    const cars = (liveCatalogData.cars || [])
+      .map(c => ({ item: c, score: scoreRecord(`${c.name} ${c.category} ${c.yearMileage} ${c.specs} ${c.description} ${c.price}`, tokens, activeDiv, 'REEL Auto Centre') }))
+      .filter(x => x.score > 1)
+      .sort((a, b) => b.score - a.score);
+
+    const props = (liveCatalogData.props || [])
+      .map(p => ({ item: p, score: scoreRecord(`${p.title} ${p.location} ${p.category} ${p.subcategory} ${p.caption} ${p.details} ${p.price}`, tokens, activeDiv, 'REEL Properties') }))
+      .filter(x => x.score > 1)
+      .sort((a, b) => b.score - a.score);
+
+    const tech = (liveCatalogData.tech || [])
+      .map(t => ({ item: t, score: scoreRecord(`${t.name} ${t.category} ${t.specs} ${t.description} ${t.price}`, tokens, activeDiv, 'REEL Tech Hub') }))
+      .filter(x => x.score > 1)
+      .sort((a, b) => b.score - a.score);
+
+    const palace = (liveCatalogData.palace || [])
+      .map(s => ({ item: s, score: scoreRecord(`${s.name} ${s.category} ${s.description} ${s.duration} ${s.price}`, tokens, activeDiv, 'REEL Global Palace') }))
+      .filter(x => x.score > 1)
+      .sort((a, b) => b.score - a.score);
+
+    const blogs = (liveCatalogData.blogs || [])
+      .map(b => ({ item: b, score: scoreRecord(`${b.title} ${b.category} ${b.tags} ${b.summary}`, tokens, activeDiv, b.category) }))
+      .filter(x => x.score > 1)
+      .sort((a, b) => b.score - a.score);
+
+    return { tokens, knowledge, cars, props, tech, palace, blogs };
+  }
+
+  function buildVisitorMemoryContext() {
+    if (!currentSession) return '';
+    const parts = [];
+    if (currentSession.clientName && currentSession.clientName !== 'Website Visitor') parts.push(`Visitor Name: ${currentSession.clientName}`);
+    if (currentSession.clientEmail) parts.push(`Visitor Email: ${currentSession.clientEmail}`);
+    if (currentSession.clientPhone) parts.push(`Visitor Phone: ${currentSession.clientPhone}`);
+    if (currentSession.budget) parts.push(`Mentioned Budget: ${currentSession.budget}`);
+    if (currentSession.preferredLocation) parts.push(`Preferred Location: ${currentSession.preferredLocation}`);
+    return parts.length ? `\n\nVISITOR SESSION MEMORY:\n- ${parts.join('\n- ')}` : '';
   }
 
   function buildSmartLocalReply(userText, activeDiv) {
@@ -1588,10 +2559,19 @@ SMART ASSISTANT RULES:
       return val;
     };
 
-    // 1. Greetings
-    if (/^(hi|hello|hey|good morning|good afternoon|good evening|how far|yo|greetings|salam|marhaba)[\s!?.]*$/i.test(q)) {
+    const hasTopicKeyword = /(car|cars|auto|vehicle|suv|lexus|toyota|mercedes|property|properties|house|land|duplex|apartment|lekki|ikoyi|abuja|tech|laptop|power|charger|cyber|palace|salon|barber|spa|massage|gaming|price|cost|how much|financ|loan|book|appointment|contact|address|office|phone|whatsapp|email|ceo|team|portfolio|pdf|review|help with|looking for|need a|want to buy|services|what do you do)/i.test(low);
+
+    // 1. Greetings & casual small talk (never dump unrequested catalog/divisions)
+    if (!hasTopicKeyword && (
+      /^(hi+|hello+|hey+|yo+|greetings|good\s*(morning|afternoon|evening|day)|how\s*(are\s*you|far|is\s*it\s*going|you\s*doing)|what'?s\s*up|sup|salam|assalamu\s*alaikum|marhaba|anyone\s*(there|here|online)|is\s*anyone\s*(there|available))\b/i.test(low) ||
+      /\b(how\s+are\s+you(\s+doing)?|how\s+is\s+your\s+day|nice\s+to\s+meet\s+you)\b/i.test(low)
+    )) {
+      const divNote = activeDiv && activeDiv !== 'General' ? ` (${activeDiv})` : '';
+      const isHowAreYou = /how\s*(are\s*you|you\s*doing|is\s*it\s*going|is\s*your\s*day)/i.test(low);
       return {
-        text: `Hello${nameGreeting}! Welcome to **Royalty Executive Empire Limited (REEL)**.\n\nHow can I assist you today? I can help with:\n- **REEL Auto Centre** (Tokunbo & brand-new vehicles, bespoke imports, financing)\n- **REEL Properties** (Lagos & Abuja real estate, title checks, diaspora advisory)\n- **REEL Tech Hub** (enterprise IT, business laptops, portable power, training)\n- **REEL Global Palace** (luxury salon, spa & gaming lounge at Plaza 30, Alatishe)`
+        text: isHowAreYou
+          ? `Hello${nameGreeting}! I'm doing great, thank you for asking! Welcome to **Royalty Executive Empire Limited (REEL)**${divNote}. How can I help you today?`
+          : `Hello${nameGreeting}! Welcome to **Royalty Executive Empire Limited (REEL)**${divNote}. How can I assist you today?`
       };
     }
 
@@ -1626,6 +2606,62 @@ SMART ASSISTANT RULES:
       return {
         text: `Yes — **REEL Auto Centre** offers structured instalment financing alongside outright corporate bank transfer:\n- **Tenures:** 3, 6, 9, or 12 months\n- **Down Payment:** 20% to 80%\n- **Rate:** Illustrative 3% monthly rate${calcBlock}\n\nTry our interactive [Auto Financing Calculator](https://reelauto.reelholding.com.ng/financing) or share your vehicle price and preferred tenure (3–12 months) and I'll calculate an estimate for you!`
       };
+    }
+
+    // 4b. Search custom Admin AI Knowledge & specific Live Catalog matches first
+    const matches = findRelevantKnowledgeAndCatalog(q);
+    const strongKnowledge = matches.knowledge.filter(k => k.score >= 3);
+    const hasSpecificCatalogMatch = matches.cars.length || matches.props.length || matches.tech.length || matches.palace.length;
+
+    if (strongKnowledge.length || (matches.tokens.length >= 1 && hasSpecificCatalogMatch)) {
+      const blocks = [];
+      if (strongKnowledge.length) {
+        strongKnowledge.slice(0, 2).forEach(({ item }) => {
+          blocks.push(`**${item.title}**${item.division ? ` *(${item.division})*` : ''}\n${item.content}`);
+        });
+      }
+      if (matches.cars.length) {
+        const list = matches.cars.slice(0, 4).map(({ item: c }) =>
+          `- **${c.name}**${c.yearMileage ? ` (${c.yearMileage})` : ''}${c.price ? ` — **${c.price}**` : ''}${c.status ? ` [${c.status}]` : ''}${c.specs ? ` — ${c.specs.slice(0, 100)}` : ''}`
+        ).join('\n');
+        blocks.push(`**Matching Vehicles in REEL Auto Centre** ([View Inventory](https://reelauto.reelholding.com.ng/inventory)):\n${list}`);
+      }
+      if (matches.props.length) {
+        const list = matches.props.slice(0, 4).map(({ item: p }) =>
+          `- **${p.title}**${p.location ? ` — ${p.location}` : ''}${p.price ? ` | **${p.price}**` : ''}${p.status ? ` [${p.status}]` : ''}${p.caption ? ` — ${p.caption.slice(0, 100)}` : ''}`
+        ).join('\n');
+        blocks.push(`**Matching Listings in REEL Properties** ([View Properties](https://reelproperties.reelholding.com.ng/homes)):\n${list}`);
+      }
+      if (matches.tech.length) {
+        const list = matches.tech.slice(0, 4).map(({ item: t }) =>
+          `- **${t.name}**${t.category ? ` [${t.category}]` : ''}${t.price ? ` — **${t.price}**` : ''}${t.status ? ` (${t.status})` : ''}${t.specs ? ` — ${t.specs.slice(0, 90)}` : ''}`
+        ).join('\n');
+        blocks.push(`**Matching Items in REEL Tech Hub** ([Visit Shop](https://reeltech.reelholding.com.ng/shop)):\n${list}`);
+      }
+      if (matches.palace.length) {
+        const list = matches.palace.slice(0, 4).map(({ item: s }) =>
+          `- **${s.name}**${s.category ? ` [${s.category}]` : ''}${s.price ? ` — **${s.price}**` : ''}${s.duration ? ` (${s.duration})` : ''}`
+        ).join('\n');
+        blocks.push(`**Matching Services at REEL Global Palace** ([Book Now](https://reelglobal.reelholding.com.ng/#booking)):\n${list}`);
+      }
+      if (matches.blogs.length && !hasSpecificCatalogMatch) {
+        const list = matches.blogs.slice(0, 2).map(({ item: b }) =>
+          `- [${b.title}](${b.url})${b.summary ? ` — ${b.summary.slice(0, 120)}...` : ''}`
+        ).join('\n');
+        blocks.push(`**Related REEL Articles:**\n${list}`);
+      }
+      if (blocks.length) {
+        const matchedCards = [
+          ...matches.cars.slice(0, 2).map(({ item }) => mapCatalogItemToCard(item, 'REEL Auto Centre')),
+          ...matches.props.slice(0, 2).map(({ item }) => mapCatalogItemToCard(item, 'REEL Properties')),
+          ...matches.tech.slice(0, 2).map(({ item }) => mapCatalogItemToCard(item, 'REEL Tech Hub')),
+          ...matches.palace.slice(0, 2).map(({ item }) => mapCatalogItemToCard(item, 'REEL Global Palace'))
+        ].slice(0, 4);
+        return {
+          text: `${blocks.join('\n\n')}\n\nWould you like full details, an inspection/appointment, or to speak with our team on WhatsApp (+234 806 702 9444)?`,
+          cards: matchedCards
+        };
+      }
     }
 
     // 5. REEL Auto Centre (Cars / Vehicles / Imports)
@@ -1669,7 +2705,7 @@ SMART ASSISTANT RULES:
       }
       const props = liveCatalogData.props || [];
       const propsLines = props.slice(0, 5).map(p =>
-        `- **${p.title}**${p.location ? ` — ${p.location}` : ''}${p.bedrooms ? ` (${p.bedrooms} beds)` : ''}${p.price ? ` | **${p.price}**` : ''}${p.status ? ` [${p.status}]` : ''}`
+        `- **${p.title}**${p.location ? ` — ${p.location}` : ''}${p.category ? ` [${p.category}]` : ''}${p.price ? ` | **${p.price}**` : ''}${p.status ? ` [${p.status}]` : ''}`
       ).join('\n');
       const propsBlock = propsLines
         ? `\n\n**Featured Live Listings:**\n${propsLines}`
@@ -1746,23 +2782,88 @@ SMART ASSISTANT RULES:
       };
     }
 
-    // 15. General fallback (helpful overview instead of a dead-end error)
+    // 15. General fallback (brief, focused prompt without dumping unasked lists)
+    if (/(what\s+(do\s+you\s+do|does\s+reel\s+do)|services|divisions|help|options|menu|offer)/i.test(low)) {
+      return {
+        text: `**Royalty Executive Empire Limited (REEL)** operates four divisions:\n- **REEL Auto Centre** — Verified Tokunbo & brand-new vehicles, imports & financing ([Inventory](https://reelauto.reelholding.com.ng/inventory))\n- **REEL Properties** — Lagos & Abuja homes/land, title verification & diaspora advisory ([Listings](https://reelproperties.reelholding.com.ng/homes))\n- **REEL Tech Hub** — Enterprise IT, laptops, portable power & training ([Shop](https://reeltech.reelholding.com.ng/shop))\n- **REEL Global Palace** — Luxury salon, spa & gaming at Plaza 30, Alatishe ([Book](https://reelglobal.reelholding.com.ng/#booking))\n\nWhich one can I help you with?`
+      };
+    }
+
     return {
-      text: `I can help you with anything across **Royalty Executive Empire Limited (REEL)**:\n- **REEL Auto Centre** — Tokunbo & brand-new cars, bespoke imports & financing ([Inventory](https://reelauto.reelholding.com.ng/inventory))\n- **REEL Properties** — Lagos & Abuja homes/land, title checks & diaspora advisory ([Listings](https://reelproperties.reelholding.com.ng/homes))\n- **REEL Tech Hub** — Enterprise IT, laptops, portable power & training ([Shop](https://reeltech.reelholding.com.ng/shop))\n- **REEL Global Palace** — Salon, spa & gaming at Plaza 30, Alatishe ([Book](https://reelglobal.reelholding.com.ng/#booking))\n\nWhich division or service would you like to explore, or share your question and I'll assist right away!`
+      text: `I'm here to help${nameGreeting}! Could you tell me a bit more about what you're looking for (for example: vehicles, properties, tech/power products, or Global Palace bookings)?`
     };
   }
 
-  function buildGeminiPayload(contents) {
-    return {
+  function buildQueryFocusedContext(contents) {
+    const lastUserMsg = [...(contents || [])].reverse().find(c => c.role === 'user');
+    const queryText = lastUserMsg?.parts?.[0]?.text || '';
+    const isSimpleGreeting = /^(hi+|hello+|hey+|yo+|good\s*(morning|afternoon|evening|day)|how\s*(are\s*you|far)|salam|marhaba)[\s!?,.\w]{0,25}$/i.test(queryText.trim()) &&
+      !/(car|auto|property|house|land|tech|laptop|palace|salon|spa|price|book)/i.test(queryText);
+
+    const matches = findRelevantKnowledgeAndCatalog(queryText);
+    const sections = [];
+
+    if (activeCustomPersonaNotes) {
+      sections.push(`EXECUTIVE INSTRUCTIONS & ACTIVE PROMOS:\n${activeCustomPersonaNotes}`);
+    }
+
+    if (isSimpleGreeting) {
+      return sections.length ? '\n\n' + sections.join('\n\n') : '';
+    }
+
+    const kbAll = liveCatalogData.knowledge || [];
+    if (kbAll.length) {
+      const topKb = matches.knowledge.slice(0, 12).map(({ item }) =>
+        `- **${item.title}** [${item.division || 'General'}]: ${item.content}`
+      ).join('\n');
+      sections.push(`ADMIN KNOWLEDGE BASE (Authoritative Policies & FAQs):\n${topKb}`);
+    }
+
+    const detailLines = [];
+    matches.cars.slice(0, 5).forEach(({ item: c }) => {
+      detailLines.push(`[Auto] ${c.name}${c.category ? ` (${c.category})` : ''}${c.yearMileage ? ` | ${c.yearMileage}` : ''}${c.price ? ` | Price: ${c.price}` : ''}${c.status ? ` | Status: ${c.status}` : ''}${c.specs ? ` | Specs: ${c.specs}` : ''}${c.description ? ` | Details: ${c.description.slice(0, 260)}` : ''}`);
+    });
+    matches.props.slice(0, 5).forEach(({ item: p }) => {
+      detailLines.push(`[Property] ${p.title}${p.location ? ` | Location: ${p.location}` : ''}${p.category ? ` | ${p.category}${p.subcategory ? ` / ${p.subcategory}` : ''}` : ''}${p.price ? ` | Price: ${p.price}` : ''}${p.status ? ` | Status: ${p.status}` : ''}${p.caption ? ` | Summary: ${p.caption}` : ''}${p.details ? ` | Full Details: ${p.details.slice(0, 300)}` : ''}`);
+    });
+    matches.tech.slice(0, 5).forEach(({ item: t }) => {
+      detailLines.push(`[Tech] ${t.name}${t.category ? ` (${t.category})` : ''}${t.price ? ` | Price: ${t.price}` : ''}${t.originalPrice ? ` (was ${t.originalPrice})` : ''}${t.status ? ` | Status: ${t.status}` : ''}${t.specs ? ` | Specs: ${t.specs}` : ''}${t.description ? ` | Details: ${t.description.slice(0, 240)}` : ''}`);
+    });
+    matches.palace.slice(0, 5).forEach(({ item: s }) => {
+      detailLines.push(`[Global Palace] ${s.name}${s.category ? ` (${s.category})` : ''}${s.price ? ` | Price: ${s.price}` : ''}${s.duration ? ` | Duration: ${s.duration}` : ''}${s.status ? ` | Status: ${s.status}` : ''}${s.description ? ` | Details: ${s.description.slice(0, 240)}` : ''}`);
+    });
+    matches.blogs.slice(0, 3).forEach(({ item: b }) => {
+      detailLines.push(`[Article] ${b.title} (${b.url})${b.summary ? ` — ${b.summary}` : ''}`);
+    });
+    if (detailLines.length) {
+      sections.push(`MOST RELEVANT ITEMS FOR THIS QUESTION (Full Details):\n${detailLines.join('\n')}`);
+    }
+
+    return sections.length ? '\n\n' + sections.join('\n\n') : '';
+  }
+
+  function buildGeminiPayload(contents, includeTools = false) {
+    const payload = {
       systemInstruction: {
-        parts: [{ text: REEL_BASE_KNOWLEDGE + getCurrentPageContext() + liveCatalogContext }]
+        parts: [{
+          text:
+            REEL_BASE_KNOWLEDGE +
+            getCurrentPageContext() +
+            buildVisitorMemoryContext() +
+            buildQueryFocusedContext(contents) +
+            liveCatalogContext
+        }]
       },
       contents: contents,
       generationConfig: {
-        maxOutputTokens: 700,
-        temperature: 0.55
+        maxOutputTokens: activeMaxOutputTokens,
+        temperature: activeTemperature
       }
     };
+    if (includeTools) {
+      payload.tools = REEL_AI_TOOLS;
+    }
+    return payload;
   }
 
   async function executeGeminiStream(modelName, contents, onChunk, signal) {
@@ -1774,7 +2875,7 @@ SMART ASSISTANT RULES:
         'Content-Type': 'application/json',
         'x-goog-api-key': activeGeminiKey
       },
-      body: JSON.stringify(buildGeminiPayload(contents))
+      body: JSON.stringify(buildGeminiPayload(contents, false))
     });
 
     if (!res.ok || !res.body) {
@@ -1814,7 +2915,7 @@ SMART ASSISTANT RULES:
     return accumulated;
   }
 
-  async function executeGeminiStandard(modelName, contents, signal) {
+  async function executeGeminiStandardRaw(modelName, contents, signal) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
     const res = await fetch(url, {
       method: 'POST',
@@ -1823,7 +2924,7 @@ SMART ASSISTANT RULES:
         'Content-Type': 'application/json',
         'x-goog-api-key': activeGeminiKey
       },
-      body: JSON.stringify(buildGeminiPayload(contents))
+      body: JSON.stringify(buildGeminiPayload(contents, true))
     });
 
     if (!res.ok) {
@@ -1831,10 +2932,7 @@ SMART ASSISTANT RULES:
       throw new Error(`Gemini API error [${res.status}]: ${errBody}`);
     }
 
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (text) return text;
-    throw new Error('Empty response from Gemini API');
+    return await res.json();
   }
 
   function playClientAdminReplyChime() {
@@ -1896,6 +2994,7 @@ SMART ASSISTANT RULES:
     const shouldNotify = isEscalated && escalationNotifiedSessionId !== currentSession.id;
     if (shouldNotify) escalationNotifiedSessionId = currentSession.id;
 
+    const sanitizedMsgs = sanitizeMessagesForStorage(chatHistory, false);
     const payload = {
       id: currentSession.id,
       clientName: currentSession.clientName || 'Website Visitor',
@@ -1903,9 +3002,11 @@ SMART ASSISTANT RULES:
       clientPhone: currentSession.clientPhone || '',
       division: currentSession.division || 'General',
       pagePath: window.location.pathname || '/',
-      messages: chatHistory,
+      budget: currentSession.budget || '',
+      preferredLocation: currentSession.preferredLocation || '',
+      messages: sanitizedMsgs,
       updatedAt: Date.now(),
-      lastMessage: chatHistory.length ? chatHistory[chatHistory.length - 1].text : '',
+      lastMessage: sanitizedMsgs.length ? sanitizedMsgs[sanitizedMsgs.length - 1].text : '',
       status: statusOverride || (isEscalated ? 'escalated' : 'active')
     };
 
@@ -1935,7 +3036,7 @@ SMART ASSISTANT RULES:
           if (Array.isArray(remote.messages)) {
             const adminMsgs = remote.messages.filter(m => m && m.sender === 'admin');
             if (adminMsgs.length) mergeIncomingMessages(adminMsgs);
-            payload.messages = chatHistory;
+            payload.messages = sanitizeMessagesForStorage(chatHistory, false);
           }
         }
         await window.db.collection('chats').doc(currentSession.id).set(payload, { merge: true });
@@ -2044,7 +3145,34 @@ SMART ASSISTANT RULES:
 
   function formatMarkdown(text) {
     if (!text) return '';
-    let html = escapeHtml(text);
+    const codePlaceholders = [];
+    let raw = String(text);
+
+    // Extract fenced code blocks first so inner markdown isn't mangled
+    raw = raw.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
+      const idx = codePlaceholders.length;
+      codePlaceholders.push(`<pre><code>${escapeHtml(code.trim())}</code></pre>`);
+      return `@@REEL_CODE_${idx}@@`;
+    });
+
+    // Extract markdown tables before escaping/line-breaking
+    const tablePlaceholders = [];
+    raw = raw.replace(/((?:^\|.+\|\s*\n)+)/gm, (block) => {
+      const lines = block.trim().split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2 || !/^\|[\s:|-]+\|$/.test(lines[1])) return block;
+      const parseRow = (line) => line.replace(/^\||\|$/g, '').split('|').map(c => escapeHtml(c.trim()));
+      const headers = parseRow(lines[0]);
+      const rows = lines.slice(2).map(parseRow);
+      const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      const idx = tablePlaceholders.length;
+      tablePlaceholders.push(`<div class="reel-msg-table-wrap"><table>${thead}${tbody}</table></div>`);
+      return `\n@@REEL_TABLE_${idx}@@\n`;
+    });
+
+    let html = escapeHtml(raw);
+    html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    html = html.replace(/^#{2,3}\s+(.+)$/gm, '<h4>$1</h4>');
     // Markdown links [label](https://...)
     html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
     // Bare https URLs not already inside href="..."
@@ -2054,7 +3182,15 @@ SMART ASSISTANT RULES:
     html = html.replace(/^\s*[-*]\s+(.+)$/gm, '<li>$1</li>');
     html = html.replace(/(?:<li>.*<\/li>\n?)+/g, match => `<ul>${match.replace(/\n/g, '')}</ul>`);
     html = html.replace(/\n\n+/g, '</p><p>').replace(/\n/g, '<br/>');
-    return `<p>${html}</p>`;
+    html = `<p>${html}</p>`;
+
+    tablePlaceholders.forEach((tbl, idx) => {
+      html = html.replace(`@@REEL_TABLE_${idx}@@`, tbl);
+    });
+    codePlaceholders.forEach((blk, idx) => {
+      html = html.replace(`@@REEL_CODE_${idx}@@`, blk);
+    });
+    return html;
   }
 
   function escapeHtml(str) {

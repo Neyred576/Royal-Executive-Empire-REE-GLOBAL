@@ -36,6 +36,7 @@
           <button type="button" class="sub-tab-btn active" data-tab="messages">Messages <span class="sb-count-pill" id="msgs-badge">0</span></button>
           <button type="button" class="sub-tab-btn" data-tab="reviews">Customer Reviews <span class="sb-count-pill" id="reviews-badge">0</span></button>
           <button type="button" class="sub-tab-btn" data-tab="chats">REEL AI <span class="sb-count-pill" id="chats-badge">0</span></button>
+          <button type="button" class="sub-tab-btn" data-tab="ai-brain">AI Knowledge &amp; Brain <span class="sb-count-pill" id="ai-kb-badge">0</span></button>
         </div>
 
         <!-- TAB 1: REAL-TIME MESSAGES -->
@@ -130,6 +131,156 @@
             </div>
           </div>
         </section>
+
+        <!-- TAB 5: REEL AI KNOWLEDGE & BRAIN -->
+        <section id="sec-ai-brain" class="admin-section">
+          <div class="inbox-kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Knowledge Entries</div><div class="kpi-value" id="stat-ai-kb-total">0</div></div>
+            <div class="kpi-card highlight"><div class="kpi-label" style="color:var(--emerald-light);">Active in REEL AI</div><div class="kpi-value" id="stat-ai-kb-active" style="color:var(--emerald-light);">0</div></div>
+            <div class="kpi-card"><div class="kpi-label" style="color:var(--gold-bright);">Primary AI Model</div><div class="kpi-value" id="stat-ai-model" style="font-size:1.1rem;word-break:break-word;">gemini-3.5-flash-lite</div></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-bottom:18px;">
+            <!-- Form: Add / Edit Knowledge Entry -->
+            <div class="glass-card" style="padding:20px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                <div>
+                  <h2 class="card-title" id="ai-kb-form-heading" style="margin-bottom:2px;">Teach REEL AI New Knowledge</h2>
+                  <p style="margin:0;font-size:0.78rem;color:var(--text-muted);">Add FAQs, payment/escrow rules, promos, or division policies. Live on all REEL websites immediately.</p>
+                </div>
+                <button type="button" class="btn-outline" onclick="seedStarterAIKnowledge()" style="font-size:0.73rem;padding:6px 11px;">+ Add Starter Templates</button>
+              </div>
+              <form id="form-ai-knowledge" onsubmit="saveAIKnowledgeEntry(event)">
+                <input type="hidden" id="ai-kb-edit-id" value="" />
+                <div class="form-group">
+                  <label>Topic / Question Title *</label>
+                  <input type="text" id="ai-kb-title" required placeholder="e.g. Corporate Bank Payment & Escrow Policy" />
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+                  <div class="form-group">
+                    <label>Division Scope</label>
+                    <select id="ai-kb-division">
+                      <option value="General">General Empire (All Sites)</option>
+                      <option value="REEL Auto Centre">REEL Auto Centre</option>
+                      <option value="REEL Properties">REEL Properties</option>
+                      <option value="REEL Tech Hub">REEL Tech Hub</option>
+                      <option value="REEL Global Palace">REEL Global Palace</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Trigger Keywords (comma-separated)</label>
+                    <input type="text" id="ai-kb-tags" placeholder="e.g. payment, bank transfer, deposit, warranty" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Detailed Answer / Facts REEL AI Should Use *</label>
+                  <textarea id="ai-kb-content" rows="4" required placeholder="Write clear, accurate facts, pricing rules, steps, or links that REEL AI should know..."></textarea>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-main);cursor:pointer;">
+                    <input type="checkbox" id="ai-kb-enabled" checked style="accent-color:var(--amber);" />
+                    Active (REEL AI uses this entry)
+                  </label>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" id="ai-kb-cancel-btn" class="btn-outline" onclick="resetAIKnowledgeForm()" style="display:none;">Cancel Edit</button>
+                    <button type="submit" id="ai-kb-save-btn" class="btn-primary">Save to AI Brain</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Form: REEL AI Behavior & Model Config -->
+            <div class="glass-card" style="padding:20px;">
+              <div style="margin-bottom:12px;">
+                <h2 class="card-title" style="margin-bottom:2px;">AI Model &amp; Executive Behavior</h2>
+                <p style="margin:0;font-size:0.78rem;color:var(--text-muted);">Fine-tune REEL AI's intelligence, response length, and active company instructions.</p>
+              </div>
+              <form id="form-ai-config" onsubmit="saveAIConfigSettings(event)">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+                  <div class="form-group">
+                    <label>Primary Model</label>
+                    <select id="ai-cfg-primary-model">
+                      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast &amp; Reliable)</option>
+                      <option value="gemini-3-flash-preview">gemini-3-flash-preview (Smart &amp; Tool-Ready)</option>
+                      <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                      <option value="gemini-3.8-flash">gemini-3.8-flash (Advanced Reasoning)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Fallback Model</label>
+                    <select id="ai-cfg-fallback-model">
+                      <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                      <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+                  <div class="form-group">
+                    <label>Max Response Tokens (400–3000)</label>
+                    <input type="number" id="ai-cfg-max-tokens" min="400" max="3000" step="50" value="1500" />
+                  </div>
+                  <div class="form-group">
+                    <label>Creativity / Temperature (0.1–0.9)</label>
+                    <input type="number" id="ai-cfg-temperature" min="0.1" max="0.9" step="0.05" value="0.5" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Live Executive Notes / Current Promos / Guardrails</label>
+                  <textarea id="ai-cfg-persona-notes" rows="4" placeholder="e.g. Mention our December VIP Salon combo offer when guests ask about REEL Global Palace. Always remind diaspora clients about live HD video inspection."></textarea>
+                </div>
+                <div style="display:flex;justify-content:flex-end;">
+                  <button type="submit" id="ai-cfg-save-btn" class="btn-primary">Update AI Brain Settings</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- AI Insights & Analytics -->
+          <div class="glass-card-flat" style="margin-bottom:18px;padding:18px 20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h2 class="card-title" style="margin-bottom:2px;">REEL AI Consultation Insights</h2>
+                <p style="margin:0;font-size:0.78rem;color:var(--text-muted);">Live breakdown of visitor inquiries by division, captured leads, and recent unanswered or escalated questions.</p>
+              </div>
+              <span class="sync-pill" style="padding:3px 9px;font-size:0.68rem;"><span class="sync-dot"></span>Live Analytics</span>
+            </div>
+            <div id="admin-ai-analytics-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+              <div style="background:rgba(0,0,0,0.25);border:1px solid var(--border-subtle);border-radius:12px;padding:14px;">
+                <div style="font-size:0.74rem;font-weight:600;color:var(--gold-bright);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Inquiries by Division</div>
+                <div id="ai-analytics-divisions" style="display:flex;flex-direction:column;gap:6px;font-size:0.8rem;color:var(--text-muted);">Waiting for chat data...</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.25);border:1px solid var(--border-subtle);border-radius:12px;padding:14px;">
+                <div style="font-size:0.74rem;font-weight:600;color:var(--gold-bright);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Recent Visitor Questions &amp; Leads</div>
+                <div id="ai-analytics-topics" style="display:flex;flex-direction:column;gap:6px;font-size:0.79rem;color:var(--text-muted);">No visitor questions recorded yet.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Knowledge Registry List -->
+          <div class="glass-card-flat">
+            <div class="card-head-row">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h2 class="card-title">REEL AI Knowledge Registry</h2>
+                <span class="sync-pill" style="padding:3px 9px;font-size:0.68rem;"><span class="sync-dot"></span>Live Sync</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="text" id="ai-kb-search" class="list-search" placeholder="Search topic, keyword, answer..." style="min-width:190px;max-width:240px;padding:6px 10px;" oninput="renderAIKnowledgeList()" />
+                <select id="ai-kb-filter-div" class="list-search" style="width:auto;min-width:150px;padding:6px 10px;" onchange="renderAIKnowledgeList()">
+                  <option value="all">All Divisions</option>
+                  <option value="General">General Empire</option>
+                  <option value="REEL Auto Centre">REEL Auto Centre</option>
+                  <option value="REEL Properties">REEL Properties</option>
+                  <option value="REEL Tech Hub">REEL Tech Hub</option>
+                  <option value="REEL Global Palace">REEL Global Palace</option>
+                </select>
+              </div>
+            </div>
+            <div id="admin-ai-kb-list" class="admin-list">
+              <div class="empty-state"><p>Loading AI knowledge entries...</p></div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -195,7 +346,7 @@
       return { tab, id };
     }
     function activateInboxTab(tabKey) {
-      const valid = ['messages', 'reviews', 'chats'];
+      const valid = ['messages', 'reviews', 'chats', 'ai-brain'];
       const mapped = tabKey === 'orders' ? 'messages' : tabKey;
       const key = valid.includes(mapped) ? mapped : 'messages';
       document.querySelectorAll('#inbox-subtabs .sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === key));
@@ -611,8 +762,14 @@
       }).join('');
       viewer.innerHTML = `
         <div style="padding:14px 18px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div><strong>${window.escapeHtml(chat.clientName || 'Anonymous')}</strong> <span class="badge-status badge-underoffer">${window.escapeHtml(chat.division || 'General')}</span><div style="font-size:0.78rem;color:var(--text-muted);">${window.escapeHtml(chat.clientEmail || '')}</div></div>
-          <div style="display:flex;gap:8px;">
+          <div>
+            <strong>${window.escapeHtml(chat.clientName || 'Anonymous')}</strong>
+            <span class="badge-status badge-underoffer">${window.escapeHtml(chat.division || 'General')}</span>
+            <div style="font-size:0.78rem;color:var(--text-muted);">${window.escapeHtml([chat.clientEmail, chat.clientPhone].filter(Boolean).join(' • '))}</div>
+            ${(chat.budget || chat.preferredLocation) ? `<div style="font-size:0.74rem;color:var(--gold);margin-top:3px;">${chat.budget ? `Budget: ${window.escapeHtml(chat.budget)}` : ''}${chat.budget && chat.preferredLocation ? ' • ' : ''}${chat.preferredLocation ? `Area: ${window.escapeHtml(chat.preferredLocation)}` : ''}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline" onclick="trainAIFromChat('${chat.id}')" style="color:var(--gold-bright);border-color:var(--border-strong);">+ Train AI</button>
             ${!isRes ? `<button type="button" class="btn-outline" onclick="updateChatStatus('${chat.id}','resolved')" style="color:var(--emerald-light);border-color:var(--emerald-border);">Mark Resolved</button>` : `<button type="button" class="btn-outline" onclick="updateChatStatus('${chat.id}','active')">Reopen</button>`}
             <button type="button" class="btn-delete" onclick="deleteChatSession('${chat.id}')">Delete</button>
           </div>
@@ -687,6 +844,7 @@
       window.adminChatsList = e.detail || [];
       document.getElementById('chats-badge').textContent = window.adminChatsList.length;
       window.renderAdminChats();
+      if (typeof window.renderAIAnalytics === 'function') window.renderAIAnalytics();
     });
     window.addEventListener('reel:reviews-updated', (e) => {
       window.adminReviewsList = e.detail || [];
@@ -767,7 +925,349 @@
         document.getElementById('reviews-badge').textContent = window.adminReviewsList.length;
         window.renderAdminReviews();
       }
+      await Promise.all([loadAIKnowledgeEntries(), loadAIConfigSettings()]);
+      if (typeof window.renderAIAnalytics === 'function') window.renderAIAnalytics();
     });
+
+    // ── REEL AI Knowledge & Brain Manager ──
+    window.adminAIKnowledge = [];
+
+    function updateAIKnowledgeKPIs() {
+      const total = window.adminAIKnowledge.length;
+      const active = window.adminAIKnowledge.filter(k => k.enabled !== false).length;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('stat-ai-kb-total', total);
+      setTxt('stat-ai-kb-active', active);
+      setTxt('ai-kb-badge', active);
+    }
+
+    async function persistAIKnowledgeEntries() {
+      await window.db.collection('site_settings').doc('ai_knowledge').set({
+        entries: window.adminAIKnowledge,
+        updatedAt: Date.now()
+      }, { merge: true });
+      updateAIKnowledgeKPIs();
+      window.renderAIKnowledgeList();
+    }
+
+    async function loadAIKnowledgeEntries() {
+      if (!window.db) return;
+      try {
+        const doc = await window.db.collection('site_settings').doc('ai_knowledge').get();
+        const data = doc.exists ? (doc.data() || {}) : {};
+        window.adminAIKnowledge = Array.isArray(data.entries) ? data.entries : [];
+        updateAIKnowledgeKPIs();
+        window.renderAIKnowledgeList();
+      } catch (err) {
+        console.warn('Could not load ai_knowledge:', err);
+      }
+    }
+
+    async function loadAIConfigSettings() {
+      if (!window.db) return;
+      try {
+        const doc = await window.db.collection('site_settings').doc('ai_config').get();
+        if (!doc.exists) return;
+        const cfg = doc.data() || {};
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined && val !== '') el.value = val; };
+        setVal('ai-cfg-primary-model', cfg.primaryModel);
+        setVal('ai-cfg-fallback-model', cfg.fallbackModel);
+        setVal('ai-cfg-max-tokens', cfg.maxOutputTokens);
+        setVal('ai-cfg-temperature', cfg.temperature);
+        setVal('ai-cfg-persona-notes', cfg.customPersonaNotes);
+        const modelKpi = document.getElementById('stat-ai-model');
+        if (modelKpi && cfg.primaryModel) modelKpi.textContent = cfg.primaryModel;
+      } catch (err) {
+        console.warn('Could not load ai_config:', err);
+      }
+    }
+
+    window.renderAIKnowledgeList = () => {
+      const el = document.getElementById('admin-ai-kb-list');
+      if (!el) return;
+      const q = (document.getElementById('ai-kb-search')?.value || '').trim().toLowerCase();
+      const divFilter = document.getElementById('ai-kb-filter-div')?.value || 'all';
+
+      const filtered = window.adminAIKnowledge.filter(entry => {
+        if (divFilter !== 'all' && entry.division !== divFilter) return false;
+        if (q) {
+          const blob = `${entry.title || ''} ${entry.division || ''} ${entry.tags || ''} ${entry.content || ''}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        el.innerHTML = '<div class="empty-state"><p>No custom AI knowledge entries yet. Add your first FAQ, policy, or click "+ Add Starter Templates" above.</p></div>';
+        return;
+      }
+
+      el.innerHTML = filtered.map(entry => {
+        const isActive = entry.enabled !== false;
+        const safeId = window.escapeHtml(entry.id);
+        return `
+          <div class="admin-list-item" style="flex-direction:column;align-items:flex-start;padding:15px;">
+            <div style="display:flex;justify-content:space-between;width:100%;gap:10px;flex-wrap:wrap;align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.94rem;">${window.escapeHtml(entry.title || 'Untitled Topic')}</strong>
+                <span class="badge-status badge-underoffer" style="margin-left:0;">${window.escapeHtml(entry.division || 'General')}</span>
+                <span class="badge-status ${isActive ? 'badge-available' : 'badge-sold'}" style="margin-left:0;">${isActive ? 'Active' : 'Paused'}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-outline" onclick="editAIKnowledgeEntry('${safeId}')" style="font-size:0.74rem;padding:5px 10px;">Edit</button>
+                <button type="button" class="btn-outline" onclick="toggleAIKnowledgeEntry('${safeId}')" style="font-size:0.74rem;padding:5px 10px;">${isActive ? 'Pause' : 'Activate'}</button>
+                <button type="button" class="btn-delete" onclick="deleteAIKnowledgeEntry('${safeId}')" style="font-size:0.74rem;padding:5px 10px;">Delete</button>
+              </div>
+            </div>
+            ${entry.tags ? `<div style="font-size:0.73rem;color:var(--gold);margin-top:2px;">Keywords: ${window.escapeHtml(entry.tags)}</div>` : ''}
+            <div style="background:rgba(0,0,0,0.24);padding:10px 12px;border-radius:8px;font-size:0.83rem;line-height:1.5;width:100%;border-left:2px solid var(--amber);white-space:pre-wrap;">${window.escapeHtml(entry.content || '')}</div>
+          </div>`;
+      }).join('');
+    };
+
+    window.resetAIKnowledgeForm = () => {
+      const form = document.getElementById('form-ai-knowledge');
+      if (form) form.reset();
+      const editEl = document.getElementById('ai-kb-edit-id');
+      if (editEl) editEl.value = '';
+      document.getElementById('ai-kb-enabled').checked = true;
+      document.getElementById('ai-kb-form-heading').textContent = 'Teach REEL AI New Knowledge';
+      document.getElementById('ai-kb-save-btn').textContent = 'Save to AI Brain';
+      document.getElementById('ai-kb-cancel-btn').style.display = 'none';
+    };
+
+    window.editAIKnowledgeEntry = (id) => {
+      const item = window.adminAIKnowledge.find(k => k.id === id);
+      if (!item) return;
+      document.getElementById('ai-kb-edit-id').value = item.id;
+      document.getElementById('ai-kb-title').value = item.title || '';
+      document.getElementById('ai-kb-division').value = item.division || 'General';
+      document.getElementById('ai-kb-tags').value = item.tags || '';
+      document.getElementById('ai-kb-content').value = item.content || '';
+      document.getElementById('ai-kb-enabled').checked = item.enabled !== false;
+      document.getElementById('ai-kb-form-heading').textContent = 'Edit AI Knowledge Entry';
+      document.getElementById('ai-kb-save-btn').textContent = 'Update Knowledge';
+      document.getElementById('ai-kb-cancel-btn').style.display = 'inline-flex';
+      document.getElementById('ai-kb-title').focus();
+    };
+
+    window.saveAIKnowledgeEntry = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('ai-kb-save-btn');
+      const editId = document.getElementById('ai-kb-edit-id').value.trim();
+      const entry = {
+        id: editId || ('kb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        title: document.getElementById('ai-kb-title').value.trim(),
+        division: document.getElementById('ai-kb-division').value,
+        tags: document.getElementById('ai-kb-tags').value.trim(),
+        content: document.getElementById('ai-kb-content').value.trim(),
+        enabled: document.getElementById('ai-kb-enabled').checked,
+        updatedAt: Date.now()
+      };
+      if (!entry.title || !entry.content) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        if (editId) {
+          const idx = window.adminAIKnowledge.findIndex(k => k.id === editId);
+          if (idx !== -1) window.adminAIKnowledge[idx] = entry;
+          else window.adminAIKnowledge.unshift(entry);
+        } else {
+          window.adminAIKnowledge.unshift(entry);
+        }
+        await persistAIKnowledgeEntries();
+        window.resetAIKnowledgeForm();
+        window.showToast('AI Brain Updated', 'REEL AI now knows this information.');
+      } catch (err) {
+        window.showToast('Error', err.message || 'Could not save AI knowledge.', 'delete');
+      } finally {
+        btn.disabled = false;
+        if (!document.getElementById('ai-kb-edit-id').value) btn.textContent = 'Save to AI Brain';
+      }
+    };
+
+    window.toggleAIKnowledgeEntry = async (id) => {
+      const idx = window.adminAIKnowledge.findIndex(k => k.id === id);
+      if (idx === -1) return;
+      window.adminAIKnowledge[idx].enabled = window.adminAIKnowledge[idx].enabled === false;
+      window.adminAIKnowledge[idx].updatedAt = Date.now();
+      try {
+        await persistAIKnowledgeEntries();
+        window.showToast('Updated', window.adminAIKnowledge[idx].enabled ? 'Entry activated.' : 'Entry paused.');
+      } catch (err) {
+        window.showToast('Error', err.message || 'Could not update entry.', 'delete');
+      }
+    };
+
+    window.deleteAIKnowledgeEntry = async (id) => {
+      if (!confirm('Remove this knowledge entry from REEL AI?')) return;
+      window.adminAIKnowledge = window.adminAIKnowledge.filter(k => k.id !== id);
+      try {
+        await persistAIKnowledgeEntries();
+        window.showToast('Removed', 'Knowledge entry deleted.', 'delete');
+      } catch (err) {
+        window.showToast('Error', err.message || 'Could not delete entry.', 'delete');
+      }
+    };
+
+    window.seedStarterAIKnowledge = async () => {
+      const starters = [
+        {
+          id: 'kb_starter_payment',
+          title: 'Official Corporate Bank Payment & Fraud Protection Policy',
+          division: 'General',
+          tags: 'payment, bank, account, transfer, fraud, receipt, invoice',
+          content: 'All payments across REEL Auto Centre, REEL Properties, REEL Tech Hub, and REEL Global Palace must be made ONLY to official Royalty Executive Empire Limited corporate accounts after receiving an official invoice or verification from +234 806 702 9444 or royaltyexecutiveempire@gmail.com. Clients should never transfer funds to unverified personal accounts.',
+          enabled: true,
+          updatedAt: Date.now()
+        },
+        {
+          id: 'kb_starter_diaspora',
+          title: 'Diaspora Remote Inspection & Documentation Workflow',
+          division: 'REEL Properties',
+          tags: 'diaspora, abroad, uk, usa, uae, video inspection, allocation, documents',
+          content: 'Diaspora buyers in the UK, USA, UAE, Canada, and Europe can purchase through REEL Properties via a 4-step process: (1) Shortlist verified properties with C of O or Governor\'s Consent, (2) Live HD video tour with our property consultant, (3) Independent legal/registry title search & Contract of Sale, and (4) Milestone reporting + secure handover of Deed of Assignment, Survey, and Receipt.',
+          enabled: true,
+          updatedAt: Date.now()
+        },
+        {
+          id: 'kb_starter_auto_import',
+          title: 'Bespoke Vehicle Pre-Order & Import Timeline (USA/Canada/Europe)',
+          division: 'REEL Auto Centre',
+          tags: 'pre-order, custom import, shipping, clearing, timeline, customs, sgd',
+          content: 'Custom vehicle imports from the USA, Canada, or Europe typically take 6 to 10 weeks door-to-port-to-Lagos depending on shipping schedule and customs clearance. REEL shares auction/dealer reports, VIN history, and live loading photos before shipping, and delivers nationwide with full Nigeria Customs SGD paperwork.',
+          enabled: true,
+          updatedAt: Date.now()
+        },
+        {
+          id: 'kb_starter_tech_sla',
+          title: 'Corporate IT Procurement, Bulk Orders & After-Sales Support',
+          division: 'REEL Tech Hub',
+          tags: 'bulk, corporate, warranty, invoice, laptops, power bank, delivery',
+          content: 'REEL Tech Hub supplies corporate offices, startups, and institutions with bulk business laptops, networking gear, and portable power stations with official VAT/proforma invoices, Lagos same/next-day dispatch, and nationwide courier delivery. Request a custom quote via WhatsApp (+234 806 702 9444) or https://reeltech.reelholding.com.ng/contact.',
+          enabled: true,
+          updatedAt: Date.now()
+        }
+      ];
+      const existingIds = new Set(window.adminAIKnowledge.map(k => k.id));
+      const toAdd = starters.filter(s => !existingIds.has(s.id));
+      if (toAdd.length === 0) {
+        window.showToast('Already Added', 'All starter knowledge templates are already in your AI Brain.');
+        return;
+      }
+      window.adminAIKnowledge = [...toAdd, ...window.adminAIKnowledge];
+      try {
+        await persistAIKnowledgeEntries();
+        window.showToast('Starter Knowledge Added', `Added ${toAdd.length} foundational templates to REEL AI.`);
+      } catch (err) {
+        window.showToast('Error', err.message || 'Could not seed starter knowledge.', 'delete');
+      }
+    };
+
+    window.saveAIConfigSettings = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('ai-cfg-save-btn');
+      const primaryModel = document.getElementById('ai-cfg-primary-model').value;
+      const fallbackModel = document.getElementById('ai-cfg-fallback-model').value;
+      const maxOutputTokens = Math.min(Math.max(Number(document.getElementById('ai-cfg-max-tokens').value) || 1500, 400), 3000);
+      const temperature = Math.min(Math.max(Number(document.getElementById('ai-cfg-temperature').value) || 0.5, 0.1), 0.9);
+      const customPersonaNotes = document.getElementById('ai-cfg-persona-notes').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        await window.db.collection('site_settings').doc('ai_config').set({
+          primaryModel,
+          fallbackModel,
+          maxOutputTokens,
+          temperature,
+          customPersonaNotes,
+          updatedAt: Date.now()
+        }, { merge: true });
+        const modelKpi = document.getElementById('stat-ai-model');
+        if (modelKpi) modelKpi.textContent = primaryModel;
+        window.showToast('Saved!', 'REEL AI model & behavior settings updated.');
+      } catch (err) {
+        window.showToast('Error', err.message || 'Could not save AI settings.', 'delete');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update AI Brain Settings';
+      }
+    };
+
+    window.renderAIAnalytics = () => {
+      const divEl = document.getElementById('ai-analytics-divisions');
+      const topicsEl = document.getElementById('ai-analytics-topics');
+      const chats = window.adminChatsList || [];
+      if (!divEl || !topicsEl) return;
+
+      if (chats.length === 0) {
+        divEl.innerHTML = '<div>No consultations recorded yet.</div>';
+        topicsEl.innerHTML = '<div>No visitor questions recorded yet.</div>';
+        return;
+      }
+
+      const counts = {};
+      let capturedLeads = 0;
+      chats.forEach(c => {
+        const d = c.division || 'General';
+        counts[d] = (counts[d] || 0) + 1;
+        if (c.clientEmail || c.clientPhone) capturedLeads++;
+      });
+
+      const divRows = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([divName, cnt]) => {
+          const pct = Math.round((cnt / chats.length) * 100);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span>${window.escapeHtml(divName)}</span>
+            <strong style="color:var(--text-main);">${cnt} <span style="color:var(--text-faint);font-weight:400;">(${pct}%)</span></strong>
+          </div>`;
+        }).join('');
+      divEl.innerHTML = `${divRows}<div style="border-top:1px solid var(--border-subtle);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;"><span>Captured Contact Leads</span><strong style="color:var(--emerald-light);">${capturedLeads}</strong></div>`;
+
+      const recentQs = [];
+      chats.slice(0, 12).forEach(c => {
+        const uMsgs = (c.messages || []).filter(m => m && m.sender === 'user' && m.text);
+        if (uMsgs.length) {
+          recentQs.push({
+            chatId: c.id,
+            text: uMsgs[uMsgs.length - 1].text,
+            division: c.division || 'General',
+            escalated: Boolean(c.escalated || c.status === 'escalated')
+          });
+        }
+      });
+
+      topicsEl.innerHTML = recentQs.slice(0, 5).map(q => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${q.escalated ? '🚨 ' : ''}&ldquo;${window.escapeHtml(q.text.slice(0, 75))}&rdquo;</span>
+          <button type="button" class="btn-outline" onclick="trainAIFromChat('${window.escapeHtml(q.chatId)}')" style="font-size:0.68rem;padding:2px 7px;flex-shrink:0;">+ Train</button>
+        </div>
+      `).join('') || '<div>No visitor questions recorded yet.</div>';
+    };
+
+    window.trainAIFromChat = (chatId) => {
+      const chat = (window.adminChatsList || []).find(c => c.id === chatId);
+      if (!chat) return;
+      const msgs = Array.isArray(chat.messages) ? chat.messages : [];
+      const userMsgs = msgs.filter(m => m.sender === 'user').map(m => m.text).filter(Boolean);
+      const adminMsgs = msgs.filter(m => m.sender === 'admin').map(m => m.text).filter(Boolean);
+      const lastUserQ = userMsgs[userMsgs.length - 1] || '';
+      const lastAdminA = adminMsgs[adminMsgs.length - 1] || '';
+
+      activateInboxTab('ai-brain');
+      history.replaceState(null, '', '#ai-brain');
+      window.resetAIKnowledgeForm();
+      document.getElementById('ai-kb-title').value = lastUserQ ? lastUserQ.slice(0, 90) : `FAQ from ${chat.clientName || 'Client'}`;
+      const divSel = document.getElementById('ai-kb-division');
+      const validDivs = ['General', 'REEL Auto Centre', 'REEL Properties', 'REEL Tech Hub', 'REEL Global Palace'];
+      if (validDivs.includes(chat.division)) divSel.value = chat.division;
+      document.getElementById('ai-kb-content').value = lastAdminA || `Client asked: "${lastUserQ}"\n\nOfficial REEL Answer: `;
+      document.getElementById('ai-kb-title').focus();
+      window.showToast('Ready to Train', 'Review or edit the Q&A and click "Save to AI Brain".');
+    };
   </script>
 </body>
 </html>

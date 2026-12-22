@@ -235,12 +235,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 7. RETURN TO MAIN EMPIRE PORTAL
   window.goToMainEmpire = function() {
-    if (window.location.protocol === 'file:') {
-      window.location.href = '../Royal Exercutive Empire/Test/Web/index.html';
-    } else if (window.location.port === '5500') {
-      window.location.href = 'http://localhost:8080/';
-    } else {
+    if (window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname || '')) {
       window.location.href = '../index.html';
+    } else {
+      window.location.href = 'https://reelholding.com.ng/';
     }
   };
 
