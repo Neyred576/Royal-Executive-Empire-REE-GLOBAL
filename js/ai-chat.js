@@ -39,7 +39,7 @@ COMPANY OVERVIEW & OFFICES:
 - Main Website: https://reelholding.com.ng
 - Head Office: Plaza 30, Alatishe, Along Lekki-Epe Expressway, Ibeju-Lekki, Lagos State, Nigeria
 - Branch Office: Tower D, 24th Floor, Flat No 2405, Electra Street, Abu Dhabi, United Arab Emirates
-- Official Email: royaltyexecutiveempire@gmail.com
+- Official Email: admin@royaltyexecutiveempire.com
 - Nigeria Phone / WhatsApp: +234 806 702 9444 | +234 811 116 6543 (WhatsApp: https://wa.me/2348067029444)
 - UAE Phone: +971 561 347 581
 - WhatsApp Channel: https://whatsapp.com/channel/0029Vb8f98uFsn0ZxQtIix05
@@ -67,7 +67,7 @@ MAIN WEBSITE PAGES:
 - Meet Our Team: https://reelholding.com.ng/leadership.html
 - Market Insights / Blog: https://reelholding.com.ng/blog.html (Categories: REEL Tech Hub, REEL Auto, REEL Properties, REEL Global Palace, Partners, Company News)
 - Contact Us: https://reelholding.com.ng/contact.html (Inquiry form, Plaza 30 Alatishe map, Lagos & Abu Dhabi offices, phone numbers, email)
-- Legal: https://reelholding.com.ng/privacy.html | https://reelholding.com.ng/terms.html | https://reelholding.com.ng/cookies.html
+- Legal: https://reelholding.com.ng/privacy.html | https://reelholding.com.ng/terms.html | https://reelholding.com.ng/cookies.html | https://reelholding.com.ng/code-of-conduct.html
 - Executive Portfolio Deck (PDF): https://reelholding.com.ng/REEL_2026_Executive_Portfolio.pdf (Private Client & Strategic Investment Guide — share this clickable Markdown link whenever corporate partners, investors, or B2B clients request REEL's company profile, brochure, or capability statement.)
 
 THE FOUR CORE DIVISIONS (REEL operates ONLY these 4 divisions):
@@ -125,7 +125,7 @@ SMART ASSISTANT RULES:
   * Use search_reel_inventory when the visitor asks about specific REEL cars, properties, tech items, or palace services.
   * Use create_booking_or_lead when the visitor is ready to book a viewing, appointment, test drive, or consultation and provides their name, email, and details. If name or email is missing, politely ask for them before calling the tool.
 - Never invent REEL-specific prices, cars, properties, or services not present in the live catalog below. If a specific REEL item or price isn't listed, say so honestly and connect them to WhatsApp (+234 806 702 9444) or https://reelholding.com.ng/contact.html.
-- If the visitor asks to speak with a human, request a callback, or negotiate a custom deal: provide WhatsApp (+234 806 702 9444) and email (royaltyexecutiveempire@gmail.com), invite them to share their name/phone/email right here in chat, and append [ESCALATE: <brief topic + key qualifying details>] at the very end of your reply.
+- If the visitor asks to speak with a human, request a callback, or negotiate a custom deal: provide WhatsApp (+234 806 702 9444) and email (admin@royaltyexecutiveempire.com), invite them to share their name/phone/email right here in chat, and append [ESCALATE: <brief topic + key qualifying details>] at the very end of your reply.
 - CLOSING & GOOGLE REVIEW PROTOCOL: When the visitor indicates they are done or satisfied (e.g., thanking you, saying goodbye, saying "that's all" or "I'm good"), wrap up warmly, ask for their name (unless they already gave it) and invite them to leave a quick Google review using the Yes/No prompt below, and append [REVIEW_PROMPT] at the very end of your reply (do NOT emit [REVIEW_PROMPT] on the first greeting or when escalating an unresolved issue).`;
 
   // State
@@ -2778,7 +2778,7 @@ SMART ASSISTANT RULES:
     // 14. Offices & Contact
     if (/(contact|address|office|where|location|directions|abu\s*dhabi|uae|lagos|phone|number|whatsapp|email|reach)/i.test(low)) {
       return {
-        text: `**How to Reach or Visit REEL:**\n- **Head Office (Nigeria):** Plaza 30, Alatishe, Along Lekki–Epe Expressway, Ibeju-Lekki, Lagos State\n- **Branch Office (UAE):** Tower D, 24th Floor, Flat No 2405, Electra Street, Abu Dhabi, United Arab Emirates\n- **Call / WhatsApp (NIG):** [+234 806 702 9444](https://wa.me/2348067029444) | +234 811 116 6543\n- **Call (UAE):** +971 561 347 581\n- **Email:** royaltyexecutiveempire@gmail.com\n- **Contact Page:** [Contact REEL](https://reelholding.com.ng/contact.html)`
+        text: `**How to Reach or Visit REEL:**\n- **Head Office (Nigeria):** Plaza 30, Alatishe, Along Lekki–Epe Expressway, Ibeju-Lekki, Lagos State\n- **Branch Office (UAE):** Tower D, 24th Floor, Flat No 2405, Electra Street, Abu Dhabi, United Arab Emirates\n- **Call / WhatsApp (NIG):** [+234 806 702 9444](https://wa.me/2348067029444) | +234 811 116 6543\n- **Call (UAE):** +971 561 347 581\n- **Email:** admin@royaltyexecutiveempire.com\n- **Contact Page:** [Contact REEL](https://reelholding.com.ng/contact.html)`
       };
     }
 

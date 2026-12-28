@@ -91,6 +91,11 @@ service cloud.firestore {
       allow list, delete: if isAdmin();
     }
 
+    // Admin-only commercial lease contracts & backups
+    match /contracts/{docId} {
+      allow read, write: if isAdmin();
+    }
+
     // Default deny for everything else
     match /{document=**} {
       allow read, write: if isAdmin();

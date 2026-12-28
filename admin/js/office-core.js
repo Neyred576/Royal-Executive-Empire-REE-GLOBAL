@@ -31,7 +31,8 @@
       label: 'Inbox & Finance',
       items: [
         { key: 'inbox', label: 'Inbox & Messages', href: 'inbox.html', badgeId: 'sb-count-inbox', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
-        { key: 'finance', label: 'Receipt & Invoice', href: 'finance.html', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>' }
+        { key: 'finance', label: 'Receipt & Invoice', href: 'finance.html', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>' },
+        { key: 'contracts', label: 'Lease Contracts', href: 'contracts.html', badgeId: 'sb-count-contracts', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/>' }
       ]
     }
   ];
@@ -50,6 +51,7 @@
     { label: 'Customer Reviews', sub: 'Inbox', href: 'inbox.html#reviews' },
     { label: 'REEL AI Consultations', sub: 'Inbox', href: 'inbox.html#chats' },
     { label: 'Receipt & Invoice Generator', sub: 'Finance', href: 'finance.html' },
+    { label: 'Commercial Lease Contracts', sub: 'REEL Properties Legal', href: 'contracts.html' },
     { label: 'Main Website', sub: 'Public Site (New Tab)', href: '../index.html', newTab: true }
   ];
 
@@ -748,7 +750,7 @@
         btnDl.disabled = true;
         btnDl.textContent = 'Exporting...';
         try {
-          const cols = ['blogs', 'properties', 'tech_products', 'auto_cars', 'palace_services', 'messages', 'reviews', 'chats'];
+          const cols = ['blogs', 'properties', 'tech_products', 'auto_cars', 'palace_services', 'messages', 'reviews', 'chats', 'contracts'];
           const snaps = await Promise.all(cols.map(c => window.db.collection(c).get().catch(() => ({ docs: [] }))));
           const backup = { exportedAt: new Date().toISOString(), collections: {} };
           cols.forEach((c, idx) => { backup.collections[c] = snaps[idx].docs.map(d => ({ id: d.id, ...d.data() })); });
@@ -788,7 +790,7 @@
   window.refreshSidebarBadges = async function () {
     if (!window.db) return;
     try {
-      const [blogs, props, tech, auto, palace, msgs, revs, chats] = await Promise.all([
+      const [blogs, props, tech, auto, palace, msgs, revs, chats, contracts] = await Promise.all([
         window.db.collection('blogs').get().catch(() => ({ size: 0 })),
         window.db.collection('properties').get().catch(() => ({ size: 0 })),
         window.db.collection('tech_products').get().catch(() => ({ size: 0 })),
@@ -796,7 +798,8 @@
         window.db.collection('palace_services').get().catch(() => ({ size: 0 })),
         window.db.collection('messages').get().catch(() => ({ size: 0 })),
         window.db.collection('reviews').get().catch(() => ({ size: 0 })),
-        window.db.collection('chats').get().catch(() => ({ size: 0 }))
+        window.db.collection('chats').get().catch(() => ({ size: 0 })),
+        window.db.collection('contracts').get().catch(() => ({ size: 0 }))
       ]);
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const inboxTotal = msgs.size + revs.size + chats.size;
@@ -808,6 +811,7 @@
       set('sb-count-auto', auto.size);
       set('sb-count-palace', palace.size);
       set('sb-count-inbox', inboxTotal);
+      set('sb-count-contracts', contracts.size);
     } catch (e) {
       console.warn('Sidebar badge sync error:', e);
     }

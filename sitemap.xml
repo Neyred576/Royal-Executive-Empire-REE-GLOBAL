@@ -48,6 +48,10 @@
     <loc>https://reelholding.com.ng/cookies.html</loc>
     <priority>0.5</priority>
   </url>
+  <url>
+    <loc>https://reelholding.com.ng/code-of-conduct.html</loc>
+    <priority>0.6</priority>
+  </url>
 
   <url>
     <loc>https://reelholding.com.ng/article/the-executives-guide-to-building-a-brand-that-outlives-you/</loc>

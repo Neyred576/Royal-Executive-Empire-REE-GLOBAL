@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Lease Contracts | REEL Admin Office</title>
+  <link rel="icon" type="image/png" href="/Images/BG/reel_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/office.css?v=5" />
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.8/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    .contract-status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: var(--amber-soft);
+      color: var(--gold-bright);
+    }
+    .contract-status-badge.status-approved,
+    .contract-status-badge.status-active,
+    .contract-status-badge.status-issued {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald-light);
+    }
+    .contract-status-badge.status-rejected,
+    .contract-status-badge.status-archived {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .contract-status-msg {
+      margin: 0 0 14px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(212, 175, 55, 0.09);
+      color: var(--gold-bright);
+      font-size: 0.82rem;
+    }
+    .contract-status-msg:empty { display: none; }
+
+    /* Commercial Lease Contract Paper Sheet (Matches Printed A4 PDF) */
+    .contract-sheet-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 36px;
+    }
+    .contract-sheet {
+      --ink: #111111;
+      --paper: #ffffff;
+      --gold: #B8923A;
+      --deep: #7a5c12;
+      --gold-l: #E4C772;
+      --line: #cfc5a8;
+      --lab: #f7f1df;
+      --mute: #5d574a;
+      width: min(960px, 100%);
+      margin: 0 auto;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15.5px/1.5 'Jost', "Helvetica Neue", Arial, sans-serif;
+      box-shadow: 0 14px 48px rgba(0, 0, 0, 0.65);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .contract-sheet * { box-sizing: border-box; min-width: 0; }
+    .contract-sheet button { font: inherit; cursor: pointer; }
+    .contract-sheet :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+    .cs-head {
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 32px;
+      border-bottom: 3px solid var(--gold);
+    }
+    .cs-head img { height: 96px; width: 96px; display: block; object-fit: contain; }
+    .cs-head-meta { text-align: right; color: #cfc7b3; font-size: 13.5px; line-height: 1.45; }
+    .cs-head-meta h1 {
+      margin: 0 0 4px;
+      font: 700 32px/1.05 "Cormorant Garamond", Georgia, serif;
+      color: var(--gold-l);
+    }
+
+    .cs-body { padding: 24px 32px 32px; }
+    .cs-hint { margin: 8px 0 0; font-size: 14px; color: var(--mute); }
+    .cs-body h2 {
+      margin: 26px 0 0;
+      background: #000000;
+      color: var(--gold-l);
+      font: 600 16.5px/1.3 'Jost', Arial, sans-serif;
+      padding: 9px 12px;
+    }
+    .cs-body h3 {
+      margin: 14px 0 0;
+      background: #3a3527;
+      color: #ffffff;
+      font: 500 15.5px/1.3 'Jost', Arial, sans-serif;
+      padding: 7px 12px;
+    }
+
+    .cs-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.4fr) minmax(0, 1.05fr) minmax(0, 1.4fr);
+      border-left: 1px solid var(--line);
+      border-top: 1px solid var(--line);
+    }
+    .cs-grid > * { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .cs-grid > label,
+    .cs-grid > .l {
+      background: var(--lab);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      color: var(--ink);
+    }
+    .cs-w { grid-column: span 3; }
+
+    .contract-sheet input,
+    .contract-sheet select,
+    .contract-sheet textarea {
+      width: 100%;
+      min-height: 42px;
+      font: inherit;
+      color: var(--ink);
+      background: #ffffff;
+      border: 0;
+      border-radius: 0;
+      padding: 8px 10px;
+    }
+    .contract-sheet input:hover,
+    .contract-sheet select:hover,
+    .contract-sheet textarea:hover { background: #fffdf5; }
+    .contract-sheet input::placeholder,
+    .contract-sheet textarea::placeholder { color: #77705f; }
+    .contract-sheet textarea { resize: vertical; display: block; line-height: 1.45; }
+    .contract-sheet textarea.one { min-height: 42px; resize: vertical; }
+
+    .cs-sign {
+      padding: 10px;
+      color: var(--mute);
+      font-size: 14px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+    }
+    .cs-note {
+      margin: 10px 0 0;
+      padding: 9px 12px;
+      background: var(--lab);
+      color: var(--ink);
+      font-size: 14.5px;
+      border-left: 3px solid var(--gold);
+    }
+    .cs-note:empty { display: none; }
+
+    .cs-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .cs-tools button,
+    .cs-re {
+      min-height: 40px;
+      padding: 6px 14px;
+      border: 1px solid var(--gold);
+      background: #ffffff;
+      color: var(--deep);
+      border-radius: 4px;
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+    .cs-tools button:hover,
+    .cs-re:hover { background: var(--lab); }
+
+    .contract-sheet table { width: 100%; border-collapse: collapse; margin-top: 0; }
+    .contract-sheet th {
+      background: var(--lab);
+      font-weight: 500;
+      font-size: 14px;
+      text-align: left;
+      padding: 8px 10px;
+      color: var(--ink);
+    }
+    .contract-sheet th,
+    .contract-sheet td { border: 1px solid var(--line); }
+    .contract-sheet td { padding: 0; background: #ffffff; color: var(--ink); }
+    .contract-sheet td.r { padding: 9px 10px; font-size: 14.5px; }
+    .cs-del-row { width: 44px; height: 42px; border: 0; background: none; color: var(--mute); font-size: 20px; }
+    .cs-del-row:hover { color: #b91c1c; }
+
+    .cs-terms p { margin: 12px 0 0; padding-left: 52px; position: relative; color: var(--ink); }
+    .cs-terms p b:first-child { position: absolute; left: 0; }
+    .cs-terms b { font-weight: 600; color: var(--deep); }
+    .cs-terms label { display: block; margin-top: 14px; font-weight: 600; color: var(--deep); }
+    .cs-terms textarea { border: 1px solid var(--line); margin-top: 4px; }
+    .cs-am { font-size: 13.5px; font-weight: 600; color: #8a1f11; }
+
+    .cs-decl p { margin: 12px 0 0; color: var(--ink); }
+    .cs-att { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: 8px; }
+    .cs-att label { display: flex; gap: 10px; align-items: center; min-height: 40px; color: var(--ink); cursor: pointer; }
+    .cs-att input { width: 18px; height: 18px; min-height: 0; accent-color: #7a5c12; flex: none; }
+
+    .cs-foot {
+      background: #000000;
+      color: #cfc7b3;
+      text-align: center;
+      padding: 16px 20px;
+      border-top: 3px solid var(--gold);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .cs-foot b {
+      display: block;
+      font: 600 18.5px "Cormorant Garamond", Georgia, serif;
+      color: var(--gold-l);
+    }
+
+    @media (max-width: 760px) {
+      .cs-head { padding: 14px 16px; }
+      .cs-head img { height: 70px; width: 70px; }
+      .cs-head-meta h1 { font-size: 24px; }
+      .cs-body { padding: 14px 12px 24px; }
+      .cs-grid { grid-template-columns: minmax(0, 1fr); }
+      .cs-grid > label, .cs-grid > .l { padding: 6px 10px; border-bottom: 0; }
+      .cs-w { grid-column: auto; }
+      .cs-att { grid-template-columns: minmax(0, 1fr); }
+      #cs-sch thead { display: none; }
+      #cs-sch tr { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); margin-top: 10px; }
+      #cs-sch td { border: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 8.5em minmax(0, 1fr); align-items: center; }
+      #cs-sch td::before { content: attr(data-l); background: var(--lab); align-self: stretch; padding: 9px 10px; font-size: 14px; font-weight: 500; }
+      #cs-sch td.r { padding: 0; }
+      #cs-sch .b { display: block; }
+      #cs-sch .b::before { display: none; }
+    }
+
+    @media print {
+      .contract-status-msg { display: none !important; }
+      .contract-sheet-wrap { margin: 0 !important; padding: 0 !important; max-width: 100% !important; overflow: visible !important; }
+      .contract-sheet { width: 100% !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body id="admin-dashboard" class="auth-pending" data-page="contracts">
+  <div class="office-shell">
+    <aside class="office-sidebar" id="office-sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="office-main">
+      <header class="office-topbar" id="office-topbar"></header>
+
+      <div class="office-content">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Legal &amp; Transactions &bull; REEL Properties</div>
+            <h1 class="page-title">Commercial Lease Contract</h1>
+            <p class="page-subtitle">Prepare, edit clauses, back up to cloud, and generate A4 Commercial Lease PDFs for print &amp; signing.</p>
+          </div>
+          <div class="page-actions">
+            <span class="contract-status-badge" id="cs-status-pill">Draft</span>
+          </div>
+        </div>
+
+        <div class="receipt-admin-bar">
+          <div class="rab-group">
+            <span class="rab-label">Contract Status:</span>
+            <select id="cs-status-select" class="rab-select">
+              <option value="Draft">Draft</option>
+              <option value="Pending Review">Pending Review</option>
+              <option value="Approved">Approved</option>
+              <option value="Issued">Issued</option>
+              <option value="Active">Active</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Archived">Archived</option>
+            </select>
+            <span class="rab-label" id="cs-sync-label" style="color:var(--text-faint);">New unsaved contract</span>
+          </div>
+
+          <div class="rab-group">
+            <button type="button" id="cs-btn-new" class="btn-outline">New Contract</button>
+            <button type="button" id="cs-btn-open-file" class="btn-outline">Open Draft (.json)</button>
+            <button type="button" id="cs-btn-save-file" class="btn-outline">Save Draft (.json)</button>
+            <button type="button" id="cs-btn-save-cloud" class="btn-outline" style="border-color:var(--emerald-border);color:var(--emerald-light);">Save Backup</button>
+            <button type="button" id="cs-btn-history" class="btn-outline" style="border-color:var(--border-strong);color:var(--gold-bright);">All Contracts <span id="cs-count-badge" class="sb-count-pill">0</span></button>
+            <button type="button" id="cs-btn-pdf" class="btn-primary">Download A4 PDF</button>
+            <button type="button" id="cs-btn-print" class="btn-outline">Print</button>
+          </div>
+        </div>
+
+        <input type="file" id="cs-file-input" accept=".json,application/json" hidden />
+        <p id="cs-msg" class="contract-status-msg" role="status"></p>
+
+        <div class="contract-sheet-wrap">
+          <main class="contract-sheet" id="contract-sheet">
+            <header class="cs-head">
+              <img id="cs-logo" alt="Royalty Executive Empire Limited logo" src="" />
+              <div class="cs-head-meta">
+                <h1>Commercial Lease Contract</h1>
+                REEL Properties, a division of Royalty Executive Empire Limited<br />
+                RC 8998184
+              </div>
+            </header>
+            <div class="cs-body">
+              <p class="cs-hint" style="margin:0 0 12px;">
+                Fill in the fields, review or edit the clauses if needed, save a backup to the Admin cloud, and download the A4 PDF to print and sign.
+              </p>
+              <div id="cs-form"></div>
+            </div>
+            <footer class="cs-foot">
+              <b>Building Empires, Shaping Futures, Leading Innovation.</b>
+              Plaza 30, Alatishe, along Lekki–Epe Expressway, Ibeju-Lekki, Lagos<br />
+              +234 806 702 9444 | +234 811 116 6543 | admin@royaltyexecutiveempire.com | reelholding.com.ng
+            </footer>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Contracts Backup & History Drawer -->
+  <div class="hist-overlay" id="cs-hist-overlay">
+    <div class="hist-panel">
+      <div class="hist-head">
+        <h2>Saved Lease Contracts</h2>
+        <button type="button" class="hist-close" id="cs-hist-close-btn">Close</button>
+      </div>
+      <div class="hist-stats">
+        <div class="hist-stat-item"><div class="hist-stat-val" id="cs-stat-total">0</div><div class="hist-stat-lbl">Total</div></div>
+        <div class="hist-stat-item"><div class="hist-stat-val" id="cs-stat-issued">0</div><div class="hist-stat-lbl">Approved / Issued</div></div>
+        <div class="hist-stat-item"><div class="hist-stat-val" id="cs-stat-drafts">0</div><div class="hist-stat-lbl">Drafts / Review</div></div>
+      </div>
+      <div class="hist-search">
+        <input type="text" id="cs-hist-search" placeholder="Search contract no., tenant, property…" />
+        <select id="cs-hist-filter">
+          <option value="ALL">All Statuses</option>
+          <option value="Draft">Draft</option>
+          <option value="Pending Review">Pending Review</option>
+          <option value="Approved">Approved</option>
+          <option value="Issued">Issued</option>
+          <option value="Active">Active</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Archived">Archived</option>
+        </select>
+      </div>
+      <div class="hist-list" id="cs-hist-list"></div>
+      <div class="hist-footer">
+        <button type="button" class="hist-btn" id="cs-btn-export-all" style="flex:1;">Export All Backups (.JSON)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-init.js"></script>
+  <script src="js/office-core.js?v=6"></script>
+  <script src="js/lease-contract-assets.js"></script>
+  <script src="js/lease-contract.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>
