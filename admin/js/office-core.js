@@ -6,7 +6,8 @@
 (function () {
   'use strict';
 
-  const ADMIN_EMAIL = 'royaltyexecutiveempire@gmail.com';
+  const ADMIN_EMAILS = ['royaltyexecutiveempire@gmail.com', 'admin@royaltyexecutiveempire.com'];
+  const isAllowedAdmin = (email) => ADMIN_EMAILS.includes(String(email || '').toLowerCase());
   const IMGBB_API_KEY = '40fad5b164f7be1f49b470b9563cc0c7';
   const IMG_SETTINGS_KEY = 'reel_image_settings_v1';
 
@@ -28,11 +29,13 @@
       ]
     },
     {
-      label: 'Inbox & Finance',
+      label: 'Inbox, Finance & Docs',
       items: [
         { key: 'inbox', label: 'Inbox & Messages', href: 'inbox.html', badgeId: 'sb-count-inbox', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
-        { key: 'finance', label: 'Receipt & Invoice', href: 'finance.html', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>' },
-        { key: 'contracts', label: 'Lease Contracts', href: 'contracts.html', badgeId: 'sb-count-contracts', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/>' }
+        { key: 'finance', label: 'Receipt & Invoice', href: 'finance.html', badgeId: 'sb-count-finance', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>' },
+        { key: 'contracts', label: 'Lease Contracts', href: 'contracts.html', badgeId: 'sb-count-contracts', icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/>' },
+        { key: 'availability', label: 'Availability List', href: 'availability.html', badgeId: 'sb-count-availability', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/>' },
+        { key: 'documents', label: 'Document Backups', href: 'documents.html', badgeId: 'sb-count-documents', icon: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>' }
       ]
     }
   ];
@@ -52,6 +55,8 @@
     { label: 'REEL AI Consultations', sub: 'Inbox', href: 'inbox.html#chats' },
     { label: 'Receipt & Invoice Generator', sub: 'Finance', href: 'finance.html' },
     { label: 'Commercial Lease Contracts', sub: 'REEL Properties Legal', href: 'contracts.html' },
+    { label: 'Apartment Availability List', sub: 'REEL Properties Vacancy', href: 'availability.html' },
+    { label: 'Document Backups & History', sub: 'All Issued PDFs & PNGs', href: 'documents.html' },
     { label: 'Main Website', sub: 'Public Site (New Tab)', href: '../index.html', newTab: true }
   ];
 
@@ -750,7 +755,7 @@
         btnDl.disabled = true;
         btnDl.textContent = 'Exporting...';
         try {
-          const cols = ['blogs', 'properties', 'tech_products', 'auto_cars', 'palace_services', 'messages', 'reviews', 'chats', 'contracts'];
+          const cols = ['blogs', 'properties', 'tech_products', 'auto_cars', 'palace_services', 'messages', 'reviews', 'chats', 'contracts', 'finance_docs', 'availability_lists'];
           const snaps = await Promise.all(cols.map(c => window.db.collection(c).get().catch(() => ({ docs: [] }))));
           const backup = { exportedAt: new Date().toISOString(), collections: {} };
           cols.forEach((c, idx) => { backup.collections[c] = snaps[idx].docs.map(d => ({ id: d.id, ...d.data() })); });
@@ -790,7 +795,7 @@
   window.refreshSidebarBadges = async function () {
     if (!window.db) return;
     try {
-      const [blogs, props, tech, auto, palace, msgs, revs, chats, contracts] = await Promise.all([
+      const [blogs, props, tech, auto, palace, msgs, revs, chats, contracts, financeDocs, availLists] = await Promise.all([
         window.db.collection('blogs').get().catch(() => ({ size: 0 })),
         window.db.collection('properties').get().catch(() => ({ size: 0 })),
         window.db.collection('tech_products').get().catch(() => ({ size: 0 })),
@@ -799,10 +804,13 @@
         window.db.collection('messages').get().catch(() => ({ size: 0 })),
         window.db.collection('reviews').get().catch(() => ({ size: 0 })),
         window.db.collection('chats').get().catch(() => ({ size: 0 })),
-        window.db.collection('contracts').get().catch(() => ({ size: 0 }))
+        window.db.collection('contracts').get().catch(() => ({ size: 0 })),
+        window.db.collection('finance_docs').get().catch(() => ({ size: 0 })),
+        window.db.collection('availability_lists').get().catch(() => ({ size: 0 }))
       ]);
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const inboxTotal = msgs.size + revs.size + chats.size;
+      const docsTotal = contracts.size + financeDocs.size + availLists.size;
       set('sb-count-blog', blogs.size);
       set('sb-count-prop', props.size);
       set('sb-count-prop-mini', props.size);
@@ -811,7 +819,10 @@
       set('sb-count-auto', auto.size);
       set('sb-count-palace', palace.size);
       set('sb-count-inbox', inboxTotal);
+      set('sb-count-finance', financeDocs.size);
       set('sb-count-contracts', contracts.size);
+      set('sb-count-availability', availLists.size);
+      set('sb-count-documents', docsTotal);
     } catch (e) {
       console.warn('Sidebar badge sync error:', e);
     }
@@ -1124,7 +1135,7 @@
     };
 
     firebase.auth().onAuthStateChanged((user) => {
-      if (!user || (user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+      if (!user || !isAllowedAdmin(user.email)) {
         sessionStorage.removeItem('ree_admin_auth');
         window.location.href = 'login.html';
         return;
@@ -1133,7 +1144,7 @@
       start();
     });
 
-    if (firebase.auth().currentUser && (firebase.auth().currentUser.email || '').toLowerCase() === ADMIN_EMAIL) {
+    if (firebase.auth().currentUser && isAllowedAdmin(firebase.auth().currentUser.email)) {
       start();
     }
   };

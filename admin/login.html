@@ -208,10 +208,11 @@
   <script src="../js/firebase-init.js"></script>
 
   <script>
-    const ADMIN_EMAIL = 'royaltyexecutiveempire@gmail.com';
+    const ADMIN_EMAILS = ['royaltyexecutiveempire@gmail.com', 'admin@royaltyexecutiveempire.com'];
+    const isAllowedAdmin = (email) => ADMIN_EMAILS.includes(String(email || '').toLowerCase());
 
     firebase.auth().onAuthStateChanged(user => {
-      if (user && (user.email || '').toLowerCase() === ADMIN_EMAIL) {
+      if (user && isAllowedAdmin(user.email)) {
         sessionStorage.setItem('ree_admin_auth', 'true');
         window.location.href = 'index.html';
       }
@@ -232,7 +233,7 @@
 
       try {
         const cred = await firebase.auth().signInWithEmailAndPassword(email, pass);
-        if (!cred.user || (cred.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+        if (!cred.user || !isAllowedAdmin(cred.user.email)) {
           await firebase.auth().signOut();
           throw new Error('Unauthorized account.');
         }

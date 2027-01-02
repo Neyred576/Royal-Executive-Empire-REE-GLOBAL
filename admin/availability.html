@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Apartment Availability List | REEL Admin Office</title>
+  <link rel="icon" type="image/png" href="/Images/BG/reel_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/office.css?v=5" />
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    .contract-status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: var(--amber-soft);
+      color: var(--gold-bright);
+    }
+    .contract-status-badge.status-published,
+    .contract-status-badge.status-active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald-light);
+    }
+    .contract-status-badge.status-archived {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .avail-status-msg {
+      margin: 0 0 14px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(212, 175, 55, 0.09);
+      color: var(--gold-bright);
+      font-size: 0.82rem;
+    }
+    .avail-status-msg:empty { display: none; }
+
+    /* Scoped Apartment Availability Paper Sheet (Matches Printed A4 PDF & WhatsApp PNG) */
+    .avail-sheet-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 36px;
+    }
+    .avail-sheet {
+      --ink: #111111;
+      --gold: #D4AF37;
+      --deep: #7a5c12;
+      --gold-l: #E4C772;
+      --tint: #F7EBC8;
+      --line: #ded4b8;
+      --mute: #5d574a;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      background: #ffffff;
+      color: var(--ink);
+      font: 16px/1.45 R, Arial, sans-serif;
+      box-shadow: 0 14px 48px rgba(0, 0, 0, 0.65);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .avail-sheet * { box-sizing: border-box; min-width: 0; }
+    .avail-sheet button { font: inherit; color: inherit; cursor: pointer; }
+    .avail-sheet button:disabled { opacity: 0.45; cursor: default; }
+    .avail-sheet input,
+    .avail-sheet select,
+    .avail-sheet textarea {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 8px;
+      font: inherit;
+      color: inherit;
+    }
+    .avail-sheet :focus-visible { outline: 2px solid #8a6a16; outline-offset: -2px; }
+    .avail-sheet .head :focus-visible,
+    .avail-sheet .inc :focus-visible,
+    .avail-sheet .zh :focus-visible { outline-color: #ffffff; }
+
+    .avail-sheet .head {
+      background: #000000;
+      color: #ffffff;
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr) 132px;
+      align-items: center;
+      padding: 14px 20px;
+    }
+    .avail-sheet .head img { width: 120px; height: 120px; display: block; object-fit: contain; }
+    .avail-sheet .head input { text-align: center; }
+    .avail-sheet #av-title { font: 700 40px/1.1 T, "Cormorant Garamond", Georgia, serif; color: var(--gold-l); min-height: 60px; }
+    .avail-sheet #av-tag { font-weight: 700; font-size: 19px; }
+    .avail-sheet .loc { background: var(--gold-l); }
+    .avail-sheet .loc input { text-align: center; font-weight: 700; font-size: 23px; min-height: 54px; color: #111111; }
+    .avail-sheet .head input::placeholder { color: #a89c7c; }
+    .avail-sheet .loc input::placeholder { color: #5c4a16; }
+
+    .avail-sheet .set {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding: 12px 20px;
+      align-items: center;
+      font-size: 15px;
+      color: var(--mute);
+    }
+    .avail-sheet .set label { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .avail-sheet .set input,
+    .avail-sheet .set select { border: 1px solid var(--line); color: var(--ink); width: auto; background: #fff; }
+    .avail-sheet .set #av-cur { width: 90px; }
+    .avail-sheet input[type=checkbox] { width: 22px; min-height: 22px; height: 22px; accent-color: #8a6a16; margin: 0; }
+
+    .avail-sheet .zone { border-top: 6px solid #ffffff; }
+    .avail-sheet .zh {
+      background: #000000;
+      color: var(--gold-l);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      border-bottom: 2px solid var(--gold);
+    }
+    .avail-sheet .zh input { font-weight: 700; font-size: 21px; min-height: 52px; padding-inline: 20px; }
+    .avail-sheet .zh input + input { font-weight: 400; font-size: 17px; color: #ffffff; }
+    .avail-sheet .zh input::placeholder { color: #a89c7c; }
+
+    .avail-sheet .lk {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 20px;
+      padding: 0 20px 12px;
+      font-size: 15px;
+      color: var(--mute);
+    }
+    .avail-sheet .lk label { display: block; }
+    .avail-sheet .lk input { border: 1px solid var(--line); color: var(--ink); margin-top: 2px; background: #fff; }
+    .avail-sheet .lk a { display: inline-flex; align-items: center; min-height: 36px; color: var(--deep); font-weight: 700; }
+    .avail-sheet .lk i { display: block; padding-top: 6px; color: #a11; font-style: normal; }
+    .avail-sheet [hidden] { display: none !important; }
+
+    .avail-sheet .b {
+      min-height: 44px;
+      padding: 6px 11px;
+      border: 1px solid #a8862a;
+      background: #ffffff;
+      color: var(--deep);
+      border-radius: 4px;
+      font-size: 15px;
+    }
+    .avail-sheet .fh {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      background: var(--gold);
+    }
+    .avail-sheet .fh input { text-align: center; font-weight: 700; font-size: 17px; text-transform: uppercase; color: #111; }
+    .avail-sheet .x { width: 44px; height: 44px; border: 0; background: none; font-size: 22px; line-height: 1; color: #111; }
+
+    .avail-sheet .scroll { overflow-x: auto; }
+    .avail-sheet table { width: 100%; min-width: 1030px; border-collapse: collapse; table-layout: fixed; }
+    .avail-sheet th { background: #1d1a12; color: #ffffff; font-size: 14.5px; padding: 10px 4px; text-align: center; }
+    .avail-sheet td { padding: 0; border-bottom: 1px solid var(--line); text-align: center; height: 45px; background: #fff; color: #111; }
+    .avail-sheet td input { padding-inline: 4px; text-align: center; font-variant-numeric: tabular-nums; }
+    .avail-sheet td input::placeholder { color: #767060; }
+    .avail-sheet td:first-child,
+    .avail-sheet th:first-child { width: 68px; position: sticky; left: 0; z-index: 1; }
+    .avail-sheet td:first-child { background: #ffffff; }
+    .avail-sheet th:nth-child(2) { width: 124px; }
+    .avail-sheet th.s { width: 118px; }
+    .avail-sheet th.k { width: 44px; }
+    .avail-sheet th.v { width: 142px; }
+    .avail-sheet td.v div { display: flex; }
+    .avail-sheet td.v input { font-size: 16px; text-overflow: ellipsis; }
+    .avail-sheet td.v a { flex: none; width: 36px; display: grid; place-items: center; color: var(--ink); }
+    .avail-sheet td.v svg { width: 22px; height: 22px; fill: currentColor; }
+    .avail-sheet td.v input[aria-invalid=true] { color: #a11; text-decoration: underline wavy; }
+    .avail-sheet .one input,
+    .avail-sheet .m input { font-weight: 700; }
+    .avail-sheet .m { background: var(--tint); }
+    .avail-sheet tr.off td { background: var(--gold); border-color: #b8952a; }
+    .avail-sheet tr.off .w { font-weight: 700; font-size: 18px; text-transform: uppercase; }
+    .avail-sheet tr.off td:first-child input { font-weight: 700; }
+    .avail-sheet td select { font-size: 15px; padding: 4px; background: transparent; }
+
+    .avail-sheet .add { padding: 10px 20px 14px; }
+    .avail-sheet .new { padding: 18px 20px; border-top: 1px solid var(--line); }
+    .avail-sheet .new .b { width: 100%; background: #111111; color: var(--gold-l); font-weight: 700; }
+
+    .avail-sheet .inc { background: #000000; color: #ffffff; padding: 18px 20px; text-align: center; }
+    .avail-sheet .inc h2 { margin: 0 0 8px; font-size: 22px; color: var(--gold-l); }
+    .avail-sheet .tog { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .avail-sheet .tog button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 6px 14px;
+      background: none;
+      border: 1px dashed #8d8265;
+      border-radius: 4px;
+      color: #c9c0a8;
+      text-decoration: line-through;
+    }
+    .avail-sheet .tog button[aria-pressed=true] {
+      border: 1px solid var(--gold);
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .avail-sheet .tog svg { width: 22px; height: 22px; fill: #8d8265; }
+    .avail-sheet .tog [aria-pressed=true] svg { fill: var(--gold); }
+    .avail-sheet .inc input { text-align: center; border-bottom: 1px solid #55503f; margin-top: 8px; color: #fff; }
+    .avail-sheet .inc input::placeholder { color: #b5aa8a; }
+
+    .avail-sheet .cb { background: var(--gold); text-align: center; padding: 12px 20px; color: #111; }
+    .avail-sheet .cb h2 { margin: 0; font-size: 17px; color: #111; }
+    .avail-sheet .cb textarea { text-align: center; font-weight: 700; font-size: 21px; resize: none; display: block; color: #111; }
+    .avail-sheet .nt { padding: 10px 20px; }
+    .avail-sheet .nt textarea { display: block; border: 1px solid var(--line); resize: vertical; background: #fff; }
+    .avail-sheet .foot { padding: 14px 20px 20px; text-align: center; font-size: 14px; color: var(--mute); }
+    .avail-sheet .foot b { display: block; color: var(--ink); }
+
+    @media (max-width: 760px) {
+      .avail-sheet .lk { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
+      .avail-sheet .head { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 12px; }
+      .avail-sheet .head img { width: 96px; height: 96px; }
+      .avail-sheet #av-title { font-size: 30px; }
+      .avail-sheet .loc input { font-size: 18px; }
+      .avail-sheet .zh { grid-template-columns: minmax(0, 1fr); }
+      .avail-sheet .zh input { padding-inline: 12px; }
+      .avail-sheet .cb textarea { font-size: 17px; min-height: 64px; }
+      .avail-sheet .set,
+      .avail-sheet .add,
+      .avail-sheet .new { padding-inline: 12px; }
+    }
+  </style>
+</head>
+<body id="admin-dashboard" class="auth-pending" data-page="availability">
+  <div class="office-shell">
+    <aside class="office-sidebar" id="office-sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="office-main">
+      <header class="office-topbar" id="office-topbar"></header>
+
+      <div class="office-content">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Vacancy &amp; Pricing Sheet &bull; REEL Properties</div>
+            <h1 class="page-title">Apartment Availability List</h1>
+            <p class="page-subtitle">Manage zones, floors, unit rents, map &amp; YouTube links, export A4 PDF or WhatsApp PNG, and back up lists to Admin Cloud.</p>
+          </div>
+          <div class="page-actions">
+            <span class="contract-status-badge" id="av-status-pill">Published</span>
+            <a href="documents.html" class="btn-outline">All Document Backups</a>
+          </div>
+        </div>
+
+        <div class="receipt-admin-bar">
+          <div class="rab-group">
+            <span class="rab-label">Status:</span>
+            <select id="av-status-select" class="rab-select">
+              <option value="Draft">Draft</option>
+              <option value="Active">Active</option>
+              <option value="Published" selected>Published</option>
+              <option value="Archived">Archived</option>
+            </select>
+            <span class="rab-label" id="av-sync-label" style="color:var(--text-faint);">Unsaved working draft</span>
+          </div>
+
+          <div class="rab-group">
+            <button type="button" id="av-btn-new" class="btn-outline">New List</button>
+            <button type="button" id="av-btn-eg" class="btn-outline">Example</button>
+            <button type="button" id="av-undo" class="btn-outline" disabled>Undo</button>
+            <button type="button" id="av-btn-open-file" class="btn-outline">Open Draft (.json)</button>
+            <button type="button" id="av-btn-save-file" class="btn-outline">Save Draft (.json)</button>
+            <button type="button" id="av-btn-save-cloud" class="btn-outline" style="border-color:var(--emerald-border);color:var(--emerald-light);">Save Backup</button>
+            <button type="button" id="av-btn-history" class="btn-outline" style="border-color:var(--border-strong);color:var(--gold-bright);">Saved Lists <span id="av-count-badge" class="sb-count-pill">0</span></button>
+            <button type="button" id="av-btn-copy" class="btn-outline">Copy WhatsApp Text</button>
+            <button type="button" id="av-btn-png" class="btn-outline" style="border-color:var(--gold);color:var(--gold-bright);">Download Image</button>
+            <button type="button" id="av-btn-pdf" class="btn-primary">Download A4 PDF</button>
+          </div>
+        </div>
+
+        <input type="file" id="av-file-input" accept=".json,application/json" hidden />
+        <p id="av-msg" class="avail-status-msg" role="status"></p>
+
+        <div class="avail-sheet-wrap">
+          <main class="avail-sheet" id="avail-sheet">
+            <header class="head">
+              <img id="av-logo" alt="Royalty Executive Empire Limited logo" src="" />
+              <div>
+                <input id="av-title" aria-label="List title" />
+                <input id="av-tag" aria-label="Headline" placeholder="Headline, e.g. Brand new villa, be the first tenant" />
+              </div>
+              <div></div>
+            </header>
+
+            <div class="loc">
+              <input id="av-loc" aria-label="Location" placeholder="Type the city, estate or area" />
+            </div>
+
+            <div class="set">
+              <label>Currency <input id="av-cur" list="av-curs" autocomplete="off" /></label>
+              <datalist id="av-curs"><option>₦</option><option>AED</option><option>$</option><option>£</option></datalist>
+              <label>Updated <input type="date" id="av-date" /></label>
+              <span>Auto-backed up to Admin Cloud whenever you save or download a PDF / Image.</span>
+            </div>
+
+            <div id="av-zones"></div>
+
+            <div class="new">
+              <button type="button" class="b" data-a="zone">+ Add another zone</button>
+            </div>
+
+            <section class="inc">
+              <h2>Rent includes</h2>
+              <div class="tog" id="av-tog"></div>
+              <input id="av-extra" aria-label="Other items included" placeholder="Other items, separated by commas" />
+              <input id="av-incn" aria-label="Note under rent includes" placeholder="Note, e.g. Inside the villa" />
+            </section>
+
+            <div class="nt">
+              <textarea id="av-note" rows="2" aria-label="Terms or notes" placeholder="Terms or notes (optional), e.g. deposit, agency fee, viewing times"></textarea>
+            </div>
+
+            <section class="cb">
+              <h2>Contact and booking</h2>
+              <textarea id="av-tel" rows="1" aria-label="Contact numbers"></textarea>
+            </section>
+
+            <footer class="foot">
+              <b>Royalty Executive Empire Limited</b>
+              Building Empires, Shaping Futures, Leading Innovation.<br />
+              admin@royaltyexecutiveempire.com | reelholding.com.ng
+            </footer>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Availability Lists Backup & History Drawer -->
+  <div class="hist-overlay" id="av-hist-overlay">
+    <div class="hist-panel">
+      <div class="hist-head">
+        <h2>Saved Availability Lists</h2>
+        <button type="button" class="hist-close" id="av-hist-close-btn">Close</button>
+      </div>
+      <div class="hist-stats">
+        <div class="hist-stat-item"><div class="hist-stat-val" id="av-stat-total">0</div><div class="hist-stat-lbl">Saved Lists</div></div>
+        <div class="hist-stat-item"><div class="hist-stat-val" id="av-stat-active">0</div><div class="hist-stat-lbl">Active / Published</div></div>
+        <div class="hist-stat-item"><div class="hist-stat-val" id="av-stat-units">0</div><div class="hist-stat-lbl">Available Units</div></div>
+      </div>
+      <div class="hist-search">
+        <input type="text" id="av-hist-search" placeholder="Search code, location, zone…" />
+        <select id="av-hist-filter">
+          <option value="ALL">All Statuses</option>
+          <option value="Published">Published</option>
+          <option value="Active">Active</option>
+          <option value="Draft">Draft</option>
+          <option value="Archived">Archived</option>
+        </select>
+      </div>
+      <div class="hist-list" id="av-hist-list"></div>
+      <div class="hist-footer">
+        <button type="button" class="hist-btn" id="av-btn-export-all" style="flex:1;">Export All Backups (.JSON)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-init.js"></script>
+  <script src="js/office-core.js?v=7"></script>
+  <script src="js/availability-assets.js"></script>
+  <script src="js/availability.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

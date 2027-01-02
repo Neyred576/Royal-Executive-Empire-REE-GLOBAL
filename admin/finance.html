@@ -29,6 +29,7 @@
             <p class="page-subtitle">Generate, calculate, and download official REEL receipts and invoices across all 4 divisions.</p>
           </div>
           <div class="page-actions">
+            <a href="documents.html" class="btn-outline">All Document Backups</a>
             <a href="receipt.html" target="_blank" rel="noopener noreferrer" class="btn-outline">Open Standalone Window &nearr;</a>
           </div>
         </div>
@@ -74,9 +75,10 @@
               <option value="custom">Custom Account</option>
             </select>
 
+            <span class="rab-label" id="adm-sync-label" style="color:var(--text-faint);">Cloud backup ready</span>
             <button type="button" id="adm-btn-new" class="btn-outline">New Document</button>
-            <button type="button" id="adm-btn-save-inv" class="btn-outline" style="border-color:var(--emerald-border);color:var(--emerald-light);">Save</button>
-            <button type="button" id="adm-btn-history" class="btn-outline" style="border-color:var(--border-strong);color:var(--gold-bright);">All Invoices <span id="adm-inv-count-badge" class="sb-count-pill">0</span></button>
+            <button type="button" id="adm-btn-save-inv" class="btn-outline" style="border-color:var(--emerald-border);color:var(--emerald-light);">Save Backup</button>
+            <button type="button" id="adm-btn-history" class="btn-outline" style="border-color:var(--border-strong);color:var(--gold-bright);">All Invoices &amp; Receipts <span id="adm-inv-count-badge" class="sb-count-pill">0</span></button>
             <button type="button" id="adm-btn-download-pdf" class="btn-primary">Download 1-Page PDF</button>
             <button type="button" id="adm-btn-print" class="btn-outline">Print</button>
           </div>
@@ -231,25 +233,32 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="../js/firebase-init.js"></script>
-  <script src="js/office-core.js?v=6"></script>
+  <script src="js/office-core.js?v=7"></script>
   <script src="/js/pwa.js"></script>
   <script>
-    window.initOfficePage();
-
     (function initReceiptInvoiceGenerator() {
       const $ = (id) => document.getElementById(id);
       const rows = $('adm-rows');
       if (!rows) return;
       const HIST_KEY = 'reel_invoice_history';
+      let cloudDocs = [];
+      let currentDocId = null;
 
-      function getHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; } }
-      function saveHistory(arr) { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); }
+      function getLocalHistory() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; } }
+      function saveLocalHistory(arr) { try { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); } catch (_) {} }
+      function getHistory() { return cloudDocs.length ? cloudDocs : getLocalHistory(); }
+
+      function updateSyncLabel(msg) {
+        const lbl = $('adm-sync-label');
+        if (lbl) lbl.textContent = msg;
+      }
 
       function updateInvCounter() {
         const hist = getHistory();
         const invCount = hist.filter(d => d.docType === 'INVOICE').length;
         const recCount = hist.length - invCount;
         if ($('adm-inv-count-badge')) $('adm-inv-count-badge').textContent = hist.length;
+        if ($('sb-count-finance')) $('sb-count-finance').textContent = hist.length;
         if ($('adm-stat-total-docs')) $('adm-stat-total-docs').textContent = hist.length;
         if ($('adm-stat-total-inv')) $('adm-stat-total-inv').textContent = invCount;
         if ($('adm-stat-total-rec')) $('adm-stat-total-rec').textContent = recCount;
@@ -353,8 +362,10 @@
           p: tr.querySelector('.p')?.value || '',
           a: tr.querySelector('.a')?.value || ''
         }));
+        const nowIso = new Date().toISOString();
+        const nowMs = Date.now();
         return {
-          id: Date.now(), savedAt: new Date().toISOString(),
+          savedAt: nowIso, updatedAt: nowIso, updatedAtMs: nowMs,
           docType: $('adm-doc-type').value, no: $('adm-no').value, dt: $('adm-dt').value,
           currency: $('adm-cur').value, division: $('adm-div').value, pm: $('adm-pm').value,
           ref: $('adm-ref').value, cn: $('adm-cn').value, cc: $('adm-cc').value,
@@ -369,26 +380,87 @@
         };
       }
 
-      function saveCurrentDoc(silent) {
+      async function saveCurrentDoc(silent) {
         const doc = captureCurrentDoc();
         if (!doc.no) return;
-        const hist = getHistory();
-        const idx = hist.findIndex(d => d.no === doc.no);
-        if (idx !== -1) hist[idx] = doc; else hist.push(doc);
-        saveHistory(hist);
+        const existingByNo = !currentDocId ? cloudDocs.find(d => d.no === doc.no) : null;
+        const docId = currentDocId || (existingByNo ? String(existingByNo.id) : ('fin_' + Date.now()));
+        doc.id = docId;
+        doc.createdAt = existingByNo?.createdAt || doc.savedAt;
+
+        const idx = cloudDocs.findIndex(d => String(d.id) === docId || (d.no && d.no === doc.no));
+        if (idx !== -1) cloudDocs[idx] = doc;
+        else cloudDocs.unshift(doc);
+        saveLocalHistory(cloudDocs);
+        currentDocId = docId;
         updateInvCounter();
-        if (!silent) window.showToast('Saved!', 'Document ' + doc.no + ' saved to history.');
+
+        if (window.db) {
+          try {
+            await window.db.collection('finance_docs').doc(docId).set(doc, { merge: true });
+            updateSyncLabel('Backed up in Admin Cloud');
+            if (window.refreshSidebarBadges) window.refreshSidebarBadges();
+            if (!silent) window.showToast('Backup Saved', `Document ${doc.no} backed up to Admin Cloud.`);
+          } catch (err) {
+            console.warn('Firestore finance save warning:', err);
+            updateSyncLabel('Saved locally (cloud offline)');
+            if (!silent) window.showToast('Saved Locally', `Document ${doc.no} saved locally.`, 'info');
+          }
+        } else if (!silent) {
+          window.showToast('Saved!', 'Document ' + doc.no + ' saved to history.');
+        }
+      }
+
+      async function loadCloudFinanceDocs() {
+        const localHist = getLocalHistory();
+        if (!window.db) {
+          cloudDocs = localHist;
+          updateInvCounter();
+          renderAdmHistory();
+          return;
+        }
+        try {
+          const snap = await window.db.collection('finance_docs').orderBy('updatedAtMs', 'desc').get();
+          cloudDocs = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+          // One-time migration of any older localStorage receipts/invoices into Firestore
+          const existingNos = new Set(cloudDocs.map(d => d.no).filter(Boolean));
+          const toMigrate = localHist.filter(l => l && l.no && !existingNos.has(l.no));
+          for (const m of toMigrate) {
+            const migId = 'fin_' + (m.id || Date.now()) + '_' + Math.random().toString(36).slice(2, 6);
+            const payload = {
+              ...m,
+              id: migId,
+              updatedAt: m.savedAt || new Date().toISOString(),
+              updatedAtMs: m.savedAt ? (Date.parse(m.savedAt) || Date.now()) : Date.now()
+            };
+            await window.db.collection('finance_docs').doc(migId).set(payload, { merge: true }).catch(() => {});
+            cloudDocs.push(payload);
+          }
+          cloudDocs.sort((a, b) => (Number(b.updatedAtMs) || 0) - (Number(a.updatedAtMs) || 0));
+          saveLocalHistory(cloudDocs);
+          updateSyncLabel('Backed up in Admin Cloud');
+        } catch (err) {
+          console.warn('Firestore finance load fallback:', err);
+          cloudDocs = localHist;
+          updateSyncLabel('Local cache mode');
+        }
+        updateInvCounter();
+        renderAdmHistory();
       }
 
       function restoreDoc(doc, isReissue) {
         if (doc.docType) { $('adm-doc-type').value = doc.docType; setDocMode(); }
         if (isReissue) {
+          currentDocId = null;
           $('adm-no').value = generateDocNumber(doc.docType);
           const now = new Date(), pad = x => String(x).padStart(2, '0');
           $('adm-dt').value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+          updateSyncLabel('Reissued draft (unsaved)');
         } else {
+          currentDocId = doc.id ? String(doc.id) : null;
           if (doc.no) $('adm-no').value = doc.no;
           if (doc.dt) $('adm-dt').value = doc.dt;
+          updateSyncLabel(currentDocId ? 'Backed up in Admin Cloud' : 'Loaded from local cache');
         }
         $('adm-ref').value = doc.ref || ''; $('adm-cn').value = doc.cn || ''; $('adm-cc').value = doc.cc || '';
         $('adm-disc').value = doc.disc || '0'; $('adm-vat').value = doc.vat || '0'; $('adm-paid').value = doc.paid || '0';
@@ -419,45 +491,56 @@
         const filterType = $('adm-hist-filter-type')?.value || 'ALL';
         const list = $('adm-hist-list');
         updateInvCounter();
-        if (hist.length === 0) { list.innerHTML = '<div class="hist-empty"><b>No Documents Saved Yet</b>Invoices &amp; Receipts save here automatically.</div>'; return; }
-        const filtered = hist.filter(d => (filterType === 'ALL' || d.docType === filterType) && (!search || (d.no || '').toLowerCase().includes(search) || (d.cn || '').toLowerCase().includes(search) || (d.total || '').toLowerCase().includes(search) || (d.division || '').toLowerCase().includes(search))).slice().reverse();
+        if (hist.length === 0) { list.innerHTML = '<div class="hist-empty"><b>No Documents Saved Yet</b>Invoices &amp; Receipts back up to Admin Cloud automatically.</div>'; return; }
+        const filtered = hist.filter(d => (filterType === 'ALL' || d.docType === filterType) && (!search || (d.no || '').toLowerCase().includes(search) || (d.cn || '').toLowerCase().includes(search) || (d.total || '').toLowerCase().includes(search) || (d.division || '').toLowerCase().includes(search)));
         if (filtered.length === 0) { list.innerHTML = '<div class="hist-empty"><b>No matching documents</b>Try a different search.</div>'; return; }
         list.innerHTML = filtered.map(doc => {
           const isInv = doc.docType === 'INVOICE';
-          const saved = new Date(doc.savedAt);
+          const saved = new Date(doc.updatedAt || doc.savedAt || Date.now());
+          const sid = window.escapeHtml(String(doc.id));
           return '<div class="hist-item">' +
-            '<span class="hist-item-badge ' + (isInv ? 'inv' : 'rec') + '">' + doc.docType + '</span>' +
+            '<span class="hist-item-badge ' + (isInv ? 'inv' : 'rec') + '">' + window.escapeHtml(doc.docType || 'RECEIPT') + '</span>' +
             '<div class="hist-item-info"><div class="hist-item-no">' + window.escapeHtml(doc.no || '(No Number)') + '</div><div class="hist-item-sub">' + window.escapeHtml(doc.cn || 'No Client') + ' &bull; ' + saved.toLocaleDateString('en-GB') + '</div></div>' +
             '<span class="hist-item-amt">' + window.escapeHtml(doc.total || '—') + '</span>' +
             '<div class="hist-item-actions">' +
-              '<button type="button" class="hist-btn" onclick="loadAdmDoc(' + doc.id + ',false)">Edit</button>' +
-              '<button type="button" class="hist-btn" onclick="loadAdmDoc(' + doc.id + ',true)">Reissue</button>' +
-              '<button type="button" class="hist-btn" onclick="quickAdmDownloadPDF(' + doc.id + ')">PDF</button>' +
-              '<button type="button" class="hist-btn" onclick="deleteAdmDoc(' + doc.id + ')" style="color:var(--danger);">Del</button>' +
+              '<button type="button" class="hist-btn" data-act="edit" data-id="' + sid + '">Edit</button>' +
+              '<button type="button" class="hist-btn" data-act="reissue" data-id="' + sid + '">Reissue</button>' +
+              '<button type="button" class="hist-btn" data-act="pdf" data-id="' + sid + '">PDF</button>' +
+              '<button type="button" class="hist-btn" data-act="del" data-id="' + sid + '" style="color:var(--danger);">Del</button>' +
             '</div>' +
           '</div>';
         }).join('');
       };
-      window.loadAdmDoc = (id, isReissue) => {
-        const doc = getHistory().find(d => d.id === id);
-        if (!doc || !confirm(isReissue ? 'Reissue ' + doc.no + ' with a new number?' : 'Load ' + doc.no + ' for editing?')) return;
-        restoreDoc(doc, isReissue);
-        $('adm-hist-overlay').classList.remove('open');
-      };
-      window.deleteAdmDoc = (id) => {
-        if (!confirm('Permanently delete this document from history?')) return;
-        saveHistory(getHistory().filter(d => d.id !== id));
-        renderAdmHistory();
-      };
-      window.quickAdmDownloadPDF = (id) => {
-        const doc = getHistory().find(d => d.id === id);
+      $('adm-hist-list').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        const id = btn.dataset.id;
+        const doc = getHistory().find(d => String(d.id) === String(id));
         if (!doc) return;
-        restoreDoc(doc, false);
-        $('adm-hist-overlay').classList.remove('open');
-        setTimeout(downloadPDF, 300);
-      };
+        if (act === 'edit' || act === 'reissue') {
+          const isReissue = act === 'reissue';
+          if (!confirm(isReissue ? 'Reissue ' + doc.no + ' with a new number?' : 'Load ' + doc.no + ' for editing?')) return;
+          restoreDoc(doc, isReissue);
+          $('adm-hist-overlay').classList.remove('open');
+        } else if (act === 'pdf') {
+          restoreDoc(doc, false);
+          $('adm-hist-overlay').classList.remove('open');
+          setTimeout(downloadPDF, 300);
+        } else if (act === 'del') {
+          if (!confirm('Permanently delete ' + (doc.no || 'this document') + ' from cloud backups?')) return;
+          cloudDocs = getHistory().filter(d => String(d.id) !== String(id));
+          saveLocalHistory(cloudDocs);
+          if (currentDocId === String(id)) { currentDocId = null; updateSyncLabel('Unsaved working draft'); }
+          if (window.db) await window.db.collection('finance_docs').doc(String(id)).delete().catch(() => {});
+          if (window.refreshSidebarBadges) window.refreshSidebarBadges();
+          renderAdmHistory();
+          window.showToast('Deleted', 'Removed from Admin Cloud backups.', 'delete');
+        }
+      });
 
       function reset() {
+        currentDocId = null;
         rows.innerHTML = ''; addRow('', '1', ''); addRow('', '1', '');
         const now = new Date(), pad = x => String(x).padStart(2, '0');
         $('adm-dt').value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
@@ -465,6 +548,7 @@
         $('adm-ref').value = ''; $('adm-cn').value = ''; $('adm-cc').value = '';
         $('adm-disc').value = '0'; $('adm-vat').value = '0'; $('adm-paid').value = '0';
         updatePaymentMethod(); calc();
+        updateSyncLabel('New unsaved document');
       }
       function setDocMode() {
         const type = $('adm-doc-type').value, isInv = type === 'INVOICE';
@@ -545,14 +629,43 @@
       $('adm-hist-overlay').onclick = function (e) { if (e.target === this) this.classList.remove('open'); };
       $('adm-hist-search-input').oninput = renderAdmHistory;
       $('adm-hist-filter-type').onchange = renderAdmHistory;
-      $('adm-btn-clear-history').onclick = () => { if (confirm('Delete ALL saved invoices and receipts?')) { saveHistory([]); renderAdmHistory(); } };
+      $('adm-btn-clear-history').onclick = async () => {
+        if (!confirm('Delete ALL saved invoices and receipts from both this browser and Admin Cloud?')) return;
+        const allIds = getHistory().map(d => String(d.id)).filter(Boolean);
+        cloudDocs = [];
+        saveLocalHistory([]);
+        if (window.db) {
+          await Promise.all(allIds.map(id => window.db.collection('finance_docs').doc(id).delete().catch(() => {})));
+        }
+        if (window.refreshSidebarBadges) window.refreshSidebarBadges();
+        renderAdmHistory();
+        window.showToast('Cleared', 'All receipts and invoices removed.', 'delete');
+      };
       $('adm-btn-export-history').onclick = () => {
-        const blob = new Blob([localStorage.getItem(HIST_KEY) || '[]'], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(getHistory(), null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = 'reel-invoices-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); URL.revokeObjectURL(url);
       };
       reset();
       updateInvCounter();
+
+      window.initOfficePage(async () => {
+        await loadCloudFinanceDocs();
+        const params = new URLSearchParams(window.location.search);
+        const reqId = params.get('id');
+        const reqDl = params.get('dl');
+        if (reqId) {
+          const match = getHistory().find(d => String(d.id) === String(reqId));
+          if (match) {
+            restoreDoc(match, false);
+            if (reqDl === 'pdf') setTimeout(downloadPDF, 350);
+            return;
+          }
+        }
+        if (!$('adm-cn').value && !$('adm-ref').value) {
+          $('adm-no').value = generateDocNumber($('adm-doc-type').value);
+        }
+      });
     })();
   </script>
 </body>

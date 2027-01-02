@@ -321,8 +321,10 @@
     }
   };
 
-  const contractFileName = (ext) =>
-    'REEL Lease ' + ([S.v.no, S.v.t_name].filter(Boolean).join(' ').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 80) || 'contract') + ext;
+  const contractFileName = (ext, stateInput) => {
+    const stObj = stateInput || S;
+    return 'REEL Lease ' + ([stObj.v.no, stObj.v.t_name].filter(Boolean).join(' ').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 80) || 'contract') + ext;
+  };
 
   const downloadBlob = (filename, blob) => {
     const a = document.createElement('a');
@@ -335,11 +337,12 @@
   };
 
   // Exact A4 PDF Generator from REEL_Lease_Contract_Online.html
-  const makePDF = () => {
+  const makePDF = (stateInput) => {
+    const stObj = stateInput ? clean(stateInput) : S;
     const FONT = window.REEL_LEASE_FONT;
     if (!window.jspdf || !FONT) throw new Error('PDF library or embedded fonts did not load.');
     const D = new jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
-    const L = 15, W = 180, B = 276, v = S.v;
+    const L = 15, W = 180, B = 276, v = stObj.v;
     for (const k in FONT) {
       D.addFileToVFS(k + '.ttf', FONT[k]);
       D.addFont(k + '.ttf', 'R', k);
@@ -445,19 +448,19 @@
 
     const row = (r, a, fix) => [a, fix || r.per, showDate(r.due), r.amt, r.ref];
     const lab = (t) => ({ content: t, styles: { fillColor: LAB, fontStyle: 'bold' } });
-    const total = S.rows.reduce((a, r) => a + num(r.amt), 0);
+    const total = stObj.rows.reduce((a, r) => a + num(r.amt), 0);
 
     D.autoTable({
       ...base,
       startY: y,
-      pageBreak: S.rows.length > 12 ? 'auto' : 'avoid',
+      pageBreak: stObj.rows.length > 12 ? 'auto' : 'avoid',
       body: [
         [{ ...bar('10. Payment schedule'), colSpan: 5 }],
         RL.map(lab),
-        ...S.rows.map((r, i) => row(r, String(i + 1))),
+        ...stObj.rows.map((r, i) => row(r, String(i + 1))),
         ...(total ? [[{ content: 'Total of the instalments', colSpan: 3, styles: { fontStyle: 'bold' } }, { content: money(total), styles: { fontStyle: 'bold' } }, '']] : []),
-        row(S.depo, lab('Security deposit'), 'Refundable'),
-        row(S.book, lab('Booking payment already made'), 'Credited to the first instalment')
+        row(stObj.depo, lab('Security deposit'), 'Refundable'),
+        row(stObj.book, lab('Booking payment already made'), 'Credited to the first instalment')
       ],
       columnStyles: { 0: { cellWidth: 38 }, 1: { cellWidth: 48 }, 2: { cellWidth: 26 }, 3: { cellWidth: 32 }, 4: { cellWidth: 36 } }
     });
@@ -467,9 +470,9 @@
     page(); solo('12. Terms of the lease'); y += 2;
 
     TERMS.forEach(([h, t], i) => {
-      const am = i in S.terms;
+      const am = i in stObj.terms;
       const hd = h + (am ? ' (amended)' : '') + '. ';
-      const body = (am ? S.terms[i] : t).trim();
+      const body = (am ? stObj.terms[i] : t).trim();
       D.setFontSize(9);
       D.setFont('R', 'bold');
       const hw = D.getTextWidth(hd), X = L + 9.5, w = W - 9.5;
@@ -500,7 +503,7 @@
     });
 
     y += 2;
-    const sp = (S.spec || '').trim();
+    const sp = (stObj.spec || '').trim();
     need(sp ? 20 : 52);
     solo('13. Special conditions (these override Section 12 if they conflict)');
     D.autoTable({ ...base, startY: y, body: [[{ content: sp, styles: { minCellHeight: sp ? 14 : 44, valign: 'top' } }]], rowPageBreak: 'auto' });
@@ -512,7 +515,7 @@
     DECL.forEach(p => para(p));
     const lay = optLay(ATT, W, 9);
     need(6 + 4.6 * lay.at(-1)[2]);
-    optDraw(lay, t => S.att.includes(ATT.indexOf(t)), L, y + 3, 9);
+    optDraw(lay, t => stObj.att.includes(ATT.indexOf(t)), L, y + 3, 9);
 
     page();
     solo('15. Signatures');
@@ -520,10 +523,10 @@
     SG.forEach(s => { sec(s, 1, 6.6); y += 3.5; });
 
     const N = D.getNumberOfPages();
-    const img = $('cs-logo');
+    const imgSrc = ($('cs-logo') && $('cs-logo').src) || window.REEL_LEASE_LOGO;
     for (let i = 1; i <= N; i++) {
       D.setPage(i);
-      if (img && img.src) D.addImage(img, 'PNG', L, 8, 22, 22, 'logo', 'FAST');
+      if (imgSrc) D.addImage(imgSrc, 'PNG', L, 8, 22, 22, 'logo', 'FAST');
       D.setFont('R', 'bold');
       D.setFontSize(10);
       D.setTextColor(...DG);
@@ -543,6 +546,16 @@
     }
     return D;
   };
+
+  // Expose reusable Lease Contract PDF engine for Document Backups (`documents.html`)
+  window.REELLeaseEngine = {
+    clean,
+    makePDFBlob: (raw) => makePDF(raw).output('blob'),
+    contractFileName: (raw, ext) => contractFileName(ext || '.pdf', clean(raw)),
+    downloadBlob
+  };
+
+  if (!$('cs-form')) return;
 
   // Cloud + Local Backup Management
   function syncLocalBackupsCache(list) {
@@ -885,6 +898,24 @@
 
   window.initOfficePage(async () => {
     await loadCloudContracts();
+    const params = new URLSearchParams(window.location.search);
+    const reqId = params.get('id');
+    const reqDl = params.get('dl');
+    if (reqId) {
+      const match = cloudContracts.find(c => c.id === reqId);
+      if (match) {
+        loadRecordIntoEditor(match, false);
+        if (reqDl === 'pdf') {
+          setTimeout(() => {
+            try {
+              downloadBlob(contractFileName('.pdf'), makePDF().output('blob'));
+              window.showToast('PDF Ready', `Downloaded ${match.contractNo}.pdf`);
+            } catch (err) { window.showToast('PDF Error', err.message, 'delete'); }
+          }, 150);
+        }
+        return;
+      }
+    }
     if (!restored && (!S.v.no || S.v.no.endsWith('-001'))) {
       S.v.no = generateNextNo();
       if ($('no')) $('no').value = S.v.no;

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Document Backups &amp; History | REEL Admin Office</title>
+  <link rel="icon" type="image/png" href="/Images/BG/reel_logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/office.css?v=5" />
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.8/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    .doc-filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doc-tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .doc-tab-btn:hover {
+      border-color: var(--border);
+      color: #fff;
+    }
+    .doc-tab-btn.active {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+    .doc-table-wrap {
+      overflow-x: auto;
+    }
+    .doc-archive-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+    .doc-archive-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-faint);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .doc-archive-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    .doc-archive-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .doc-prev-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .doc-prev-modal.open {
+      display: flex;
+    }
+    .doc-prev-card {
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #121212;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+    .doc-prev-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .doc-prev-grid > div {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .doc-prev-grid span {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 3px;
+    }
+    .doc-prev-grid strong {
+      font-size: 0.86rem;
+      color: #fff;
+    }
+    @media (max-width: 640px) {
+      .doc-prev-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body id="admin-dashboard" class="auth-pending" data-page="documents">
+  <div class="office-shell">
+    <aside class="office-sidebar" id="office-sidebar"></aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="office-main">
+      <header class="office-topbar" id="office-topbar"></header>
+
+      <div class="office-content">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Admin Cloud Vault &bull; Issued Records</div>
+            <h1 class="page-title">Document Backups &amp; History</h1>
+            <p class="page-subtitle">View, search, preview, edit, and re-download any previously issued Lease Contract, Receipt / Invoice, or Apartment Availability List anytime.</p>
+          </div>
+          <div class="page-actions">
+            <a href="finance.html" class="btn-outline">+ Receipt / Invoice</a>
+            <a href="contracts.html" class="btn-outline">+ Lease Contract</a>
+            <a href="availability.html" class="btn-primary">+ Availability List</a>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card highlight">
+            <div class="kpi-label">Total Cloud Backups</div>
+            <div class="kpi-value" id="doc-kpi-total">0</div>
+            <div class="kpi-meta">Synced across all devices</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Lease Contracts</div>
+            <div class="kpi-value" id="doc-kpi-contracts">0</div>
+            <div class="kpi-meta">Commercial Lease PDFs</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Receipts &amp; Invoices</div>
+            <div class="kpi-value" id="doc-kpi-finance">0</div>
+            <div class="kpi-meta">All 4 REEL Divisions</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Availability Lists</div>
+            <div class="kpi-value" id="doc-kpi-avail">0</div>
+            <div class="kpi-meta">PDF &amp; WhatsApp PNGs</div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="receipt-admin-bar" style="margin-bottom:14px;">
+            <div class="doc-filter-tabs">
+              <button type="button" class="doc-tab-btn active" data-doc-tab="ALL">All Documents</button>
+              <button type="button" class="doc-tab-btn" data-doc-tab="CONTRACT">Lease Contracts</button>
+              <button type="button" class="doc-tab-btn" data-doc-tab="FINANCE">Receipts &amp; Invoices</button>
+              <button type="button" class="doc-tab-btn" data-doc-tab="AVAILABILITY">Availability Lists</button>
+            </div>
+            <div class="rab-group" style="flex:1;justify-content:flex-end;">
+              <input type="text" id="doc-search" class="rab-select" style="min-width:220px;flex:1;max-width:340px;" placeholder="Search ref no., client, property, location…" />
+              <button type="button" id="doc-btn-refresh" class="btn-outline">Sync Cloud</button>
+              <button type="button" id="doc-btn-export-all" class="btn-outline" style="border-color:var(--emerald-border);color:var(--emerald-light);">Export All (.JSON)</button>
+            </div>
+          </div>
+
+          <div class="doc-table-wrap">
+            <table class="doc-archive-table">
+              <thead>
+                <tr>
+                  <th style="width:120px;">Type</th>
+                  <th style="width:200px;">Document Ref &amp; Updated</th>
+                  <th>Client / Tenant / Location</th>
+                  <th style="width:150px;">Amount / Units</th>
+                  <th style="text-align:right;width:320px;">Backup Actions</th>
+                </tr>
+              </thead>
+              <tbody id="doc-table-body">
+                <tr>
+                  <td colspan="5" style="text-align:center;padding:34px;color:var(--text-faint);">Loading backed-up documents from Admin Cloud...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div class="doc-prev-modal" id="doc-preview-modal">
+    <div class="doc-prev-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border-subtle);padding-bottom:12px;">
+        <h2 id="doc-preview-title" style="font-family:var(--font-display);font-size:1.35rem;color:var(--gold-bright);margin:0;">Document Preview</h2>
+        <button type="button" class="hist-close" id="doc-preview-close">Close</button>
+      </div>
+      <div id="doc-preview-body"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+        <a href="#" id="doc-preview-edit" class="btn-outline">Open / Edit in Generator</a>
+        <button type="button" id="doc-preview-png" class="btn-outline" style="display:none;border-color:rgba(56,189,248,0.45);color:#7dd3fc;">Download WhatsApp PNG</button>
+        <button type="button" id="doc-preview-pdf" class="btn-primary">Download A4 PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../js/firebase-init.js"></script>
+  <script src="js/office-core.js?v=7"></script>
+  <script src="js/lease-contract-assets.js"></script>
+  <script src="js/lease-contract.js"></script>
+  <script src="js/availability-assets.js"></script>
+  <script src="js/availability.js"></script>
+  <script src="js/documents.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

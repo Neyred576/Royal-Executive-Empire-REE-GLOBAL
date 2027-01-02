@@ -4,7 +4,8 @@ service cloud.firestore {
     // Helper: signed-in admin account
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'royaltyexecutiveempire@gmail.com';
+        && (request.auth.token.email == 'royaltyexecutiveempire@gmail.com'
+            || request.auth.token.email == 'admin@royaltyexecutiveempire.com');
     }
 
     // Public enquiries, orders, and newsletter subscribers:
@@ -91,8 +92,14 @@ service cloud.firestore {
       allow list, delete: if isAdmin();
     }
 
-    // Admin-only commercial lease contracts & backups
+    // Admin-only commercial lease contracts, receipts/invoices & availability list backups
     match /contracts/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /finance_docs/{docId} {
+      allow read, write: if isAdmin();
+    }
+    match /availability_lists/{docId} {
       allow read, write: if isAdmin();
     }
 
